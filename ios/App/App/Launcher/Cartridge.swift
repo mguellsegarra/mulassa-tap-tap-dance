@@ -10,8 +10,7 @@ struct Cartridge: View, Equatable {
     let image: UIImage?
     let locked: Bool
     var number: Int? // its place in the catalogue, engraved in the grip (the filler has none)
-    var planes: Planes? // the art in two planes (ronda 38): the figure slides over its backdrop as the phone leans
-    var window = true // the art in its window; the grid draws it apart, to slide behind the label (Motion.swift)
+    var planes: Planes? // the art in two planes (ronda 38): the figure over its backdrop
     let u: CGFloat
 
     init(game: Game, number: Int?, image: UIImage?, planes: Planes? = nil, u: CGFloat) {
@@ -28,14 +27,14 @@ struct Cartridge: View, Equatable {
     }
 
     static func == (a: Cartridge, b: Cartridge) -> Bool {
-        a.color == b.color && a.name == b.name && a.image === b.image && a.planes?.front === b.planes?.front && a.planes?.back === b.planes?.back && a.locked == b.locked && a.number == b.number && a.window == b.window && a.u == b.u
+        a.color == b.color && a.name == b.name && a.image === b.image && a.planes?.front === b.planes?.front && a.planes?.back === b.planes?.back && a.locked == b.locked && a.number == b.number && a.u == b.u
     }
 
     var body: some View {
         let c = color, u = u, number = number
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in Self.draw(ctx, color: c, number: number, u: u, back: false, locked: locked) }
-            if window { Window(cart: self, lean: .zero) }
+            Window(cart: self)
             Text(name)
                 .font(.baloo(1.15 * u)) // one size for every name in a row (ronda 39); Baloo everywhere
                 .foregroundStyle(Palette.ink.opacity(locked ? 0.56 : 1))
@@ -118,48 +117,28 @@ extension Game {
     static func calm(_ c: UIColor) -> UIColor { c.mix(UIColor(hex: "#d8bf8f"), 0.42) }
 }
 
-// The label's window (ronda 39, Carbon's recipe after the owner tried ronda 37: «el 3D es veu raro»): the cartridge itself
-// never turns. What is behind the glass moves with the lean (`lean`, Motion.swift's -1...1), every plane the same way the
-// eye would see it and more the further back: the backdrop most, the figure a little the other way, 8.7 pt apart on a
-// 172 pt cartridge; a flat cover slides as a backdrop and its lock floats over it as a figure. Nothing veils the art at
-// rest; leaning draws one narrow band of light across the glass. Offsets and one gradient: nothing is redrawn.
+// The label's window: the backdrop and the figure over it, still (ronda 41: the owner found the cartridges moving with
+// the phone dizzying; the lean moves only the sky, Motion.swift's Depth).
 struct Window: View {
     let cart: Cartridge
-    let lean: CGPoint
 
     var body: some View {
         let u = cart.u, art = CGRect(x: 1.21 * u, y: 2.35 * u, width: 7.9 * u, height: 5.35 * u)
-        let far = CGSize(width: lean.x * 0.34 * u, height: lean.y * 0.22 * u), near = CGSize(width: -lean.x * 0.18 * u, height: -lean.y * 0.11 * u)
         Color(cart.color).overlay {
             if let planes = cart.planes {
-                Cover(image: planes.back, size: art.size).scaleEffect(1.16).offset(far)
-                // 5 % bigger: a figure cut by its picture's edge never shows that edge as it slides
-                Cover(image: planes.front, size: art.size).scaleEffect(1.05).offset(near)
+                Cover(image: planes.back, size: art.size).scaleEffect(1.16)
+                Cover(image: planes.front, size: art.size).scaleEffect(1.05)
             } else if let image = cart.image {
-                Cover(image: image, size: art.size).scaleEffect(1.16).offset(far)
+                Cover(image: image, size: art.size).scaleEffect(1.16)
             }
         }
         .overlay(alignment: .top) { LinearGradient(colors: [.black.opacity(0.3), .black.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 0.5 * u) }
         .overlay(alignment: .leading) { LinearGradient(colors: [.black.opacity(0.2), .black.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 0.4 * u) }
-        .overlay { if cart.locked { Color(red: 28 / 255, green: 17 / 255, blue: 10 / 255).opacity(0.5).overlay(Lock().frame(width: 2.2 * u, height: 2.2 * u).offset(near)) } }
-        .overlay { Glint(lean: lean, strength: cart.locked ? 0.075 : 0.155) }
+        .overlay { if cart.locked { Color(red: 28 / 255, green: 17 / 255, blue: 10 / 255).opacity(0.5).overlay(Lock().frame(width: 2.2 * u, height: 2.2 * u)) } }
         .frame(width: art.width, height: art.height)
         .clipShape(RoundedRectangle(cornerRadius: 0.3 * u))
         .offset(x: art.minX, y: art.minY)
         .allowsHitTesting(false)
-    }
-}
-
-// The glass's light: a narrow diagonal band that crosses the window as the phone leans, and is not there at rest.
-private struct Glint: View {
-    let lean: CGPoint
-    let strength: Double
-    var body: some View {
-        let at = 0.5 + 0.36 * lean.x + 0.24 * lean.y, a = strength * min(1, hypot(lean.x, lean.y) * 1.6)
-        let light = Color(UIColor(hex: "#fff8e6"))
-        LinearGradient(stops: [.init(color: light.opacity(0), location: min(1, max(0, at - 0.28))), .init(color: light.opacity(a), location: min(1, max(0, at))),
-                               .init(color: light.opacity(0), location: min(1, max(0, at + 0.28)))],
-                       startPoint: UnitPoint(x: 0, y: 0.2), endPoint: UnitPoint(x: 1, y: 0.8))
     }
 }
 

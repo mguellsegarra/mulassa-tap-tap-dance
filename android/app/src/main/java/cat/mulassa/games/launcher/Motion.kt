@@ -16,11 +16,11 @@ import kotlin.math.tanh
 
 // Ronda 37 (the owner found ronda 36's lean cheap; Astra's recipe with Neon's sensor): how the phone is held against how it
 // was held a moment ago, as two numbers in -1..1 (x: its right edge nearer the player, y: its bottom edge nearer), for the
-// grid's cartridges to turn with, the art behind their windows to slide, and the clouds to drift.
+// sky, the town and the mist to slide with.
 // The fused attitude (the game rotation vector: gyroscope and accelerometer, no compass) as the tilt of the screen's normal
 // against a reference attitude: 18° is the whole lean, eased past it. The level follows the hand slowly (8 s), so holding
 // the phone at any angle becomes level again; past 60° a new reference is taken. One exponential filter (45 ms) per
-// sample. A phone without that sensor keeps its cartridges level. Read only inside layer and draw blocks: a new sample
+// sample. A phone without that sensor keeps its sky still. Read only inside layer and draw blocks: a new sample
 // moves layers, it recomposes nothing. The sensor is registered only while the grid shows: the launcher in front (its
 // onResume to onPause: never under a game) and nothing over the grid (`covered`: a picked cartridge, the account sheet);
 // off when the system's animations are. The screen's own axes, whichever way a tablet is held (`screen`). The same
@@ -117,41 +117,10 @@ object Tilt : SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
-    // ---- Ronda 40, «caixa d'aire sobre Valls» (Carbon's C1 with Astra's paper skyline; as iOS's Depth, Motion.swift):
-    // the screen is a window on the air over Valls. A lean moves every plane by its depth: what is behind the glass goes
-    // with it (clouds, the town), what is in front goes against it (the cartridges, at three depths, the first row
-    // nearest; a wisp of mist). Each cartridge follows on its own spring, stiffer the nearer, so the six never move as
-    // one wall, and floats a little on its own at rest. Nothing turns in 3D.
-    private val ROWS = arrayOf( // travel at full lean (dp on a 393 dp screen), swing (degrees), spring pace by column (rad/s), damping
-        floatArrayOf(-11.5f, -8.0f, -0.85f, 15.6f, 14.4f, 0.70f), floatArrayOf(-8.2f, -5.7f, -0.60f, 13.0f, 12.1f, 0.74f),
-        floatArrayOf(-6.2f, -4.3f, -0.45f, 11.3f, 10.6f, 0.74f))
+    // Ronda 40-41, «caixa d'aire sobre Valls» (as iOS's Depth, Motion.swift): the screen is a window on the air over Valls.
+    // The cartridges stand still (the owner: their moving «va fatal i mareja»); a lean moves only the planes behind and in
+    // front of them, by their depth: clouds and town with it, a wisp of mist against it. Travel at full lean, dp.
     val CLOUDS = floatArrayOf(14f, 9f); val TOWN = floatArrayOf(9f, 4.5f); val MIST = floatArrayOf(-16.5f, -11f)
-    private const val CELLS = 24
-    private val sx = FloatArray(CELLS); private val sy = FloatArray(CELLS); private val svx = FloatArray(CELLS); private val svy = FloatArray(CELLS)
-    private var clock by mutableFloatStateOf(0f) // seconds of the grid's own motion: each frame's read invalidates the layers
-    private var before = 0L
-
-    // One frame of the six springs and the float's clock (the home's frame loop, only while the grid shows).
-    fun frame(now: Long, cols: Int) {
-        val dt = if (before == 0L) 0f else ((now - before) / 1e9f).coerceIn(0f, 0.05f)
-        before = now
-        for (i in 0 until CELLS) {
-            val r = ROWS[minOf(i / cols, ROWS.size - 1)]; val w = r[3 + (i % cols) % 2]; val z = r[5]
-            svx[i] += (w * w * (x - sx[i]) - 2 * z * w * svx[i]) * dt; sx[i] += svx[i] * dt
-            svy[i] += (w * w * (y - sy[i]) - 2 * z * w * svy[i]) * dt; sy[i] += svy[i] * dt
-        }
-        clock += dt
-    }
-    fun rest() { before = 0L }
-
-    // Cell i's place and swing now, for its layer: dx, dy (dp on a 393 dp screen; times u / 16.43) and degrees. `float`:
-    // at rest ±2.1 dp up and down, ±0.85 sideways, ±0.32°, each on its own period (5.4 to 7 s), neighbours opposed.
-    fun cell(i: Int, cols: Int, float: Boolean, out: FloatArray) {
-        val k = i.coerceIn(0, CELLS - 1); val r = ROWS[minOf(k / cols, ROWS.size - 1)]
-        val odd = if ((k / cols + k % cols) % 2 == 0) 1f else -1f
-        val a = if (float) kotlin.math.sin(clock * 2 * Math.PI.toFloat() / (5.4f + 0.8f * (k % 3)) + k) * odd else 0f
-        out[0] = sx[k] * r[0] + 0.85f * a; out[1] = sy[k] * r[1] - 2.1f * a; out[2] = sx[k] * r[2] + 0.32f * a
-    }
 
     private const val FULL = 0.3142f // 18°: the hand's angle for the whole lean
     private const val DEAD = 0.0052f // 0.3°: a hand's tremor is not a lean

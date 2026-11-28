@@ -3,7 +3,7 @@ import SwiftUI
 
 // Ronda 37 (the owner found ronda 36's lean cheap; Astra's recipe with Neon's sensor): how the phone is held against how it
 // was held a moment ago, as two numbers in -1...1 (x: its right edge nearer the player, y: its bottom edge nearer), for
-// the grid's cartridges to turn with, the art behind their windows to slide, and the clouds to drift.
+// the sky, the town and the mist to slide with (Depth).
 // The fused attitude (gyroscope and accelerometer, no compass), as the tilt of the screen's normal against a reference
 // attitude: 18° is the whole lean, eased past it. The level follows the hand slowly (8 s), so holding the phone at any
 // angle becomes level again; past 60° a new reference is taken. One exponential filter (45 ms) per sample, 60 a second.
@@ -115,53 +115,12 @@ import SwiftUI
     }
 }
 
-// Ronda 40, «caixa d'aire sobre Valls» (Carbon's C1, with Astra's paper skyline; the owner: «vull que els cartutxos es
-// moguin»): the screen is a window on the air over Valls. From far to near: the stars, the clouds, the town's roofs and
-// bell tower at the foot of the sky, then the cartridges at three depths (the first row nearest), then a wisp of mist. A
-// lean moves every plane by its depth: what is behind the glass goes with it, what is in front goes against it. Nothing
-// turns in 3D: a cartridge is a flat drawing with painted light, and turned it reads as a bent card (ronda 37-39).
-// Each cartridge follows on its own spring (stiffer the nearer), so the six never move as one wall, and floats a little
-// on its own at rest. Offsets and one small in-plane swing over the cartridge's bitmap: nothing is redrawn.
+// Ronda 40, «caixa d'aire sobre Valls», ronda 41 (the owner: the cartridges moving «va fatal i mareja»): the screen is a
+// window on the air over Valls. The cartridges stand still; a lean moves only the planes behind and in front of them, by
+// their depth: the clouds most, the town's roofs and bell tower less, both with the lean; a wisp of mist against it.
+// Travel at full lean, pt.
 enum Depth {
-    // a row's travel at full lean (pt on a 393 pt screen), its swing (degrees) and its spring's pace (rad/s) by column
-    private static let rows: [(x: CGFloat, y: CGFloat, swing: Double, pace: [Double], damp: Double)] = [
-        (-11.5, -8.0, -0.85, [15.6, 14.4], 0.70), (-8.2, -5.7, -0.60, [13.0, 12.1], 0.74), (-6.2, -4.3, -0.45, [11.3, 10.6], 0.74)]
-    static func row(_ r: Int) -> (x: CGFloat, y: CGFloat, swing: Double) { let d = rows[min(r, rows.count - 1)]; return (d.x, d.y, d.swing) }
-    static func spring(_ r: Int, _ c: Int) -> Animation {
-        let d = rows[min(r, rows.count - 1)], w = d.pace[c % d.pace.count]
-        return .interpolatingSpring(mass: 1, stiffness: w * w, damping: 2 * d.damp * w)
-    }
     static let clouds = CGSize(width: 14, height: 9), town = CGSize(width: 9, height: 4.5), mist = CGSize(width: -16.5, height: -11)
-}
-
-// A cartridge in the grid: it slides and swings a little against the lean, by its row's depth, and floats at rest; behind
-// its label's window the art's two planes follow the phone (Cartridge.swift's Window). No turn, no slab, no shadow.
-struct LeaningCartridge: View {
-    let cart: Cartridge
-    var row = 0, col = 0
-    @ObservedObject private var tilt = Tilt.shared
-    @Environment(\.accessibilityReduceMotion) private var still
-    @ViewState private var up = false // the float's two ends
-
-    var body: some View {
-        var face = cart
-        face.window = false
-        let v = tilt.v, d = Depth.row(row), k = cart.u / 16.43, odd = (row + col) % 2 == 0 ? 1.0 : -1.0
-        return ZStack(alignment: .topLeading) {
-            face.equatable()
-            Window(cart: cart, lean: v)
-        }
-        .rotationEffect(.degrees(d.swing * v.x))
-        .offset(x: v.x * d.x * k, y: v.y * d.y * k)
-        .animation(Depth.spring(row, col), value: v)
-        // at rest: ±2.1 pt up and down, ±0.85 pt sideways, ±0.32°, each on its own period (5.4 to 7 s), neighbours opposed
-        .rotationEffect(.degrees(still ? 0 : (up ? 0.32 : -0.32) * odd))
-        .offset(x: still ? 0 : (up ? 0.85 : -0.85) * odd, y: still ? 0 : (up ? -2.1 : 2.1) * odd)
-        .onAppear {
-            guard !still else { return }
-            withAnimation(.easeInOut(duration: 2.7 + 0.8 * Double((row * 2 + col) % 3) / 2).repeatForever(autoreverses: true)) { up = true }
-        }
-    }
 }
 
 // A plane of the sky, moved with the lean (`by`: its travel at full lean; the further, the more).

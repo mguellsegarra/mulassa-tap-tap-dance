@@ -215,18 +215,12 @@ private fun Home(model: Launcher, list: LazyListState, picked: String?, account:
         LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = grid.side, end = grid.side, top = fringe + grid.side + grid.lead, bottom = bottom), verticalArrangement = Arrangement.spacedBy(grid.gap), userScrollEnabled = grid.scrolls) {
             itemsIndexed(rows, key = { _, row -> row.joinToString { it?.id ?: "aviat" } }) { k, row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(grid.side)) {
-                    row.forEachIndexed { c, g -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { if (g != null) Cell(g, model.number(g), model.images[g.id], model.planes[g.id], u, k * cols + c, cols, g.id == picked, still, enter(k * cols + c), pick) else Placeholder(u, model.games.size + 1, cols, still, enter(k * cols + c)) } }
+                    row.forEachIndexed { c, g -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { if (g != null) Cell(g, model.number(g), model.images[g.id], model.planes[g.id], u, g.id == picked, still, enter(k * cols + c), pick) else Placeholder(u, model.games.size + 1, still, enter(k * cols + c)) } }
                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) } // a short last row keeps its cartridges' width
                 }
             }
         }
         // the logo and the avatar on the Faldó, fixed to the screen's top edge (owner, 27 Nov 2026)
-        // the springs and the float tick with the frames, only while the grid shows and animations are on
-        LaunchedEffect(still, Tilt.covered) {
-            if (still || Tilt.covered) return@LaunchedEffect
-            Tilt.rest()
-            while (true) withFrameNanos { Tilt.frame(it, cols) }
-        }
         Faldo(top + FALDO_BELOW)
         // read first (the grid is declared before it and starts higher), and clear of a side cutout or navigation bar
         Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f }
@@ -279,37 +273,28 @@ private fun Faldo(cloth: Dp) {
 // A cartridge in the grid (ronda 39): the shell stands still and square; it only comes in with the others (`enter`: 0 to
 // 1). What is behind its label's window follows the phone, in Cartridge.kt. No turn, no slab, no shadow: over a sky none
 // of them had a wall to lean on.
-private fun Modifier.arriving(still: Boolean, enter: () -> Float, at: Int = 0, cols: Int = 2, u: Dp = 16.43.dp, shown: () -> Boolean): Modifier {
-    val m = FloatArray(3)
-    return graphicsLayer {
-        val p = enter()
-        alpha = if (shown()) p else 0f
-        if (!still) {
-            // its depth's slide and swing against the lean, and its float at rest (Motion.kt, ronda 40)
-            Tilt.cell(at, cols, true, m)
-            val k = u.toPx() / 16.43f
-            translationX = m[0] * k; translationY = m[1] * k + (1 - p) * 28.dp.toPx(); rotationZ = m[2]
-            scaleX = 0.94f + 0.06f * p; scaleY = scaleX
-        }
-    }
+private fun Modifier.arriving(still: Boolean, enter: () -> Float, shown: () -> Boolean): Modifier = graphicsLayer {
+    val p = enter()
+    alpha = if (shown()) p else 0f
+    if (!still) { translationY = (1 - p) * 28.dp.toPx(); scaleX = 0.94f + 0.06f * p; scaleY = scaleX }
 }
 
 // A tap lifts it out (Pick.kt); while it is out, its slot stays empty.
 @Composable
-private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?, u: Dp, place: Int, cols: Int, out: Boolean, still: Boolean, enter: () -> Float, pick: (Pick) -> Unit) {
+private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?, u: Dp, out: Boolean, still: Boolean, enter: () -> Float, pick: (Pick) -> Unit) {
     var at by remember { mutableStateOf(Offset.Zero) }
     val aviat = stringResource(R.string.ui_select_aviat)
     val playIt = stringResource(R.string.launcher_play, game.title)
-    Box(Modifier.arriving(still, enter, place, cols, u) { !out }
+    Box(Modifier.arriving(still, enter) { !out }
         .onGloballyPositioned { at = it.centre() }
         .semantics { contentDescription = if (game.soon) aviat else playIt }
         .squash(u * 0.3f) { pick(Pick(game, at, u)) }) {
-        Cartridge(game.shell, game.short ?: aviat, image, u, locked = game.soon, number = number, planes = planes, lean = { Offset(Tilt.x, Tilt.y) })
+        Cartridge(game.shell, game.short ?: aviat, image, u, locked = game.soon, number = number, planes = planes)
     }
 }
 
 @Composable
-private fun Placeholder(u: Dp, number: Int, cols: Int, still: Boolean, enter: () -> Float) = // one more to come: every place holds a cartridge (the owner)
-    Box(Modifier.arriving(still, enter, number - 1, cols, u) { true }.clearAndSetSemantics {}) {
-        Cartridge(calm(hex("#ff9d3b")), stringResource(R.string.ui_select_aviat), null, u, locked = true, number = number, lean = { Offset(Tilt.x, Tilt.y) })
+private fun Placeholder(u: Dp, number: Int, still: Boolean, enter: () -> Float) = // one more to come: every place holds a cartridge (the owner)
+    Box(Modifier.arriving(still, enter) { true }.clearAndSetSemantics {}) {
+        Cartridge(calm(hex("#ff9d3b")), stringResource(R.string.ui_select_aviat), null, u, locked = true, number = number)
     }

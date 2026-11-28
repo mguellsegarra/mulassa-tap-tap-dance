@@ -17,6 +17,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -68,12 +69,10 @@ private const val ART_X = 1.21f; private const val ART_Y = 2.35f; private const 
 class Planes(val back: ImageBitmap, val front: ImageBitmap)
 
 @Composable
-// `lean` (the grid: Motion.kt's Tilt, read in layer and draw blocks only) slides the art behind the label's window and
-// moves the varnish's light; without it both rest.
-fun Cartridge(color: Color, name: String, image: ImageBitmap?, u: Dp, locked: Boolean, number: Int? = null, planes: Planes? = null, lean: (() -> Offset)? = null) {
-    // The shell is one offscreen layer: a scroll, a turn or a lean only moves it. The art and the varnish are layers of
-    // their own over it, so a sensor sample moves them and redraws the varnish's one gradient, never the shell (the
-    // review of ronda 37 found the whole cartridge re-rasterised 50 times a second).
+// Still, art included (ronda 41: the owner found the cartridges moving with the phone dizzying; the lean moves only the
+// sky, Motion.kt).
+fun Cartridge(color: Color, name: String, image: ImageBitmap?, u: Dp, locked: Boolean, number: Int? = null, planes: Planes? = null) {
+    // The shell is one offscreen layer: a scroll only moves it.
     Box(Modifier.size(u * CART_W, u * CART_H)) {
         val measure = rememberTextMeasurer()
         Canvas(Modifier.size(u * CART_W, u * CART_H).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) { scale(u.toPx(), Offset.Zero) { body(color, locked, maxOf(0.06f, 1f / u.toPx())) }; if (number != null) engraved(color, "#%02d".format(number), measure, u.toPx()) }
@@ -84,43 +83,17 @@ fun Cartridge(color: Color, name: String, image: ImageBitmap?, u: Dp, locked: Bo
             val left = Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.2f), 1f to Color.Transparent, endX = 0.4f * k)
             onDrawWithContent { drawContent(); drawRect(top, size = Size(size.width, 0.5f * k)); drawRect(left, size = Size(0.4f * k, size.height)) }
         }
-        // the glass's light, in its own layer: a narrow diagonal band that crosses the window as the phone leans, and is
-        // not there at rest (ronda 39: the veil that stayed on the art is gone)
-        val glint = Modifier.offset(u * ART_X, u * ART_Y).size(u * ART_W, u * ART_H).clip(RoundedCornerShape(u * 0.3f)).graphicsLayer {}.drawBehind {
-            val v = lean?.invoke() ?: Offset.Zero; val a = (if (locked) 0.075f else 0.155f) * minOf(1f, v.getDistance() * 1.6f)
-            if (a < 0.004f) return@drawBehind
-            val at = 0.5f + 0.36f * v.x + 0.24f * v.y; val light = hex("#fff8e6")
-            drawRect(Brush.linearGradient((at - 0.28f).coerceIn(0f, 1f) to Color.Transparent, at.coerceIn(0f, 1f) to light.copy(alpha = a), (at + 0.28f).coerceIn(0f, 1f) to Color.Transparent,
-                start = Offset(0f, size.height * 0.2f), end = Offset(size.width, size.height * 0.8f)))
-        }
         Box(art.background(color)) {
-            // object-position 50% 22%: the art's subject sits high
-            // Ronda 39 (Carbon's recipe): the cartridge never turns; what is behind the glass moves with the lean, every
-            // plane the way the eye would see it and more the further back: the backdrop most, the figure a little the
-            // other way, 8.7 dp apart on a 172 dp cartridge; a flat cover slides as a backdrop, its lock as a figure
+            // object-position 50% 22%: the art's subject sits high; the scales keep ronda 39's framing
             if (planes != null) {
-                Image(planes.back, null, Modifier.matchParentSize().graphicsLayer {
-                    val v = lean?.invoke() ?: Offset.Zero
-                    scaleX = 1.16f; scaleY = 1.16f; translationX = v.x * 0.34f * u.toPx(); translationY = v.y * 0.22f * u.toPx()
-                }, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
-                Image(planes.front, null, Modifier.matchParentSize().graphicsLayer {
-                    val v = lean?.invoke() ?: Offset.Zero
-                    // 5 % bigger: a figure cut by its picture's edge never shows that edge as it slides
-                    scaleX = 1.05f; scaleY = 1.05f; translationX = -v.x * 0.18f * u.toPx(); translationY = -v.y * 0.11f * u.toPx()
-                }, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+                Image(planes.back, null, Modifier.matchParentSize().scale(1.16f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+                Image(planes.front, null, Modifier.matchParentSize().scale(1.05f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
             }
-            // 16 % bigger than its window, so it can slide under the frame without showing an edge
-            else if (image != null) Image(image, null, Modifier.matchParentSize().graphicsLayer {
-                val v = lean?.invoke() ?: Offset.Zero
-                scaleX = 1.16f; scaleY = 1.16f; translationX = v.x * 0.34f * u.toPx(); translationY = v.y * 0.22f * u.toPx()
-            }, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+            else if (image != null) Image(image, null, Modifier.matchParentSize().scale(1.16f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
             if (locked) Box(Modifier.matchParentSize().background(hex("#1c110a").copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(u * 2.2f).graphicsLayer {
-                    val v = lean?.invoke() ?: Offset.Zero; translationX = -v.x * 0.18f * u.toPx(); translationY = -v.y * 0.11f * u.toPx()
-                }.drawBehind { lock() })
+                Box(Modifier.size(u * 2.2f).drawBehind { lock() })
             }
         }
-        Box(glint)
         val px = with(LocalDensity.current) { (u * 1.15f).toSp() } // one size for every name in a row (ronda 39)
         Box(Modifier.offset(u * ART_X, u * 7.92f).size(u * ART_W, u * 1.73f), contentAlignment = Alignment.Center) {
             // the name always fits its label: a long one shrinks rather than gets cut

@@ -225,11 +225,11 @@ struct Cartridges: View {
         let cols = grid.cols, u = grid.u
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: grid.side), count: cols), spacing: grid.gap) {
             ForEach(Array(model.games.enumerated()), id: \.element.id) { k, game in
-                CartridgeCell(model: model, game: game, u: u, row: k / cols, col: k % cols, lift: lift).opacity(lifted == game.id ? 0 : 1) // its slot stays empty while it is out
+                CartridgeCell(model: model, game: game, u: u, lift: lift).opacity(lifted == game.id ? 0 : 1) // its slot stays empty while it is out
                     .modifier(Arriving(k: k, arrived: model.arrived))
             }
             if model.games.count % cols != 0 { // a last row left short gets one more to come: every place holds a cartridge (the owner)
-                LeaningCartridge(cart: Cartridge.filler(u: u, number: model.games.count + 1), row: model.games.count / cols, col: model.games.count % cols).modifier(Arriving(k: model.games.count, arrived: model.arrived))
+                Cartridge.filler(u: u, number: model.games.count + 1).equatable().modifier(Arriving(k: model.games.count, arrived: model.arrived))
                     .accessibilityHidden(true)
             }
         }
@@ -240,12 +240,11 @@ struct CartridgeCell: View {
     @ObservedObject var model: Launcher
     let game: Game
     let u: CGFloat
-    var row = 0, col = 0
     let lift: (Lifted) -> Void
 
     var body: some View {
         GeometryReader { p in
-            Button { lift(Lifted(game: game, from: p.frame(in: .global))) } label: { LeaningCartridge(cart: Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u), row: row, col: col) }
+            Button { lift(Lifted(game: game, from: p.frame(in: .global))) } label: { Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u).equatable() }
                 .buttonStyle(Squash(depth: 0.3 * u))
                 .accessibilityLabel(game.soon ? Text("ui.select.aviat") : Text(verbatim: game.title))
         }

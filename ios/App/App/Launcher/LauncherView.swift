@@ -278,7 +278,7 @@ struct CartridgeCell: View {
 
     var body: some View {
         GeometryReader { p in
-            Button { lift(Lifted(game: game, from: p.frame(in: .global))) } label: { Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u).equatable() }
+            Button { lift(Lifted(game: game, from: p.frame(in: .global))) } label: { Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u).equatable().modifier(Holo(u: u, on: !game.soon)) }
                 .buttonStyle(Squash(depth: 0.3 * u))
                 .accessibilityLabel(game.soon ? Text("ui.select.aviat") : Text(verbatim: game.title))
         }

@@ -120,7 +120,7 @@ object Tilt : SensorEventListener {
     // Ronda 40-41, «caixa d'aire sobre Valls» (as iOS's Depth, Motion.swift): the screen is a window on the air over Valls.
     // The cartridges stand still (the owner: their moving «va fatal i mareja»); a lean moves only the planes behind and in
     // front of them, by their depth: clouds and town with it, a wisp of mist against it. Travel at full lean, dp.
-    val CLOUDS = floatArrayOf(14f, 9f); val TOWN = floatArrayOf(9f, 4.5f); val MIST = floatArrayOf(-16.5f, -11f)
+    val CLOUDS = floatArrayOf(22f, 14f); val TOWN = floatArrayOf(14f, 7f); val MIST = floatArrayOf(-16.5f, -11f)
 
     private const val FULL = 0.3142f // 18°: the hand's angle for the whole lean
     private const val DEAD = 0.0052f // 0.3°: a hand's tremor is not a lean

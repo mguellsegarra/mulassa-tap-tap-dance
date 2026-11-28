@@ -360,7 +360,8 @@ private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?,
     Box(Modifier.arriving(still, enter) { !out }
         .onGloballyPositioned { at = it.centre() }
         .semantics { contentDescription = if (game.soon) aviat else playIt }
-        .squash(u * 0.3f) { pick(Pick(game, at, u)) }) {
+        .squash(u * 0.3f) { pick(Pick(game, at, u)) }
+        .holo(u, !game.soon)) {
         Cartridge(game.shell, game.short ?: aviat, image, u, locked = game.soon, number = number, planes = planes)
     }
 }

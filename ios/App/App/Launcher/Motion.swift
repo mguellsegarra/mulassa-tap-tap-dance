@@ -123,7 +123,7 @@ import SwiftUI
 // their depth: the clouds most, the town's roofs and bell tower less, both with the lean; a wisp of mist against it.
 // Travel at full lean, pt.
 enum Depth {
-    static let clouds = CGSize(width: 14, height: 9), town = CGSize(width: 9, height: 4.5), mist = CGSize(width: -16.5, height: -11)
+    static let clouds = CGSize(width: 22, height: 14), town = CGSize(width: 14, height: 7), mist = CGSize(width: -16.5, height: -11)
 }
 
 // Whether the Faldó's wind may blow (LauncherView.swift, Breeze): the grid shows, the app is in front and Low Power Mode
@@ -131,6 +131,18 @@ enum Depth {
 @MainActor final class Wind: ObservableObject {
     static let shared = Wind()
     @Published fileprivate(set) var open = false
+}
+
+// A playable cartridge's holo (Holo.metal): its foil's light follows the lean; the cartridge itself never moves. Off,
+// with the lean, under Reduce Motion (the lean stays 0 and the holo rests faint).
+struct Holo: ViewModifier {
+    let u: CGFloat
+    var on = true // a game to come keeps its plain glass
+    @ObservedObject private var tilt = Tilt.shared
+    func body(content: Content) -> some View {
+        content.colorEffect(ShaderLibrary.cartHolo(.float4(1.21 * u, 2.35 * u, 7.9 * u, 5.35 * u), // Window's art rect
+                                                   .float2(tilt.v), .float(on ? 0.28 : 0)), isEnabled: on)
+    }
 }
 
 // A plane of the sky, moved with the lean (`by`: its travel at full lean; the further, the more).

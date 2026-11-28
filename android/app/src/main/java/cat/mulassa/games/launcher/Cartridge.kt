@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -67,6 +68,34 @@ const val CART_H = 12.42f
 private const val ART_X = 1.21f; private const val ART_Y = 2.35f; private const val ART_W = 7.9f; private const val ART_H = 5.35f
 
 class Planes(val back: ImageBitmap, val front: ImageBitmap)
+
+// A playable cartridge's holo (ronda 41, the owner: «holo sutil»; iOS's Holo.metal is the same function): the cartridge
+// stands still and only its foil's light answers the phone, a rainbow band over the art whose hues slide with the lean
+// (Motion.kt's Tilt), faint at rest. Read in the layer block: a sensor sample re-runs the shader, it recomposes nothing.
+// Android 13 and later (AGSL); before, and for a game to come, plain glass.
+private const val HOLO = """
+uniform shader content; uniform float4 art; uniform float2 lean; uniform float strength;
+half4 main(float2 p) {
+    half4 c = content.eval(p);
+    float2 uv = (p - art.xy) / art.zw;
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return c;
+    float t = dot(uv, float2(0.62, 0.38)) * 1.4 + lean.x * 0.9 + lean.y * 0.6;
+    float3 hue = 0.5 + 0.5 * cos(6.2831853 * (t + float3(0.0, 0.33, 0.67)));
+    float band = smoothstep(0.24, 0.0, abs(dot(uv - 0.5, float2(0.8, 0.6)) - 0.5 * lean.x - 0.3 * lean.y));
+    float k = strength * (0.2 + 0.8 * min(1.0, length(lean) * 1.4)) * (0.12 + 0.88 * band * band);
+    return half4(c.rgb + half3(hue * k) * c.a, c.a);
+}"""
+
+fun Modifier.holo(u: Dp, on: Boolean): Modifier {
+    if (!on || android.os.Build.VERSION.SDK_INT < 33) return this
+    val shader = android.graphics.RuntimeShader(HOLO)
+    return graphicsLayer {
+        val k = u.toPx()
+        shader.setFloatUniform("art", ART_X * k, ART_Y * k, ART_W * k, ART_H * k)
+        shader.setFloatUniform("lean", Tilt.x, Tilt.y); shader.setFloatUniform("strength", 0.28f)
+        renderEffect = android.graphics.RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
+    }
+}
 
 @Composable
 // Still, art included (ronda 41: the owner found the cartridges moving with the phone dizzying; the lean moves only the

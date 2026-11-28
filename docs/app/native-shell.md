@@ -68,7 +68,9 @@ hands account sheets to native once `account` is covered. Shortcuts: no version 
 settings change instead of replacing it (WKUserContentController only removes all, Capacitor's too; the last one wins) and
 checks the host inside the script; Android's `Mulassa.bootstrap()` is asked during boot, not before it, so a changed
 language or music saves and reloads the page once. Games never write back (no `setMusic` yet): the game rows are hidden.
-The way out of a game in the app is a home button held 0.8 s (`packages/plassa/src/home-hold.js`).
+The way out of a game in the app is a home button held 0.8 s, drawn by Plassa in the game's menu, top-left, the same in
+every game (`appHome` in `packages/plassa/src/home-hold.js`); the game's own exit is `data-app="home"`, always covered
+in the launcher, and aligns its ⚙ to `--home-size`/`--home-edge` under `html[data-app-home]`.
 
 ### 5. Update readiness and navigation in the same first step
 Today `notifyAppReady()` runs on module import and `applyLiveUpdate` relies on a return path. With a native

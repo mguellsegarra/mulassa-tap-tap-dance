@@ -50,6 +50,15 @@ body:has(#select:not([hidden])) :is(#free, #music, #settings) { --cb-r: calc(var
   body:has(#select:not([hidden])) :is(#free, #music, #settings, #viewmode) { left: calc(max(12px, env(safe-area-inset-left)) + var(--cb-i) * (100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)) - 44px) / max(1, var(--cb-n) - 1)); }
 }
 
+/* The app: Plassa's home top-left (plassa home-hold.js sets html[data-app-home] and --home-size/--home-edge; #free is
+   data-app="home"), the logo centred on the home's line, ⚙ top-right at the home's size and edge. Tablets' 90% zoom
+   (select-pending.css) is undone on both, so the home is the same in every game. Two ids: over the corner row's
+   body:has(#select…) rule without another :has() (css-costs.mjs); the app's ⚙ keeps the home's line in every state. */
+html[data-app-home] body #settings#settings { zoom: 1; left: auto; right: calc(var(--home-edge) + env(safe-area-inset-right)); top: calc(var(--home-edge) + env(safe-area-inset-top)); width: var(--home-size); height: var(--home-size); }
+html[data-app-home] body #settings#settings svg { width: calc(var(--home-size) * .55); height: calc(var(--home-size) * .55); }
+html[data-app-home] #select > .sel-logo { left: 50%; top: calc(var(--home-edge) + var(--home-size) / 2 + env(safe-area-inset-top)); translate: -50% -50%; width: auto; }
+@media (min-width: 900px) and (min-height: 600px) and (pointer: coarse) { html[data-app-home] #select > :is(.app-home, .sel-logo) { zoom: calc(1 / .9); } }
+
 .sel-card.later { content-visibility: auto; contain-intrinsic-size: auto 128px auto 200px; } /* the off-screen pending cards skip their layout and paint: opening the selector with 30-odd cards cost ~150 ms on an iPhone */
 
 /* Desktops: a bigger logo, its letters on the info's left edge, its top on the corner buttons' top */

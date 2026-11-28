@@ -26,8 +26,8 @@ test('the app hides exactly what its launcher covers, and nothing a bad name cou
   assert.equal(app.IN_LAUNCHER, true);
   assert.ok(app.appCovers('language', 'music'));
   assert.equal(app.appCovers('music', 'feedback'), false, 'one not covered keeps the row');
-  assert.deepEqual(styles, ['[data-app="language"],[data-app="music"],[data-app="account"]{display:none!important}']);
-  assert.equal(document.documentElement.dataset.covers, 'language music account', 'a page closes the gaps by it');
+  assert.deepEqual(styles, ['[data-app="language"],[data-app="music"],[data-app="account"],[data-app="home"]{display:none!important}']);
+  assert.equal(document.documentElement.dataset.covers, 'language music account home', 'a page closes the gaps by it (home: Plassa draws the way back)');
 });
 
 test('the launcher\'s switches: only an explicit off holds', () => {
@@ -76,7 +76,8 @@ test('an Android WebView without document-start scripts asks the bridge; a chang
   assert.equal(reloads, 1, 'never a second time');
   assert.ok(again.appCovers('music'));
   assert.equal(again.appOff('vibration'), true);
-  assert.deepEqual(styles, ['[data-app="music"]{display:none!important}']);
+  // home at boot, before the bridge answers (the game's own exit never shows in the app), then what the launcher covers
+  assert.deepEqual(styles, ['[data-app="home"]{display:none!important}', '[data-app="home"],[data-app="music"]{display:none!important}']);
 });
 
 test('an app whose bridge has no account method at all still gets the web sheet', async () => {

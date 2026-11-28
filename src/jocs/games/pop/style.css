@@ -40,6 +40,8 @@ body.slow::after { opacity: 1; transition-duration: .15s; animation: chill-in .5
 .corner-l, .corner-r { position: absolute; z-index: 1; top: calc(var(--sat) + var(--m)); }
 .corner-l { left: var(--m); } .corner-r { right: var(--m); }
 .corner-row { display: flex; gap: 8px; } /* «Instal·la l'app» where it can, music, then ⚙ */
+/* the app: the row on Plassa's home line, at its size and edge (home-hold.js; #back is data-app="home" there) */
+html[data-app-home] .corner-r { --round-size: var(--home-size); top: calc(var(--sat) + var(--home-edge)); right: calc(var(--home-edge) + var(--sar)); }
 :is(#settings, #menu-install) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* mulassa.cat's sheets (settings.js): Perfil is the profile block alone (no statistics, decision 3), as tall as that (auto
    would stretch a modal between its insets); the Bústia's field in Pop's colours, not mulassa.cat's gold on brown */

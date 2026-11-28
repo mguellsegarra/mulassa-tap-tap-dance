@@ -39,6 +39,7 @@ export const exitGame = path => (capPlugins?.Mulassa ? capPlugins.Mulassa.exitTo
 // The launcher's snapshot (GameHost.swift tellShell, GameSession.kt LauncherShell), set before any script: what the app already
 // does for every game. Anything marked data-app="<what>" (music, language, account, feedback, about) is hidden when the app
 // covers it, so a game never branches on the app itself; the website gets no snapshot and shows everything as before.
+// "home" is always covered in the launcher: Plassa draws the one way back there (home-hold.js appHome), not the game's exit.
 export const IN_LAUNCHER = !!capPlugins?.Mulassa;
 let shell = IN_LAUNCHER ? globalThis.__mulassaShell ?? null : null;
 const covers = new Set();
@@ -47,7 +48,7 @@ export const appCovers = (...what) => what.every(w => covers.has(w));
 export const appOff = what => shell?.[what] === false;
 function applyShell(s) {
   shell = s;
-  for (const w of s?.covers ?? []) if (/^[a-z]+$/.test(w)) covers.add(w);
+  for (const w of [...(s?.covers ?? []), ...(IN_LAUNCHER ? ['home'] : [])]) if (/^[a-z]+$/.test(w)) covers.add(w);
   if (!covers.size) return;
   document.documentElement.dataset.covers = [...covers].join(' '); // lets a page close the gap a hidden button leaves (select-chrome.css)
   document.head.append(Object.assign(document.createElement('style'), { textContent: `${[...covers].map(w => `[data-app="${w}"]`).join(',')}{display:none!important}` }));

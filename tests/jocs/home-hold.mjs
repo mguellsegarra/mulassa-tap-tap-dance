@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 class Node extends EventTarget {
-  constructor() { super(); this.style = {}; this.attrs = {}; this.textContent = ''; const set = new Set(); this.classList = { add: c => set.add(c), remove: c => set.delete(c), contains: c => set.has(c) }; }
+  constructor() { super(); this.style = {}; this.attrs = {}; this.textContent = ''; const set = new Set(); this.classList = { add: (...c) => c.forEach(x => set.add(x)), remove: c => set.delete(c), contains: c => set.has(c) }; }
   setAttribute(k, v) { this.attrs[k] = v; } getAttribute(k) { return this.attrs[k] ?? null; }
   querySelectorAll() { return []; } querySelector() { return null; } insertAdjacentHTML() {} appendChild() {} append() {}
   getBoundingClientRect() { return { left: 16, top: 16, right: 60, bottom: 60, width: 44, height: 44 }; }
@@ -15,13 +15,14 @@ let cover = false, dialog = false;
 const el = new Node();
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document = {
-  head: { append() {} }, body: { append() {}, appendChild() {} }, createElement: () => new Node(), documentElement: { dataset: {} },
+  head: { append() {} }, body: { append() {}, appendChild() {}, insertAdjacentHTML() {}, get lastElementChild() { return new Node(); } }, createElement: () => new Node(),
+  documentElement: { dataset: {}, attrs: new Set(), toggleAttribute(k, on) { if (on) this.attrs.add(k); } },
   elementFromPoint: () => (cover ? new Node() : el), querySelector: q => (q === 'dialog[open]' && dialog ? {} : null), querySelectorAll: () => [],
 };
 globalThis.getComputedStyle = () => ({ position: 'absolute' });
 globalThis.addEventListener = () => {};
 globalThis.innerWidth = 375;
-const { holdToHome, HOLD_MS } = await import('../../packages/plassa/src/home-hold.js');
+const { appHome, holdToHome, HOLD_MS } = await import('../../packages/plassa/src/home-hold.js');
 
 let left = 0;
 holdToHome(el, { hint: 'Mantén premut per tornar', leave: () => { left++; } });
@@ -73,4 +74,13 @@ test('Enter or Space leave at once; a cover or a sheet over the button stops any
   el.dispatchEvent(ev('keydown', { key: 'Enter', repeat: false }));
   cover = false; dialog = true; el.dispatchEvent(ev('keydown', { key: 'Enter', repeat: false }));
   assert.equal(left, 0);
+});
+
+test('the app\'s home is one button, named, put in the game\'s menu (it hides with it)', () => {
+  const menu = new Node(), into = []; menu.append = n => into.push(n);
+  const b = appHome({ label: 'Torna als jocs', hint: 'Mantén premut per tornar', leave() {}, into: menu });
+  assert.deepEqual(into, [b]);
+  assert.equal(b.getAttribute('aria-label'), 'Torna als jocs');
+  assert.equal(b.getAttribute('aria-description'), 'Mantén premut per tornar');
+  assert.ok(b.classList.contains('hold-home') && document.documentElement.attrs.has('data-app-home'));
 });

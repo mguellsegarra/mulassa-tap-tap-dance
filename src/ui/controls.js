@@ -117,10 +117,10 @@ export function enterFree() { if (sheets.freeGate?.ask()) return; curtain(() => 
 export const openGames = () => exitGame('/jocs/');
 let freeHoldFailed = false; // its chunk failed to load (a broken bundle): the tap leaves then, as on the website, never no way out
 freeEl.addEventListener('click', () => { if (G.state === 'select' && (!IN_LAUNCHER || freeHoldFailed)) openGames(); }); // the app: held only (below)
-// the app: a home held down instead of a tap (plassa home-hold.js), loaded only there
+// the app: Plassa's home, held down, top-left in the selector (home-hold.js), loaded only there; #free is data-app="home"
 if (IN_LAUNCHER) {
-  import('./home-hold.js').then(m => m.holdToHome(freeEl, { hint: tr('ui.controls.holdHome'), leave: () => { if (G.state === 'select') openGames(); } }),
-    () => { freeHoldFailed = true; });
+  import('./home-hold.js').then(m => m.appHome({ label: freeEl.getAttribute('aria-label'), hint: tr('ui.controls.holdHome'), into: document.getElementById('select'),
+    leave: () => { if (G.state === 'select') openGames(); } }), () => { freeHoldFailed = true; freeEl.removeAttribute('data-app'); });
 }
 document.getElementById('rotate-exit').addEventListener('click', () => curtain(() => setView(false)));
 let helpWas = null; // which help the ? last said it opens (null: not written yet)

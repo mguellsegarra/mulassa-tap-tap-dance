@@ -81,7 +81,8 @@ $('back').addEventListener('click', e => {
 });
 // the app: a home held down instead, and no ⚙ once the launcher owns every row of it (Pop has none of its own)
 let backHoldFailed = false; // its chunk failed to load (a broken bundle): the tap leaves then, as on the website, never no way out
-if (IN_LAUNCHER) import('#plassa/home-hold.js').then(m => m.holdToHome($('back'), { hint: t('holdHome'), leave: () => exitGame() }), () => { backHoldFailed = true; });
+if (IN_LAUNCHER) import('#plassa/home-hold.js').then(m => m.appHome({ label: t('back'), hint: t('holdHome'), into: $('menu'), leave: () => exitGame() }),
+  () => { backHoldFailed = true; $('back').removeAttribute('data-app'); }); // #back is data-app="home": shown again for the tap
 const syncSettingsBtn = () => { $('settings').hidden = appCovers('language', 'account', 'feedback', 'about') && !store.get(PROMPT_OFF); }; // kept for «Proposta de publicar» while it is off
 syncSettingsBtn();
 // «Activa» in ⚙ may have taken its last row: decided again as the sheet closes (a dialog's close does not bubble: captured)

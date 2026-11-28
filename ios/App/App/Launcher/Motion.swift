@@ -32,7 +32,7 @@ import SwiftUI
 
     private init() {
         for name in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification,
-                     UIAccessibility.reduceMotionStatusDidChangeNotification] {
+                     UIAccessibility.reduceMotionStatusDidChangeNotification, .NSProcessInfoPowerStateDidChange] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.set() }
             }
@@ -43,6 +43,9 @@ import SwiftUI
         if let home { self.home = home }
         if let game { self.game = game }
         if let sheet { self.sheet = sheet }
+        let open = self.home && !self.game && !self.sheet && UIApplication.shared.applicationState == .active
+            && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        if Wind.shared.open != open { Wind.shared.open = open }
         #if DEBUG // `-launcherTilt sweep` moves the lean as a hand would (a slow roll, then a nod, then both), for recordings
         if UserDefaults.standard.string(forKey: "launcherTilt") == "sweep" {
             if self.home && !self.sheet, sweep == nil {
@@ -121,6 +124,13 @@ import SwiftUI
 // Travel at full lean, pt.
 enum Depth {
     static let clouds = CGSize(width: 14, height: 9), town = CGSize(width: 9, height: 4.5), mist = CGSize(width: -16.5, height: -11)
+}
+
+// Whether the Faldó's wind may blow (LauncherView.swift, Breeze): the grid shows, the app is in front and Low Power Mode
+// is off. Apart from Tilt so the header does not redraw with every sample of the lean.
+@MainActor final class Wind: ObservableObject {
+    static let shared = Wind()
+    @Published fileprivate(set) var open = false
 }
 
 // A plane of the sky, moved with the lean (`by`: its travel at full lean; the further, the more).

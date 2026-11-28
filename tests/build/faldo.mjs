@@ -16,7 +16,7 @@ const andHome = block(android, 'private fun Home', 'Android Home'), andFaldo = b
 
 // both homes draw it
 assert.match(iosHome, /Faldo\(cloth: /, 'the iOS home no longer draws the Faldó');
-assert.match(andHome, /\n\s*Faldo\(top \+ FALDO_BELOW\)/, 'the Android home no longer draws the Faldó');
+assert.match(andHome, /\n\s*Faldo\(top \+ FALDO_BELOW[,)]/, 'the Android home no longer draws the Faldó');
 
 const num = (src, re, what) => { const m = src.match(re); assert(m, `${what} not found`); return +m[1]; };
 const measures = {};

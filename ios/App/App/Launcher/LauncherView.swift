@@ -95,7 +95,7 @@ private struct Home: View {
             .scrollDisabled(!grid(g).scrolls) // every row fits: the page stands still
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
-                    Faldo(cloth: g.safeAreaInsets.top + Faldo.below)
+                    Faldo(cloth: g.safeAreaInsets.top + Faldo.below, calm: !model.arrived) // still under the splash
                     HStack {
                         Logo().padding(.leading, 1.5).accessibilityAddTraits(.isHeader) // its outer stroke's ink, on the margin
                         Spacer()
@@ -126,7 +126,7 @@ private struct Home: View {
 
 // The Faldó (header ronda 3, owner's pick C1): the Mulassa's cloth in granat, hung from the screen's top edge with soft
 // folds, a gold line and a dense gold fringe whose strands touch, so they read as hair without the sky showing through.
-// One static Canvas (no blur, no animation); the whole piece is drawn into one layer and shadowed once. It takes the taps
+// One static Canvas (no blur), rippled by Breeze; the whole piece is drawn into one layer and shadowed once. It takes the taps
 // down to the fringe's tips, so a cartridge hidden under it cannot be lifted and one showing below it still can.
 // Same drawing on Android (LauncherScreens.kt, Faldo).
 struct Faldo: View {
@@ -134,6 +134,7 @@ struct Faldo: View {
     static let row: CGFloat = 3     // the logo row's top under that inset (44 tall)
     static let fringe: CGFloat = 16 // how far the longest strand hangs under the cloth (they start 3 above its edge)
     let cloth: CGFloat              // the cloth's height from the screen's top edge
+    var calm = false                // no wind
 
     private static let ink = Color(UIColor(hex: "#150a05")).opacity(0.42), granat = Color(UIColor(hex: "#7d1f35"))
     private static let gold = Color(UIColor(hex: "#f2c230")), shine = Color(UIColor(hex: "#fff0b0")).opacity(0.55)
@@ -161,9 +162,42 @@ struct Faldo: View {
             }
         }
         .frame(height: cloth + Faldo.fringe + 11) // room for the shadow
+        .modifier(Breeze(cloth: cloth, calm: calm))
         .contentShape(Path(CGRect(x: 0, y: 0, width: 4096, height: cloth + Faldo.fringe))) // the shadow's band stays tappable
         .ignoresSafeArea(edges: .horizontal) // edge to edge in landscape too; the logo row keeps the side insets
         .accessibilityHidden(true)
+    }
+}
+
+// The Faldó in the wind (owner, 28 Nov 2026: «menys subtil i més constant»): a ripple crosses it from the left all the
+// time, its strength breathing between half and whole so it never reads as a loop. The hem's folds slide up to 1.6 pt,
+// the gold line rises up to 2 and the strands' tips swing up to 4, a little behind the cloth; the top, the logo row and
+// the tap shape stay put. The drawing is bent on the GPU (Faldo.metal), so the Canvas is not redrawn for it. It eases in
+// over 1.5 s and stops with Reduce Motion, Low Power Mode, out of the foreground, under the splash and under a lift, the
+// account sheet or a game (Wind). Android's Faldo bends a mesh with the same function.
+private struct Breeze: ViewModifier {
+    let cloth: CGFloat, calm: Bool
+    @ObservedObject private var wind = Wind.shared
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var from: CFTimeInterval? // when it began to blow; nil when still
+
+    func body(content: Content) -> some View {
+        let on = wind.open && !still && !calm, blowing = from != nil, cloth = Float(cloth)
+        return TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !blowing)) { _ in
+            let (phase, strength) = Breeze.wind(from.map { CACurrentMediaTime() - $0 } ?? 0)
+            content.visualEffect { c, g in
+                c.distortionEffect(ShaderLibrary.faldoBreeze(.float(cloth), .float(Float(g.size.width)), .float(phase), .float(strength)),
+                                   maxSampleOffset: CGSize(width: 5, height: 3), isEnabled: blowing)
+            }
+        }
+        .onChange(of: on, initial: true) { _, on in from = on ? CACurrentMediaTime() : nil }
+    }
+
+    // `t` seconds since it began: the wave's phase (one round every 2.4 s) and its strength (two slow sines, eased in)
+    static func wind(_ t: Double) -> (Float, Float) {
+        let phase = (t / 2.4).truncatingRemainder(dividingBy: 1) * 2 * .pi
+        let breath = 0.75 + 0.25 * sin(2 * .pi * t / 7.3) * sin(2 * .pi * t / 3.1)
+        return (Float(phase), Float(breath * min(t / 1.5, 1)))
     }
 }
 

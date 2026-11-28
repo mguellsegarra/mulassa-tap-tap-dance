@@ -2,15 +2,27 @@
 
 package cat.mulassa.games.launcher
 
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.os.PowerManager
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.min
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
@@ -221,7 +233,7 @@ private fun Home(model: Launcher, list: LazyListState, picked: String?, account:
             }
         }
         // the logo and the avatar on the Faldó, fixed to the screen's top edge (owner, 27 Nov 2026)
-        Faldo(top + FALDO_BELOW)
+        Faldo(top + FALDO_BELOW, still || !model.arrived) // still under the splash
         // read first (the grid is declared before it and starts higher), and clear of a side cutout or navigation bar
         Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -236,7 +248,7 @@ private fun Home(model: Launcher, list: LazyListState, picked: String?, account:
 
 // The Faldó (header ronda 3, owner's pick C1): the Mulassa's cloth in granat, hung from the screen's top edge with soft
 // folds, a gold line and a dense gold fringe whose strands touch, so they read as hair without the sky showing through.
-// One static draw in its own offscreen layer (no blur, no animation), cached apart from the grid scrolling under it. It
+// One draw cached in a bitmap (no blur), rippled by the wind, in its own layer apart from the grid scrolling under it. It
 // takes the taps down to the fringe's tips, so a cartridge hidden under it cannot be picked and one showing below it
 // still can. Same drawing on iOS (LauncherView.swift, Faldo).
 private val FALDO_BELOW = 59.dp  // the cloth under the status bar's inset
@@ -246,27 +258,87 @@ private val CLOTH = Color(0xFF7D1F35)
 private val FOLD = Color(0xFF3D0A18)
 private val GOLDS = listOf(Triple(0f, 19f, Color(0xFFF2C230)), Triple(2.8f, 16.5f, Color(0xFFD9A521)), Triple(5.6f, 18f, Color(0xFFE9B62A)))
 
+// The drawing, once per size (Faldo bends a copy of it): the shadow, the strands, the cloth over their tops and its folds.
+private fun DrawScope.faldo(c: Float) {
+    val d = density; val k = size.width / (393 * d)
+    // its shadow: a short dark fade behind the fringe's tips (iOS's shadow of radius 3.5, 3 down)
+    drawRect(Brush.verticalGradient(0f to Color(0x6B150A05), 1f to Color.Transparent, startY = c + 13 * d, endY = c + 22 * d), Offset(0f, c + 13 * d))
+    var x = 0f // strands 3.4 wide every 2.8 (the last overlaps the next group's first): three golds, uneven tips
+    while (x < size.width) {
+        for ((dx, h, gold) in GOLDS) drawRoundRect(gold, Offset(x + dx * d, c - 3 * d), Size(3.4f * d, h * d), CornerRadius(1.7f * d))
+        drawRect(Color(0x8CFFF0B0), Offset(x + 1.4f * d, c - 3 * d), Size(0.9f * d, 14 * d))
+        x += 9 * d
+    }
+    // the cloth over the strands' rounded tops, as the mock-up: they come out flat under the gold line
+    drawRect(CLOTH, size = Size(size.width, c))
+    drawRect(Color(0xFFF2C230), Offset(0f, c - 2 * d), Size(size.width, 2 * d))
+    for (i in 0 until 7) { // the folds keep the mock-up's rhythm at any width
+        val l = (i * 65.5f - 12) * k * d; val w = 24 * k * d
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.5f to FOLD.copy(alpha = 0.38f), 1f to Color.Transparent, startX = l, endX = l + w), Offset(l, 0f), Size(w, c))
+    }
+}
+
+// The Faldó in the wind (owner, 28 Nov 2026: «menys subtil i més constant»; as iOS's Breeze): a ripple crosses it from
+// the left all the time, its strength breathing between half and whole; the hem's folds slide up to 1.6 dp, the gold
+// line rises up to 2 and the strands' tips swing up to 4, a little behind the cloth. The drawing is cached in a bitmap
+// once and only its bottom strip is bent, on a mesh (drawBitmapMesh, any API), in the Faldó's own layer: the grid is
+// not redrawn. Eased in over 1.5 s; still with the system's animations off, Battery Saver, under the splash and under a
+// pick or the account sheet.
+private const val BEND = 24f // dp over the cloth's edge where the bend starts
+private const val MESH_X = 32
+private const val MESH_Y = 10
+
+// How far a point of the drawing moves, in dp, into out[at..at+1]: `y` dp under the bend's top, `u` 0 to 1 across,
+// `phase` one round every 2.4 s, `strength` 0 to 1. iOS's Faldo.metal is the same function.
+private fun ripple(u: Float, y: Float, phase: Float, strength: Float, out: FloatArray, at: Int) {
+    fun smooth(a: Float, b: Float, v: Float) = ((v - a) / (b - a)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+    val g = strength * smooth(0f, 24f, y); val tip = smooth(24f, 40f, y)
+    val ph = phase - 2 * PI.toFloat() * 1.2f * u; val side = smooth(0f, 0.05f, u) * smooth(0f, 0.05f, 1 - u) // no gap at the edges
+    out[at] = 1.6f * g * side * (1 + 1.5f * tip) * sin(ph - 0.5f * tip)
+    out[at + 1] = -2f * g * (1 + cos(ph)) / 2
+}
+
 @Composable
-private fun Faldo(cloth: Dp) {
+private fun Faldo(cloth: Dp, calm: Boolean) {
     Box(Modifier.fillMaxWidth().height(cloth + FALDO_FRINGE).pointerInput(Unit) { detectTapGestures {} })
-    Canvas(Modifier.fillMaxWidth().height(cloth + FALDO_FRINGE + 11.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        val c = cloth.toPx(); val d = density; val k = size.width / (393 * d)
-        // its shadow: a short dark fade behind the fringe's tips (iOS's shadow of radius 3.5, 3 down)
-        drawRect(Brush.verticalGradient(0f to Color(0x6B150A05), 1f to Color.Transparent, startY = c + 13 * d, endY = c + 22 * d), Offset(0f, c + 13 * d))
-        var x = 0f // strands 3.4 wide every 2.8 (the last overlaps the next group's first): three golds, uneven tips
-        while (x < size.width) {
-            for ((dx, h, gold) in GOLDS) drawRoundRect(gold, Offset(x + dx * d, c - 3 * d), Size(3.4f * d, h * d), CornerRadius(1.7f * d))
-            drawRect(Color(0x8CFFF0B0), Offset(x + 1.4f * d, c - 3 * d), Size(0.9f * d, 14 * d))
-            x += 9 * d
-        }
-        // the cloth over the strands' rounded tops, as the mock-up: they come out flat under the gold line
-        drawRect(CLOTH, size = Size(size.width, c))
-        drawRect(Color(0xFFF2C230), Offset(0f, c - 2 * d), Size(size.width, 2 * d))
-        for (i in 0 until 7) { // the folds keep the mock-up's rhythm at any width
-            val l = (i * 65.5f - 12) * k * d; val w = 24 * k * d
-            drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.5f to FOLD.copy(alpha = 0.38f), 1f to Color.Transparent, startX = l, endX = l + w), Offset(l, 0f), Size(w, c))
+    val phase = remember { mutableFloatStateOf(0f) }; val strength = remember { mutableFloatStateOf(0f) } // 0: still
+    val ctx = LocalContext.current
+    val saver = remember { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode }
+    LaunchedEffect(calm, Tilt.covered, saver) {
+        strength.floatValue = 0f
+        if (calm || Tilt.covered || saver) return@LaunchedEffect
+        val from = withFrameNanos { it }
+        while (true) withFrameNanos { // two slow sines for the breath, so it never reads as a loop
+            val t = (it - from) / 1e9.toDouble()
+            phase.floatValue = ((t / 2.4) % 1.0 * 2 * PI).toFloat()
+            strength.floatValue = ((0.75 + 0.25 * sin(2 * PI * t / 7.3) * sin(2 * PI * t / 3.1)) * min(t / 1.5, 1.0)).toFloat()
         }
     }
+    Spacer(Modifier.fillMaxWidth().height(cloth + FALDO_FRINGE + 11.dp).graphicsLayer().drawWithCache {
+        val c = cloth.toPx(); val d = density
+        val art = ImageBitmap(size.width.toInt(), size.height.toInt())
+        CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(art), size) { faldo(c) }
+        val full = art.asAndroidBitmap(); val top = (c - BEND * d).toInt()
+        val strip = Bitmap.createBitmap(full, 0, top, full.width, full.height - top)
+        val above = android.graphics.Rect(0, 0, full.width, top)
+        val mesh = FloatArray((MESH_X + 1) * (MESH_Y + 1) * 2); val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        onDrawBehind {
+            val g = strength.floatValue
+            drawIntoCanvas { canvas ->
+                val n = canvas.nativeCanvas
+                if (g == 0f) n.drawBitmap(full, 0f, 0f, paint)
+                else {
+                    n.drawBitmap(full, above, above, paint)
+                    for (j in 0..MESH_Y) for (i in 0..MESH_X) {
+                        val at = (j * (MESH_X + 1) + i) * 2; val x = full.width * i / MESH_X.toFloat(); val y = strip.height * j / MESH_Y.toFloat()
+                        ripple(i / MESH_X.toFloat(), y / d, phase.floatValue, g, mesh, at)
+                        mesh[at] = x + mesh[at] * d; mesh[at + 1] = top + y + mesh[at + 1] * d
+                    }
+                    n.drawBitmapMesh(strip, MESH_X, MESH_Y, mesh, 0, null, 0, paint)
+                }
+            }
+        }
+    })
 }
 
 

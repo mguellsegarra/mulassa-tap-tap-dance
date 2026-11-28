@@ -5,6 +5,7 @@ package cat.mulassa.games.launcher
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Alignment
 import android.provider.Settings
@@ -98,15 +99,30 @@ fun rememberSky(hour: Float?): Sky {
     return sky
 }
 
-// Valls at the foot of the sky (ronda 40; tools/app/valls-skyline.py draws it): the roofs and the bell towers as one cut-out in the sky's own
-// far tone, a little wider and lower than the screen so the lean never shows its ends. It goes with the lean, as the clouds.
+// Valls at the foot of the sky (ronda 41; tools/app/valls-skyline.py draws both): a row of the town's landmarks, drawn
+// once by day (near white, lit by the hour) and once by night (floodlit, as the bell tower is every night); the two cross
+// with the stars. A fifth wider than the screen (Sant Joan's tower, at its centre, rises between the two columns of a
+// phone) and a little lower, so the lean never shows its ends. It goes with the lean, as the clouds. The owner: a
+// backdrop, never as present as the cartridges (75 % by day; 80 % by night, or its floodlights are lost).
 @Composable
 fun BoxScope.Town(sky: Sky) {
-    // a third wider than the screen: the bell towers stand clear of the lowest row; lighter than a night sky, darker than a day's
-    val far = sky.bottom.mix(hex(if (sky.stars > 0.5f) "#5a6da6" else "#1c2a4e"), 0.5f).copy(alpha = 0.86f)
-    Image(painterResource(R.drawable.valls), null, Modifier.align(Alignment.BottomCenter).requiredWidth(LocalConfiguration.current.screenWidthDp.dp * 1.35f).graphicsLayer {
+    val place = Modifier.align(Alignment.BottomCenter).requiredWidth(LocalConfiguration.current.screenWidthDp.dp * 1.2f).graphicsLayer {
         translationX = (Tilt.x * Tilt.TOWN[0]).dp.toPx(); translationY = (Tilt.y * Tilt.TOWN[1]).dp.toPx() + 10.dp.toPx()
-    }, contentScale = ContentScale.FillWidth, colorFilter = ColorFilter.tint(far))
+    }
+    Image(painterResource(R.drawable.valls), null, place, contentScale = ContentScale.FillWidth, alpha = 0.75f * (1f - sky.stars),
+        colorFilter = ColorFilter.tint(townLight(sky.hour), BlendMode.Modulate))
+    Image(painterResource(R.drawable.valls_nit), null, place, contentScale = ContentScale.FillWidth, alpha = 0.8f * sky.stars)
+}
+
+// The hour's light on the day drawing: a cool blue in the morning, the midday sun's pale yellow, a warmer early
+// afternoon, and from three o'clock towards a mauve silhouette against the sunset.
+private fun townLight(h: Float): Color {
+    val sun = hex("#fff0c2"); val late = hex("#ffdcae")
+    return when {
+        h < 13f -> hex("#c4d8ff").mix(sun, ((h - 6.5f) / 6.5f).coerceIn(0f, 1f))
+        h < 15f -> sun.mix(late, (h - 13f) / 2f)
+        else -> late.mix(hex("#8f78ad"), ((h - 15f) / 4f).coerceAtMost(1f))
+    }
 }
 
 // The gradient and the static stars (three tiled dot grids), as the prototype's CSS layers. B1 draws its own clouds.

@@ -54,19 +54,34 @@ struct SkyBackground: View {
     }
 }
 
-// Valls at the foot of the sky (ronda 40; tools/app/valls-skyline.py draws it): the roofs and the bell towers as one cut-out in the sky's own
-// far tone, a little wider and lower than the screen so the lean never shows its ends.
+// Valls at the foot of the sky (ronda 41; tools/app/valls-skyline.py draws both): a row of the town's landmarks, drawn
+// once by day (near white, lit by the hour) and once by night (floodlit, as the bell tower is every night); the two cross
+// with the stars. A little wider and lower than the screen so the lean never shows its ends.
 private struct Town: View {
     let sky: Sky
     let width: CGFloat
+    // a fifth wider than the screen: Sant Joan's tower, at its centre, rises between the two columns of a phone
+    static func size(_ width: CGFloat) -> CGSize { CGSize(width: width * 1.2, height: width * 1.2 * 880 / 2700) }
+    static let sink: CGFloat = 10 // how far it sits under the screen's edge
     var body: some View {
-        // a third wider than the screen: the bell towers stand clear of the lowest row; lighter than a night sky, darker than a day's
-        let w = width * 1.35, h = w * 144 / 900, far = sky.bottom.mix(UIColor(hex: sky.stars > 0.5 ? "#5a6da6" : "#1c2a4e"), 0.5)
-        Image("valls").resizable().frame(width: w, height: h)
-            .foregroundStyle(Color(far).opacity(0.86))
-            .offset(y: 10)
-            .modifier(Drifting(by: Depth.town))
-            .accessibilityHidden(true)
+        let size = Self.size(width)
+        ZStack {
+            Image("valls").resizable().colorMultiply(Color(light)).opacity(0.75 * (1 - sky.stars))
+            Image("valls-nit").resizable().opacity(0.8 * sky.stars)
+        }
+        .frame(width: size.width, height: size.height)
+        .offset(y: Self.sink)
+        .modifier(Drifting(by: Depth.town))
+        .accessibilityHidden(true)
+    }
+    // The owner: a backdrop, never as present as the cartridges (75 % by day; 80 % by night, or its floodlights are lost).
+    // The day drawing is near white and takes the hour's light: a cool blue in the morning, the midday sun's pale
+    // yellow, a warmer early afternoon, and from three o'clock towards a mauve silhouette against the sunset.
+    private var light: UIColor {
+        let sun = UIColor(hex: "#fff0c2"), late = UIColor(hex: "#ffdcae"), h = sky.hour
+        if h < 13 { return UIColor(hex: "#c4d8ff").mix(sun, CGFloat(min(max((h - 6.5) / 6.5, 0), 1))) }
+        if h < 15 { return sun.mix(late, CGFloat((h - 13) / 2)) }
+        return late.mix(UIColor(hex: "#8f78ad"), CGFloat(min((h - 15) / 4, 1))) // from mid afternoon: at 17 it already has body
     }
 }
 

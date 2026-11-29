@@ -1113,6 +1113,114 @@
         }
       }
     },
+    "launcher.age.a11y %lld": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edat recomanada: a partir de %lld anys"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended age: %lld and up"
+          }
+        }
+      }
+    },
+    "launcher.category.accio": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acció"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action"
+          }
+        }
+      }
+    },
+    "launcher.category.enginy": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enginy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brain teaser"
+          }
+        }
+      }
+    },
+    "launcher.category.puzle": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puzzle"
+          }
+        }
+      }
+    },
+    "launcher.category.ritme": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhythm"
+          }
+        }
+      }
+    },
+    "launcher.dragHint": {
+      "comment": "Provisional: Codex writes the final copy and the other languages.",
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrossega el cartutx al lector"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the cartridge into the slot"
+          }
+        }
+      }
+    },
     "launcher.profile.runs": {
       "extractionState": "manual",
       "localizations": {

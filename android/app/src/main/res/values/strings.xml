@@ -24,4 +24,11 @@
     <string name="launcher_opening_game">S’obre el joc…</string>
     <string name="jocs_menu_play">Juga</string>
     <!-- provisional, Catalan only until Codex writes it and its translations (ronda 18) -->
+    <!-- Provisional: Codex writes the final copy and the other languages. -->
+    <string name="launcher_drag_hint">Arrossega el cartutx al lector</string>
+    <string name="launcher_age_a11y">Edat recomanada: a partir de %1$d anys</string>
+    <string name="launcher_category_ritme">Ritme</string>
+    <string name="launcher_category_accio">Acció</string>
+    <string name="launcher_category_puzle">Puzle</string>
+    <string name="launcher_category_enginy">Enginy</string>
 </resources>

@@ -65,6 +65,24 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import cat.mulassa.games.R
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -80,7 +98,8 @@ private val EASE_IN_OUT = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 private val EASE_OUT = CubicBezierEasing(0.33f, 0f, 0.2f, 1f)
 private val EASE_IN = CubicBezierEasing(0.5f, 0f, 1f, 1f) // the push into the bay: it speeds up to the thunk
 private val BUTTON_H = 56.dp
-private val BUTTON_GAP = 24.dp
+private val CHIP_H = 28.dp // the category chip and the age pill
+private val HINT_H = 20.dp // the drag hint's line
 private const val DEPTH = 0.075f // the side's depth, of the face's width
 
 // Ronda 18's intermediate screen («més senzill»): the cartridge lifts out of its slot and grows to the middle over the
@@ -103,7 +122,8 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
     val scope = rememberCoroutineScope()
     val buzz = haptic(model)
     val leaving = remember { booleanArrayOf(false) }
-    val rise = remember { Animatable(0f) } // the console, hidden to up
+    val rise = remember { Animatable(0f) } // the console, hidden to peeking at the bottom edge
+    val up = remember { Animatable(0f) } // and from peeking to up whole, for the cartridge: a drag, a push, a refusal
     val led = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) } // reduced motion's insertion: out at the centre, in at the bay
     var p by remember { mutableFloatStateOf(0f) } // the insertion: 0 centred over the console, 1 seated
@@ -152,6 +172,10 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         armed = true
     }
     BackHandler { close() }
+    val measurer = rememberTextMeasurer()
+    val descStyle = TextStyle(fontFamily = Fonts.balooBold, fontSize = 19.dp.fixed(), lineHeight = (19 * 1.28f).dp.fixed(), color = Palette.cream,
+        textAlign = TextAlign.Center, lineBreak = LineBreak.Heading, // balanced lines, as CSS's text-wrap: balance
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
     val name = if (pick.game.soon) stringResource(R.string.ui_select_aviat) else stringResource(R.string.launcher_play, pick.game.title)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val d = LocalDensity.current
@@ -161,14 +185,19 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         // never takes more than 38 % of it and the cartridge keeps its room above
         val k = minOf(maxWidth * Bay.WIDTH / Bay.W, maxHeight * 0.38f / Bay.SHOWN); val cw = k * Bay.W; val ch = k * Bay.H
         val shown = maxHeight - k * Bay.SHOWN
-        val extra = if (pick.game.soon) 0.dp else BUTTON_GAP + BUTTON_H
-        // two thirds of the width (owner, ronda 19), smaller only if it would not fit above the console
-        val big = maxOf(minOf(maxWidth * 2 / 3, (shown - above - M * 2 - extra) * (CART_W / CART_H)), 48.dp) / CART_W // never nothing, in the shortest window
+        // Carbon's C1 «Finestra viva» (round 1), as iOS's Lift: the cartridge, its category and age, the description, «Juga»
+        // and the hint, over the console's mouth peeking from the bottom edge; the console comes up whole once it moves
+        val small = maxHeight < 700.dp; val gap = if (small) 16.dp else 28.dp; val peek = if (small) 26.dp else 38.dp
+        val infoW = minOf(maxWidth, 430.dp) - 64.dp
+        val meta = pick.game.category != null || pick.game.age != null
+        val descH = pick.game.blurb?.let { with(d) { measurer.measure(it, descStyle, constraints = Constraints(maxWidth = infoW.roundToPx())).size.height.toDp() } } ?: 0.dp
+        val infoH = (if (meta) CHIP_H + (if (descH > 0.dp) 12.dp else 0.dp) else 0.dp) + descH
+        val hintTop = maxHeight - peek - (if (small) 8.dp else 14.dp) - HINT_H
+        val bottom = if (pick.game.soon) maxHeight - peek - gap else hintTop - gap // the room ends over the hint
+        val rest = gap + infoH + (if (pick.game.soon) 0.dp else gap + BUTTON_H) // under the cartridge
+        val big = maxOf(minOf(maxWidth * 0.65f, (bottom - above - rest - gap) * (CART_W / CART_H)), 48.dp) / CART_W // never nothing, in the shortest window
         val w = big * CART_W; val h = big * CART_H
-        val block = h + extra
-        // centred between the status bar and the navigation bar, as before the console; clear of it
-        val below = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + M
-        val top = minOf(above + (maxHeight - above - below - block) / 2, shown - M - block)
+        val top = above + (bottom - above - h - rest) / 2 // the whole stack, centred in the room
         val to = with(d) { Offset(maxWidth.toPx() / 2, (top + h / 2).toPx()) }
         // seated: u is the bay's, its top level with the shoulders'; px from here on
         val q = k * Bay.U / big
@@ -184,18 +213,20 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
             p = v
         }
         fun run(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) { job?.cancel(); job = scope.launch { block() } }
+        fun engage(on: Boolean) { scope.launch { up.animateTo(if (on) 1f else 0f, tween(if (still) 0 else 220, easing = EASE_OUT)) } }
         fun back() = run {
             animate(p, 0f, animationSpec = if (still) tween(150) else spring(dampingRatio = 1f, stiffness = 500f)) { v, _ -> p = v }
             busy[0] = false
+            if (!leaving[0]) engage(false)
         }
         fun refuse() {
-            busy[0] = true; buzz(REJECT); sounds.play(sounds.buzz)
+            busy[0] = true; buzz(REJECT); sounds.play(sounds.buzz); engage(true)
             if (!still) scope.launch { shake.animateTo(0f, spring(dampingRatio = 0.15f, stiffness = 1500f), initialVelocity = 40f) }
             back()
         }
         fun insert() {
             if (busy[1] || leaving[0] || pick.game.soon) return
-            busy[0] = true; busy[1] = true
+            busy[0] = true; busy[1] = true; engage(true)
             run {
                 launch { mark("seat") }
                 launch { juga.animateTo(0f, tween(120, easing = LinearEasing)) }
@@ -218,7 +249,8 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
             .clearAndSetSemantics {}.clickable(null, null) { close() }) // back closes it for TalkBack; the cartridge is its one target
         // the console's layers move together: slid up from below the edge, or faded in with reduced motion
         fun console(m: Modifier) = m.offset((maxWidth - cw) / 2, shown).graphicsLayer {
-            translationY = if (still) 0f else (1 - rise.value) * (maxHeight - shown + 8.dp).toPx(); alpha = if (still) rise.value else 1f
+            val peeking = (1 - up.value) * (maxHeight - shown - peek).toPx()
+            translationY = if (still) peeking else peeking + (1 - rise.value) * (peek + 8.dp).toPx(); alpha = if (still) rise.value else 1f
         }
         fun push() { if (!armed || busy[0]) return; if (pick.game.soon) { move(pc); refuse() } else insert() } // a tap: in alone, or refused
         ConsoleShell(cw, ch, console(Modifier).clearAndSetSemantics {}.clickable(null, null) { push() })
@@ -243,7 +275,7 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
             scaleX = side.scale; scaleY = side.scale; rotationY = side.turn; cameraDistance = side.camera; alpha = fade.value
         }.semantics { contentDescription = name; role = Role.Button }.clickable(null, null) { push() }.draggable(drag, Orientation.Vertical, enabled = armed,
             // a drag takes the cartridge from a spring back, never from its seating: that job opens the game
-            onDragStarted = { if (!busy[1]) job?.cancel(); scope.launch { mark("drag") } },
+            onDragStarted = { if (!busy[1]) job?.cancel(); engage(true); scope.launch { mark("drag") } },
             onDragStopped = { velocity ->
                 if (!busy[0]) {
                     val fling = velocity * scaleNow() > 1200 * d.density // dp/s, downwards
@@ -251,17 +283,34 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
                 }
             })) {
             fun back() = cos(Math.toRadians(turn.value.toDouble())) < 0
-            Box(Modifier.graphicsLayer { alpha = if (back()) 0f else 1f }) {
+            Box(Modifier.graphicsLayer { alpha = if (back()) 0f else 1f }.holo(big, !pick.game.soon)) {
                 Cartridge(pick.game.shell, pick.game.short ?: stringResource(R.string.ui_select_aviat), model.images[pick.game.id], big, locked = pick.game.soon, number = model.number(pick.game), planes = model.planes[pick.game.id])
             }
             // the turn mirrors the back: flipped once more, its engraving reads left to right
             Box(Modifier.graphicsLayer { alpha = if (back()) 1f else 0f; scaleX = -1f }) { CartridgeBack(pick.game.shell, big) }
         }
         ConsolePanel(cw, ch, { led.value }, console(Modifier))
-        // «Juga» runs the same insertion; it fades as the cartridge is dragged away from it
-        if (!pick.game.soon) Box(Modifier.offset((maxWidth - w) / 2 + big * 0.16f, top + h + BUTTON_GAP).size(w - big * 0.32f, BUTTON_H)
-            .graphicsLayer { alpha = juga.value * (1 - p * 5).coerceAtLeast(0f) }) {
+        // under it, the category and the age, then the description; they come and go with «Juga»
+        Column(Modifier.offset((maxWidth - infoW) / 2, top + h + gap).width(infoW).graphicsLayer { alpha = juga.value * (1 - up.value) },
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (meta) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pick.game.category?.let { Chip(it, pick.game.tint) }
+                pick.game.age?.let { AgePill(it) }
+            }
+            pick.game.blurb?.let { BasicText(it, Modifier.width(infoW), style = descStyle) }
+        }
+        // «Juga» runs the same insertion; it goes as the console comes up for the cartridge
+        if (!pick.game.soon) Box(Modifier.offset((maxWidth - w) / 2 + big * 0.16f, top + h + rest - BUTTON_H).size(w - big * 0.32f, BUTTON_H)
+            .graphicsLayer { alpha = juga.value * (1 - up.value) }) {
             PlayButton(stringResource(R.string.jocs_menu_play)) { push() }
+        }
+        if (!pick.game.soon) Row(Modifier.offset(0.dp, hintTop).width(maxWidth).height(HINT_H).graphicsLayer { alpha = juga.value * (1 - up.value) }.clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(12.dp).drawBehind { // a chevron down
+                drawPath(Path().apply { moveTo(size.width * 0.15f, size.height * 0.35f); lineTo(size.width / 2, size.height * 0.7f); lineTo(size.width * 0.85f, size.height * 0.35f) },
+                    Palette.cream.copy(alpha = 0.62f), style = Stroke(2.2f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            })
+            Label(stringResource(R.string.launcher_drag_hint), Fonts.balooBold, 15.dp, Palette.cream.copy(alpha = 0.62f))
         }
     }
 }
@@ -319,6 +368,43 @@ private class Side {
             facet(0.16f, 0.25f, 0.41f, 0f) { _, _ -> SolidColor(tint.mix(ink, 0.3f)) }
             facet(0.16f, 12.39f - cut, 0.16f + cut, 12.39f) { _, _ -> SolidColor(tint.mix(ink, 0.6f)) }
         }
+    }
+}
+
+// The category: a dark chip, its icon in the game's colour (C1's 16-unit drawings).
+@Composable
+private fun Chip(id: String, accent: Color) {
+    val label = when (id) {
+        "ritme" -> R.string.launcher_category_ritme; "accio" -> R.string.launcher_category_accio
+        "puzle" -> R.string.launcher_category_puzle; "enginy" -> R.string.launcher_category_enginy; else -> null
+    } ?: return
+    val shape = RoundedCornerShape(8.dp)
+    Row(Modifier.height(CHIP_H).background(hex("#22130a").copy(alpha = 0.86f), shape).border(1.dp, Palette.cream.copy(alpha = 0.24f), shape).padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(14.dp).drawBehind {
+            val k = size.width / 16
+            fun path(d: String) = PathParser().parsePathString(d).toPath().apply { transform(androidx.compose.ui.graphics.Matrix().apply { scale(k, k) }) }
+            when (id) {
+                "ritme" -> {
+                    drawPath(path("M6 12.5V3.5l7-1.5v9"), accent, style = Stroke(1.8f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    drawCircle(accent, 2 * k, Offset(4.2f * k, 12.5f * k)); drawCircle(accent, 2 * k, Offset(11.2f * k, 11 * k))
+                }
+                "accio" -> drawPath(path("M9.2 1.2 3.4 8.8h4.1l-.9 6 6-7.6H8.5l.7-6z"), accent)
+                "puzle" -> drawPath(path("M2.5 4.5h3a2.2 2.2 0 1 1 4.4 0h3v3a2.2 2.2 0 1 1 0 4.4v3h-3a2.2 2.2 0 1 0-4.4 0h-3z"), accent)
+                else -> { drawCircle(accent, 4.6f * k, Offset(8 * k, 6.5f * k)); drawRoundRect(accent, Offset(5.8f * k, 11 * k), Size(4.4f * k, 3.4f * k), CornerRadius(k)) }
+            }
+        })
+        Label(stringResource(label), Fonts.balooBold, 15.dp, Palette.cream)
+    }
+}
+
+// The age, our own guide: a pill in its tier's colour (the owner: only the colour and the age).
+@Composable
+private fun AgePill(age: Int) {
+    val a11y = stringResource(R.string.launcher_age_a11y, age)
+    Box(Modifier.height(CHIP_H).background(hex(if (age >= 9) "#ff9642" else if (age >= 6) "#ffd23f" else "#79cf54"), RoundedCornerShape(50))
+        .padding(horizontal = 12.dp).semantics { contentDescription = a11y }, contentAlignment = Alignment.Center) {
+        Label("$age+", Fonts.baloo, 15.dp, Palette.ink)
     }
 }
 

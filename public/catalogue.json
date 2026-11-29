@@ -47,6 +47,7 @@
    "color": "#f5c518",
    "ink": "#3a2208",
    "category": "ritme",
+   "age": 4,
    "art": "/jocs/menu/cards/tap-app.jpg",
    "layers": {
     "back": "/jocs/menu/cards/tap-app-fons.jpg",
@@ -98,6 +99,7 @@
    "color": "#ff7ac8",
    "ink": "#3d0f2a",
    "category": "accio",
+   "age": 6,
    "art": "/jocs/menu/cards/pop-app.jpg",
    "layers": {
     "back": "/jocs/menu/cards/pop-app-fons.jpg",
@@ -149,6 +151,7 @@
    "color": "#ff9d3b",
    "ink": "#4a2400",
    "category": null,
+   "age": null,
    "art": "/jocs/menu/cards/aviat-1.jpg",
    "layers": null
   },
@@ -197,6 +200,7 @@
    "color": "#ff9d3b",
    "ink": "#4a2400",
    "category": null,
+   "age": null,
    "art": "/jocs/menu/cards/aviat-2.jpg",
    "layers": null
   },
@@ -245,6 +249,7 @@
    "color": "#ff9d3b",
    "ink": "#4a2400",
    "category": null,
+   "age": null,
    "art": "/jocs/menu/cards/aviat-3.jpg",
    "layers": null
   }

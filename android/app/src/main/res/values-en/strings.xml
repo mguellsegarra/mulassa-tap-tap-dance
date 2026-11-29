@@ -19,4 +19,11 @@
     <string name="launcher_play">Play %1$s</string>
     <string name="launcher_opening_game">Opening game…</string>
     <string name="jocs_menu_play">Play</string>
+    <!-- Provisional: Codex writes the final copy and the other languages. -->
+    <string name="launcher_drag_hint">Drag the cartridge into the slot</string>
+    <string name="launcher_age_a11y">Recommended age: %1$d and up</string>
+    <string name="launcher_category_ritme">Rhythm</string>
+    <string name="launcher_category_accio">Action</string>
+    <string name="launcher_category_puzle">Puzzle</string>
+    <string name="launcher_category_enginy">Brain teaser</string>
 </resources>

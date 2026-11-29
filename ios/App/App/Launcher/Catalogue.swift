@@ -16,10 +16,14 @@ struct Game: Decodable, Identifiable, Equatable {
     let art: String
     var layers: Layers? // the art in two planes, for the grid's parallax; without both of them the game shows `art`
     struct Layers: Decodable, Equatable { let back: String?, front: String? } // optional: half a pair must not void the whole catalogue
+    var desc: [String: String?]? // one line about the game, shown under it when lifted; absent from older catalogues
+    var age: Int? // the youngest player it suits, shown beside the category when lifted
 
-    // shortcut: Catalan only, until the launcher follows the app's language (native settings, phase 4)
-    var title: String { (name["ca"] ?? nil) ?? id }
-    var label: String { soon ? Bundle.main.localizedString(forKey: "ui.select.aviat", value: nil, table: nil) : short ?? title } // one word for every game to come, as Android
+    // in the app's language, Catalan when the catalogue lacks it
+    @MainActor var title: String { Self.local(name) ?? id }
+    @MainActor var blurb: String? { desc.flatMap(Self.local) }
+    @MainActor private static func local(_ m: [String: String?]) -> String? { (m[AppLanguage.shared.code] ?? nil) ?? (m[AppLanguage.base] ?? nil) }
+    @MainActor var label: String { soon ? Bundle.main.localizedString(forKey: "ui.select.aviat", value: nil, table: nil) : short ?? title } // one word for every game to come, as Android
     var tint: UIColor { UIColor(hex: color) }
 }
 

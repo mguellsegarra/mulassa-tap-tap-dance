@@ -28,11 +28,16 @@ data class Game(
     val category: String?,
     val art: String,
     val back: String? = null, val front: String? = null, // the art in two planes, for the grid's parallax; without them, `art`
+    val desc: Map<String, String?> = emptyMap(), // one line about the game, shown under it when lifted
+    val age: Int? = null, // the youngest player it suits, shown beside the category when lifted
 ) {
-    // shortcut: Catalan only, until the launcher follows the app's language (native settings, phase 4)
-    val title: String get() = name["ca"] ?: id
+    // in the app's language, Catalan when the catalogue lacks it
+    val title: String get() = name.local() ?: id
+    val blurb: String? get() = desc.local()
     val tint: Color get() = hex(color)
 }
+
+private fun Map<String, String?>.local() = this[AppLanguage.code] ?: this[AppLanguage.BASE]
 
 // A web bundle: Capgo's downloaded folder, or the app's own copy in the APK's assets (`public/`).
 class WebBundle(val dir: File?) {
@@ -79,6 +84,7 @@ class WebBundle(val dir: File?) {
             return (0 until arr.length()).map { i ->
                 val g = arr.getJSONObject(i)
                 val names = g.getJSONObject("name")
+                val descs = g.optJSONObject("desc") // absent from older catalogues
                 Game(
                     id = g.getString("id"),
                     soon = g.optBoolean("soon"),
@@ -91,6 +97,8 @@ class WebBundle(val dir: File?) {
                     category = if (g.isNull("category")) null else g.optString("category"),
                     art = g.getString("art"),
                     back = layer(g, "back"), front = layer(g, "front"),
+                    desc = descs?.keys()?.asSequence()?.associateWith { if (descs.isNull(it)) null else descs.getString(it) } ?: emptyMap(),
+                    age = if (g.isNull("age")) null else g.optInt("age").takeIf { it > 0 },
                 )
             }.filter { it.soon || isEntryPath(it.path) }
         }

@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 // ronda-18's in-between step: the tapped cartridge lifts out of its slot and grows to the middle; the home dims and «Juga»
@@ -42,12 +43,18 @@ struct LiftView: View {
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height, game = lifted.game
-            let button: CGFloat = 56, gap: CGFloat = 28
-            // the room between the status bar and the console's shoulders
-            let con = Console(width: w, height: h), top = g.safeAreaInsets.top, bottom = con.top // over the console's shoulders
-            let width = max(48, min(w * 0.68, (bottom - top - gap - button - 32) * Cartridge.size.width / Cartridge.size.height)) // never nothing, in the shortest window
+            // Carbon's C1 «Finestra viva» (round 1): the cartridge, its category and age, the description, «Juga» and the hint,
+            // over the console's mouth peeking from the bottom edge; the console comes up whole once the cartridge moves
+            let small = h < 700, button: CGFloat = 56, gap: CGFloat = small ? 16 : 28, peek: CGFloat = small ? 26 : 38
+            let con = Console(width: w, height: h), top = max(g.safeAreaInsets.top, Self.safeTop) // the reader ignores the safe area
+            let info = Info(game, width: min(w, 430) - 64)
+            let hintY = h - peek - (small ? 8 : 14) - Self.hint / 2
+            let bottom = game.soon ? h - peek - gap : hintY - Self.hint / 2 - gap // the room ends over the hint
+            let rest = gap + info.height + (game.soon ? 0 : gap + button) // under the cartridge
+            let width = max(48, min(w * 0.65, (bottom - top - rest - gap) * Cartridge.size.width / Cartridge.size.height)) // never nothing, in the shortest window
             let u = width / Cartridge.size.width, height = Cartridge.size.height * u
-            let centre = CGPoint(x: w / 2, y: (top + bottom) / 2 - (gap + button) / 2) // the cartridge and «Juga» together, centred
+            let centre = CGPoint(x: w / 2, y: top + (bottom - top - height - rest) / 2 + height / 2) // the whole stack, centred in the room
+            let engaged = dragging || busy // the console up for the cartridge: a drag, a push, a refusal or the seating
             let k = lifted.from.width / width
             let face = faces.get(game, model.number(game), model.images[game.id], model.planes[game.id], u: u, scale: scale)
             // seated: the bay's width, its top level with the shoulders'; the cartridge's centre moves 1:1 with the finger
@@ -60,9 +67,10 @@ struct LiftView: View {
             ZStack(alignment: .topLeading) {
                 Group { if let frozen { Image(uiImage: frozen).resizable() } else { Color.black.opacity(0.55) } }
                     .opacity(veil ? 1 : 0).onTapGesture(perform: close).accessibilityHidden(true)
-                con.layer("console").offset(y: shown ? 0 : below).opacity(!still || ready ? 1 : 0)
+                con.layer("console").offset(y: shown ? engaged ? 0 : below - peek : below).opacity(!still || ready ? 1 : 0)
+                    .animation(still ? nil : Self.out(0.22), value: engaged)
                     .onTapGesture { push(bay) }.accessibilityHidden(true)
-                Image(uiImage: face.front).resizable().frame(width: width, height: height)
+                Image(uiImage: face.front).resizable().frame(width: width, height: height).modifier(Holo(u: u, on: !game.soon))
                     .modifier(Turn(angle: angle, color: game.shell, u: u, back: face.back))
                     .modifier(Shake(t: shake))
                     .scaleEffect(up ? 1 + min(1, max(0, p) / bay.edge) * (seatScale - 1) : still ? 0.92 : k)
@@ -73,9 +81,26 @@ struct LiftView: View {
                     .position(up || still ? CGPoint(x: centre.x + dx, y: centre.y + p * bay.travel) : lifted.from.center)
                     .accessibilityElement().accessibilityLabel(game.soon ? Text("ui.select.aviat") : Text(verbatim: game.title))
                     .accessibilityAction { push(bay) }
-                con.layer("console_panel").offset(y: shown ? 0 : below).opacity(!still || ready ? 1 : 0)
+                con.layer("console_panel").offset(y: shown ? engaged ? 0 : below - peek : below).opacity(!still || ready ? 1 : 0)
+                    .animation(still ? nil : Self.out(0.22), value: engaged)
                     .onTapGesture { push(bay) }.accessibilityHidden(true)
                 con.light().opacity(led ? 1 : 0)
+                // the category and the age, then the description; they come and go with «Juga»
+                info.view(game).position(x: w / 2, y: centre.y + height / 2 + gap + info.height / 2)
+                    .opacity(ready && !engaged ? 1 : 0).offset(y: ready ? 0 : 12)
+                    .animation(.linear(duration: 0.12), value: engaged)
+                    .allowsHitTesting(false)
+                if !game.soon {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .heavy))
+                        Text("launcher.dragHint").font(.balooBold(15))
+                    }
+                    .foregroundStyle(Palette.cream.opacity(0.62))
+                    .position(x: w / 2, y: hintY)
+                    .opacity(ready && !engaged ? 1 : 0)
+                    .animation(.linear(duration: 0.12), value: engaged)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                }
                 if !game.soon {
                     Button { push(bay) } label: {
                         HStack(spacing: 10) {
@@ -88,9 +113,9 @@ struct LiftView: View {
                         .background(Capsule().fill(Palette.yellowLo).offset(y: 4)) // the cartridges' hard drop edge
                     }
                     .buttonStyle(Squash(depth: 3))
-                    .position(x: w / 2, y: centre.y + height / 2 + gap + button / 2)
-                    .opacity(ready && !dragging && !busy ? 1 : 0).offset(y: ready ? 0 : 12)
-                    .animation(.linear(duration: 0.12), value: dragging || busy) // it goes as the cartridge moves over it
+                    .position(x: w / 2, y: centre.y + height / 2 + rest - button / 2)
+                    .opacity(ready && !engaged ? 1 : 0).offset(y: ready ? 0 : 12)
+                    .animation(.linear(duration: 0.12), value: engaged) // it goes as the cartridge moves over it
                     .accessibilityLabel(Text("Juga a \(game.title)"))
                 }
             }
@@ -108,6 +133,12 @@ struct LiftView: View {
                 open()
             }
         }
+    }
+
+    private static let hint: CGFloat = 20 // the drag hint's line
+    // the status bar's room, from the window: this view ignores the safe area, so its own reader sees none
+    private static var safeTop: CGFloat {
+        UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.safeAreaInsets.top ?? 0
     }
 
     private static func inOut(_ d: Double) -> Animation { .timingCurve(0.42, 0, 0.58, 1, duration: d) }
@@ -217,6 +248,80 @@ struct LiftView: View {
     private func back() {
         busy = true
         withAnimation(still ? .linear(duration: 0.15) : .spring(duration: 0.35, bounce: 0)) { p = 0; dx = 0 } completion: { busy = false }
+    }
+}
+
+// Under the cartridge: the category chip and the age stamp on one row, then the description, measured once so the stack
+// can be centred before it is drawn.
+private struct Info {
+    static let chip: CGFloat = 28, font = UIFont(name: "Baloo2-Bold", size: 19) ?? .systemFont(ofSize: 19, weight: .bold)
+    static let line = (font.pointSize * 1.28).rounded() // Baloo's own line is far taller: the lines are set one by one
+    let meta: Bool, lines: [String]
+    var desc: CGFloat { CGFloat(lines.count) * Self.line }
+    @MainActor init(_ game: Game, width: CGFloat) {
+        meta = game.category != nil || game.age != nil
+        lines = game.blurb.map { Self.balanced($0, width) } ?? []
+    }
+    // the text broken as CSS's text-wrap: balance does: as many lines as the width needs, each as even as can be
+    private static func balanced(_ text: String, _ width: CGFloat) -> [String] {
+        let n = wrap(text, width).count
+        var lo: CGFloat = 0, hi = width
+        while hi - lo > 2 { let mid = (lo + hi) / 2; if wrap(text, mid).count > n { lo = mid } else { hi = mid } }
+        return wrap(text, hi)
+    }
+    private static func wrap(_ text: String, _ width: CGFloat) -> [String] {
+        let s = NSAttributedString(string: text, attributes: [.font: font])
+        let frame = CTFramesetterCreateFrame(CTFramesetterCreateWithAttributedString(s), CFRange(), CGPath(rect: CGRect(x: 0, y: 0, width: width, height: 10_000), transform: nil), nil)
+        return (CTFrameGetLines(frame) as? [CTLine] ?? []).map { l in
+            let r = CTLineGetStringRange(l)
+            return (text as NSString).substring(with: NSRange(location: r.location, length: r.length)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+    var height: CGFloat { (meta ? Self.chip + (desc > 0 ? 12 : 0) : 0) + desc }
+    @MainActor func view(_ game: Game) -> some View {
+        VStack(spacing: 12) {
+            if meta {
+                HStack(spacing: 8) {
+                    if let id = game.category { Chip(id: id, accent: Color(game.tint)) }
+                    if let age = game.age { Age(age: age) }
+                }
+            }
+            if !lines.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(lines.indices, id: \.self) { i in
+                        Text(verbatim: lines[i]).font(.balooBold(19)).foregroundStyle(Palette.cream).fixedSize().frame(height: Self.line)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+// The category: a dark chip, its icon in the game's colour.
+private struct Chip: View {
+    let id: String, accent: Color
+    var body: some View {
+        let icon = ["ritme": "music.note", "accio": "bolt.fill", "puzle": "puzzlepiece.fill", "enginy": "lightbulb.fill"][id] ?? "circle.fill"
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(accent)
+            Text(LocalizedStringKey(String("launcher.category." + id))).font(.balooBold(15)).foregroundStyle(Palette.cream)
+        }
+        .padding(.horizontal, 10).frame(height: Info.chip)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(red: 34 / 255, green: 19 / 255, blue: 10 / 255).opacity(0.86)))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.cream.opacity(0.24), lineWidth: 1))
+    }
+}
+
+// The age, our own guide: a pill in its tier's colour (the owner: only the colour and the age).
+private struct Age: View {
+    let age: Int
+    var body: some View {
+        let tier = UIColor(hex: age >= 9 ? "#ff9642" : age >= 6 ? "#ffd23f" : "#79cf54")
+        Text(verbatim: "\(age)+").font(.baloo(15)).foregroundStyle(Palette.ink)
+            .padding(.horizontal, 12).frame(height: Info.chip)
+            .background(Capsule().fill(Color(tier)))
+            .accessibilityLabel(Text("launcher.age.a11y \(age)"))
     }
 }
 

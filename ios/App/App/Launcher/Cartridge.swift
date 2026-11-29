@@ -117,19 +117,23 @@ extension Game {
     static func calm(_ c: UIColor) -> UIColor { c.mix(UIColor(hex: "#d8bf8f"), 0.42) }
 }
 
-// The label's window: the backdrop and the figure over it, still (ronda 41: the owner found the cartridges moving with
-// the phone dizzying; the lean moves only the sky, Motion.swift's Depth).
+// The label's window: the backdrop and the figure over it. The cartridge stands still (ronda 41: the owner found it moving
+// dizzying); `lean` slides its planes (ronda 42, back after the sensor's late drift was fixed): the backdrop with it, the
+// figure a little against it, 8.7 pt apart on a 172 pt cartridge.
 struct Window: View {
     let cart: Cartridge
+    var lean = CGPoint.zero
 
     var body: some View {
         let u = cart.u, art = CGRect(x: 1.21 * u, y: 2.35 * u, width: 7.9 * u, height: 5.35 * u)
+        let far = CGSize(width: lean.x * 0.34 * u, height: lean.y * 0.22 * u), near = CGSize(width: -lean.x * 0.18 * u, height: -lean.y * 0.11 * u)
         Color(cart.color).overlay {
             if let planes = cart.planes {
-                Cover(image: planes.back, size: art.size).scaleEffect(1.16)
-                Cover(image: planes.front, size: art.size).scaleEffect(1.05)
+                Cover(image: planes.back, size: art.size).scaleEffect(1.16).offset(far)
+                // 5 % bigger: a figure cut by its picture's edge never shows that edge as it slides
+                Cover(image: planes.front, size: art.size).scaleEffect(1.05).offset(near)
             } else if let image = cart.image {
-                Cover(image: image, size: art.size).scaleEffect(1.16)
+                Cover(image: image, size: art.size).scaleEffect(1.16).offset(far)
             }
         }
         .overlay(alignment: .top) { LinearGradient(colors: [.black.opacity(0.3), .black.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 0.5 * u) }

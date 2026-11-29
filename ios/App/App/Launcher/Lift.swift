@@ -70,7 +70,9 @@ struct LiftView: View {
                 con.layer("console").offset(y: shown ? engaged ? 0 : below - peek : below).opacity(!still || ready ? 1 : 0)
                     .animation(still ? nil : Self.out(0.22), value: engaged)
                     .onTapGesture { push(bay) }.accessibilityHidden(true)
-                Image(uiImage: face.front).resizable().frame(width: width, height: height).modifier(Holo(u: u, on: !game.soon))
+                Image(uiImage: face.front).resizable().frame(width: width, height: height)
+                    .overlay(alignment: .topLeading) { if !game.soon { LeaningWindow(cart: Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u)) } }
+                    .modifier(Holo(u: u, on: !game.soon))
                     .modifier(Turn(angle: angle, color: game.shell, u: u, back: face.back))
                     .modifier(Shake(t: shake))
                     .scaleEffect(up ? 1 + min(1, max(0, p) / bay.edge) * (seatScale - 1) : still ? 0.92 : k)

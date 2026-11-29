@@ -98,8 +98,8 @@ fun Modifier.holo(u: Dp, on: Boolean): Modifier {
 }
 
 @Composable
-// Still, art included (ronda 41: the owner found the cartridges moving with the phone dizzying; the lean moves only the
-// sky, Motion.kt).
+// Still (ronda 41: the owner found the cartridges moving with the phone dizzying); only the art's planes slide in their
+// window with the lean (ronda 42).
 fun Cartridge(color: Color, name: String, image: ImageBitmap?, u: Dp, locked: Boolean, number: Int? = null, planes: Planes? = null) {
     // The shell is one offscreen layer: a scroll only moves it.
     Box(Modifier.size(u * CART_W, u * CART_H)) {
@@ -113,12 +113,19 @@ fun Cartridge(color: Color, name: String, image: ImageBitmap?, u: Dp, locked: Bo
             onDrawWithContent { drawContent(); drawRect(top, size = Size(size.width, 0.5f * k)); drawRect(left, size = Size(0.4f * k, size.height)) }
         }
         Box(art.background(color)) {
-            // object-position 50% 22%: the art's subject sits high; the scales keep ronda 39's framing
-            if (planes != null) {
-                Image(planes.back, null, Modifier.matchParentSize().scale(1.16f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
-                Image(planes.front, null, Modifier.matchParentSize().scale(1.05f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+            // object-position 50% 22%: the art's subject sits high; the scales keep ronda 39's framing. A playable game's planes
+            // slide with the lean (ronda 42, back after the sensor's late drift was fixed): the backdrop with it, the figure a
+            // little against it; read in the layer block, so a sample recomposes nothing. A game to come stays still.
+            fun Modifier.slide(k: Float, x: Float, y: Float) = graphicsLayer {
+                scaleX = k; scaleY = k
+                if (!locked) { translationX = Tilt.x * x * u.toPx(); translationY = Tilt.y * y * u.toPx() }
             }
-            else if (image != null) Image(image, null, Modifier.matchParentSize().scale(1.16f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+            if (planes != null) {
+                Image(planes.back, null, Modifier.matchParentSize().slide(1.16f, 0.34f, 0.22f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+                // 5 % bigger: a figure cut by its picture's edge never shows that edge as it slides
+                Image(planes.front, null, Modifier.matchParentSize().slide(1.05f, -0.18f, -0.11f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
+            }
+            else if (image != null) Image(image, null, Modifier.matchParentSize().slide(1.16f, 0.34f, 0.22f), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f))
             if (locked) Box(Modifier.matchParentSize().background(hex("#1c110a").copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(u * 2.2f).drawBehind { lock() })
             }

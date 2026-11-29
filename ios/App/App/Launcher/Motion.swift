@@ -154,6 +154,14 @@ struct Holo: ViewModifier {
     }
 }
 
+// A playable cartridge's art, live over its still bitmap (Cartridge's drawingGroup, Lift's face): its planes slide with
+// the lean in their window. Placed at the cartridge's top left corner.
+struct LeaningWindow: View {
+    let cart: Cartridge
+    @ObservedObject private var tilt = Tilt.shared
+    var body: some View { Window(cart: cart, lean: tilt.v) }
+}
+
 // A plane of the sky, moved with the lean (`by`: its travel at full lean; the further, the more).
 struct Drifting: ViewModifier {
     var by = Depth.clouds

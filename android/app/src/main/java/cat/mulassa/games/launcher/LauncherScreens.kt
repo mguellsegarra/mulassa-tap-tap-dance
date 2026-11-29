@@ -198,7 +198,8 @@ fun LauncherRoot(model: Launcher, version: String, hour: Float? = null) {
         model.pick?.let { Picked(model, it, sounds, veil, { frozen != null || Build.VERSION.SDK_INT < 31 }) { model.pick = null } }
         Sheets(model, version, sky, account) { account = false }
         val covered = model.pick != null || account
-        LaunchedEffect(covered) { Tilt.covered = covered } // nothing leans, and no sensor runs, under a pick or the sheet
+        // the home stills under a pick or the sheet; the sensor keeps running for a picked cartridge's holo
+        LaunchedEffect(covered, account) { Tilt.lifted = !account; Tilt.covered = covered }
     }
 }
 

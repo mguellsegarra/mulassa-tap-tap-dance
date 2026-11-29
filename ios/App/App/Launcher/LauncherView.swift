@@ -114,8 +114,8 @@ private struct Home: View {
         }
         .background(SkyBackground(sky: sky))
         .onAppear { Tilt.shared.set(home: lifted == nil) }
-        .onDisappear { Tilt.shared.set(home: false) }
-        .onChange(of: lifted) { _, out in Tilt.shared.set(home: out == nil) } // level, and the sensor off, under a lift
+        .onDisappear { Tilt.shared.set(home: false, lift: false) }
+        .onChange(of: lifted) { _, out in Tilt.shared.set(home: out == nil, lift: out != nil) } // the lifted cartridge's holo keeps the sensor; the home's wind stops
     }
 
     private func grid(_ g: GeometryProxy) -> Grid {

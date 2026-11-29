@@ -18,17 +18,22 @@ import kotlin.math.tanh
 // was held a moment ago, as two numbers in -1..1 (x: its right edge nearer the player, y: its bottom edge nearer), for the
 // sky, the town and the mist to slide with.
 // The fused attitude (the game rotation vector: gyroscope and accelerometer, no compass) as the tilt of the screen's normal
-// against a reference attitude: 18° is the whole lean, eased past it. The level follows the hand slowly (8 s), so holding
-// the phone at any angle becomes level again; past 60° a new reference is taken. One exponential filter (45 ms) per
+// against a reference attitude: 18° is the whole lean, eased past it. The level follows the hand only while it moves (past
+// 10°/s, by the distance moved: 57° closes 63% of the gap), so a new angle becomes level again as the phone is handled, and
+// a phone held still stays still (the old 8 s pull kept the sky sliding long after the hand stopped); past 60° a new
+// reference is taken. One exponential filter (45 ms) per
 // sample. A phone without that sensor keeps its sky still. Read only inside layer and draw blocks: a new sample
 // moves layers, it recomposes nothing. The sensor is registered only while the grid shows: the launcher in front (its
-// onResume to onPause: never under a game) and nothing over the grid (`covered`: a picked cartridge, the account sheet);
+// onResume to onPause: never under a game) and nothing over the grid (`covered`: a picked cartridge, the account sheet)
+// but a picked cartridge (`lifted`: its holo);
 // off when the system's animations are. The screen's own axes, whichever way a tablet is held (`screen`). The same
 // numbers as iOS (Motion.swift).
 object Tilt : SensorEventListener {
     var x by mutableFloatStateOf(0f); private set
     var y by mutableFloatStateOf(0f); private set
     var covered = false // a picked cartridge or the account sheet is over the grid: level, and the sensor off
+        set(v) { if (field != v) { field = v; listen() } }
+    var lifted = false // the cover is a picked cartridge: its holo keeps the sensor
         set(v) { if (field != v) { field = v; listen() } }
     private var sensors: SensorManager? = null // while the launcher is in front
     private var rotation: () -> Int = { Surface.ROTATION_0 }
@@ -37,6 +42,7 @@ object Tilt : SensorEventListener {
     private var reference: FloatArray? = null
     private val now = FloatArray(9)
     private var flatX = 0f; private var flatY = 0f // radians: where «flat» is, following the hand
+    private var wasX = 0f; private var wasY = 0f // radians: the previous sample's angle
     private var last = 0L
     private var held = false
 
@@ -55,7 +61,7 @@ object Tilt : SensorEventListener {
     }
 
     private fun listen() {
-        val on = sensors != null && !covered
+        val on = sensors != null && (!covered || lifted)
         if (on == listening) return
         listening = on
         if (!on) { sensors?.unregisterListener(this); return level() }
@@ -77,7 +83,7 @@ object Tilt : SensorEventListener {
         frames.postFrameCallback(object : android.view.Choreographer.FrameCallback {
             override fun doFrame(now: Long) {
                 val s = ((now - from) / 1e9) % 9; val a = kotlin.math.sin(s % 3 / 3 * 2 * Math.PI).toFloat()
-                if (covered) { x = 0f; y = 0f } else if (s < 3) { x = a; y = 0f } else if (s < 6) { x = 0f; y = a } else {
+                if (covered && !lifted) { x = 0f; y = 0f } else if (s < 3) { x = a; y = 0f } else if (s < 6) { x = 0f; y = a } else {
                     val w = (s - 6) / 3 * 2 * Math.PI; x = kotlin.math.sin(w).toFloat(); y = (kotlin.math.sin(w + Math.PI / 2) * 0.8).toFloat()
                 }
                 frames.postFrameCallback(this)
@@ -98,7 +104,8 @@ object Tilt : SensorEventListener {
         val (sx, sy) = screen(nx, ny, turn)
         val ax = -atan2(sx, nz); val ay = atan2(sy, nz); val dt = ((e.timestamp - last) / 1e9f).coerceIn(0f, 0.1f)
         last = e.timestamp
-        val slow = 1 - exp(-dt / 8f); val quick = 1 - exp(-dt / 0.045f)
+        val moved = kotlin.math.hypot(ax - wasX, ay - wasY); wasX = ax; wasY = ay
+        val slow = if (dt > 0f && moved / dt > MOVING) 1 - exp(-moved) else 0f; val quick = 1 - exp(-dt / 0.045f)
         flatX += (ax - flatX) * slow; flatY += (ay - flatY) * slow
         val tx = x + (tanh(past(ax - flatX) / FULL) - x) * quick; val ty = y + (tanh(past(ay - flatY) / FULL) - y) * quick
         if (kotlin.math.abs(tx - x) > 0.002f || kotlin.math.abs(ty - y) > 0.002f) { x = tx; y = ty } // still: nothing is redrawn
@@ -113,7 +120,7 @@ object Tilt : SensorEventListener {
         else -> x to y
     }
 
-    private fun begin(at: Long) { reference = now.clone(); flatX = 0f; flatY = 0f; last = at }
+    private fun begin(at: Long) { reference = now.clone(); flatX = 0f; flatY = 0f; wasX = 0f; wasY = 0f; last = at }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
@@ -123,6 +130,7 @@ object Tilt : SensorEventListener {
     val CLOUDS = floatArrayOf(22f, 14f); val TOWN = floatArrayOf(14f, 7f); val MIST = floatArrayOf(-16.5f, -11f)
 
     private const val FULL = 0.3142f // 18°: the hand's angle for the whole lean
+    private const val MOVING = 0.1745f // 10°/s: slower is a hand at rest (its tremor), not a move
     private const val DEAD = 0.0052f // 0.3°: a hand's tremor is not a lean
     private fun past(a: Float) = if (a > DEAD) a - DEAD else if (a < -DEAD) a + DEAD else 0f
 }

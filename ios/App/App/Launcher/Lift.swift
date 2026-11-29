@@ -363,7 +363,7 @@ private struct Bay {
     }
 }
 
-// The turn, as a slab ~7% of its width thick: the front, the back (a real back face, so it reads left to right) and the
+// The turn, as a slab ~11% of its width thick: the front, the back (a real back face, so it reads left to right) and the
 // side faces in the shell's darker shade, each placed in 3D and seen through one perspective, so edge-on it still shows its
 // thickness. Painter's order: the sides that face the viewer, then whichever face looks at it.
 private struct Turn: ViewModifier, Animatable {
@@ -374,7 +374,7 @@ private struct Turn: ViewModifier, Animatable {
     var animatableData: Double { get { angle } set { angle = newValue } }
 
     func body(content: Content) -> some View {
-        let W = Cartridge.size.width * u, H = Cartridge.size.height * u, T = 0.72 * u, e = 5.0 * u // e: the shell's half width
+        let W = Cartridge.size.width * u, H = Cartridge.size.height * u, T = 1.14 * u, e = 5.0 * u // e: the shell's half width; T 11 % (7 % read flat)
         let ink = UIColor(hex: "#1d100a"), front = cos(angle * .pi / 180) >= 0
         let side = LinearGradient(colors: [Color(color.mix(ink, 0.38)), Color(color.mix(ink, 0.55))], startPoint: .top, endPoint: .bottom)
         // a layer's (x, y) to the slab's space (centre at the origin, the front at z = 0, the back at z = -T)

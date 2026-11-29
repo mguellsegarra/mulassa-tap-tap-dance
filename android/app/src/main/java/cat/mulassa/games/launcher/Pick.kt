@@ -99,7 +99,7 @@ private val EASE_IN = CubicBezierEasing(0.5f, 0f, 1f, 1f) // the push into the b
 private val BUTTON_H = 56.dp
 private val CHIP_H = 28.dp // the category chip and the age pill
 private val HINT_H = 20.dp // the drag hint's line
-private const val DEPTH = 0.075f // the side's depth, of the face's width
+private const val DEPTH = 0.11f // the side's depth, of the face's width (7.5 % read flat)
 
 // Ronda 18's intermediate screen («més senzill»): the cartridge lifts out of its slot and grows to the middle over the
 // dimmed, blurred home (`veil`, owned by LauncherRoot); under it, «Juga» starts the iris. Outside or back takes it back to

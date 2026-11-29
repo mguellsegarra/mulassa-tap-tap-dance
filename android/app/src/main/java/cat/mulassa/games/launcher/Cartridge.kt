@@ -1,6 +1,5 @@
 package cat.mulassa.games.launcher
 
-import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,7 +26,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.draw.drawWithCache
@@ -35,12 +33,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.ColorFilter
@@ -53,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.content.res.ResourcesCompat
 import cat.mulassa.games.R
 
 // Cartridge C4 (ronda-10's cart()): a body keyed by one cut corner, an engraved grip on top, a cream label with the art and the short
@@ -216,39 +211,10 @@ fun DrawScope.icon24(path: Path, color: Color, width: Float) {
     }
 }
 
-// The Mulassa lockup, ronda-10's #logo (2.0.0's, deaadc4b) without its GAMES line (the owner, 27 Nov 2026): MULASSA in
-// Baloo 2 800 at 77, letter-spacing -5.5, stretched to 300; a thin dark #2a1a10 line, the #d8bf8f extrusion 4 below, red
-// #e8382f on a cream outline. The SVG's viewBox, cut to the word, is 0 2 308.6 72, at the 48/110 scale the lockup had.
-// Glyph outlines, so the strokes are real strokes.
+// The Mulassa lockup without its GAMES line: the logo (tools/brand/logo.py, drawable/mulassa_logo, a vector): red Baloo
+// letters in a cream ring, a black line and volume under it. Its box is 318.2 × 72.4 in the old lockup's units, drawn at the
+// 48/110 scale the lockup had.
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val baloo = remember { ResourcesCompat.getFont(ctx, R.font.baloo_extrabold) }
-    Canvas(modifier.size(48.dp * 308.6f / 110, 48.dp * 72 / 110).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .semantics { contentDescription = "Mulassa" }) {
-        val s = size.height / 72
-        val mulassa = glyphs("MULASSA", baloo, 77 * s, -5.5f * s, 300 * s, 154.3f * s)
-        fun line(p: Path, y: Float, edge: Color, width: Float, fill: Color) = translate(top = (y - 2) * s) {
-            drawPath(p, edge, style = Stroke(width, join = StrokeJoin.Round)); drawPath(p, fill)
-        }
-        val ink = hex("#2a1a10"); val ext = hex("#d8bf8f")
-        line(mulassa, 64f, ink, 15 * s, ink); line(mulassa, 60f, ink, 15 * s, ink)
-        line(mulassa, 64f, ext, 11 * s, ext)
-        line(mulassa, 60f, Palette.cream, 11 * s, hex("#e8382f"))
-    }
-}
-
-// The text's outline on its baseline at y 0, stretched to `width` (the SVG's textLength) and centred on centreX.
-private fun glyphs(text: String, face: Typeface?, size: Float, kern: Float, width: Float?, centreX: Float): Path {
-    val paint = android.graphics.Paint().apply { typeface = face; textSize = size; letterSpacing = kern / size }
-    val out = android.graphics.Path()
-    paint.getTextPath(text, 0, text.length, 0f, 0f, out)
-    val b = android.graphics.RectF().also { out.computeBounds(it, true) }
-    val natural = b.right - kern
-    val m = android.graphics.Matrix().apply {
-        setScale((width ?: natural) / natural, 1f)
-        postTranslate(centreX - (width ?: natural) / 2, 0f)
-    }
-    out.transform(m)
-    return out.asComposePath()
+    Image(painterResource(R.drawable.mulassa_logo), contentDescription = "Mulassa", modifier = modifier.size(48.dp * 318.2f / 110, 48.dp * 72.4f / 110))
 }

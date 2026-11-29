@@ -31,7 +31,7 @@ body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
   background:linear-gradient(180deg,#ffe066 0%,#f5c518 55%,#dfad13 100%);color:#2a1a10;font:800 40px/1.2 'Baloo 2';
   border:3px solid #2a1a10;box-shadow:0 5px 0 #2a1a10,0 12px 28px #000a}}"""
 # the pages' own lettering (jocs/index.html, pop/index.html)
-LOGO = """<svg viewBox="0 -4 308.6 80" text-anchor="middle" stroke-linejoin="round"><g font-family="'Jersey 10'" font-size="100" stroke-width="12"><text x="154.3" y="66.6" textLength="300" lengthAdjust="spacingAndGlyphs" fill="#5e1514" stroke="#5e1514" style="paint-order:stroke">MULASSA</text><text x="154.3" y="60.6" textLength="300" lengthAdjust="spacingAndGlyphs" fill="#c0283c" stroke="#fff3d6" style="paint-order:stroke">MULASSA</text></g></svg>"""
+LOGO = (ROOT / 'src' / 'brand' / 'mulassa.svg').read_text()  # the logo (tools/brand/logo.py)
 
 # the cream lines between the slices (the same cut as og-jocs.jpg's, twice)
 CUT2 = '<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#fff3d6" stroke-width="8" vector-effect="non-scaling-stroke"><line x1="37" y1="0" x2="29" y2="100" vector-effect="non-scaling-stroke"/><line x1="70" y1="0" x2="62" y2="100" vector-effect="non-scaling-stroke"/></g></svg>'

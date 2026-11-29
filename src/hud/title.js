@@ -5,14 +5,15 @@ import { glintAt, POP, popsAt } from './logo-motion.js';
 import { COARSE, CALM } from '../core/env.js';
 import { text, textWidth } from './primitives.js';
 import { C, FONT, devScale, qSize, sprite } from './sprites.js';
+import { LOGO, LOGO_COLOURS } from '../brand/logo.js';
 import { G, chip, clock } from '../game/state.js';
 import { W, HH, H, K, SAFE } from './canvas.js';
 
-// The logo: MULASSA in Baloo, cream outlined on a darker cream extrusion (one copy under it: no dark smear on a game's dark page), a glint of light across
-// its letters every few seconds, and TAP TAP DANCE tapping along to the menu loop, a word a beat
-// (logo-motion.js glintAt/popsAt). Every piece is a cached sprite, blitted (the words at a pop's size, drawn smaller: they
-// stay crisp); reduced motion: all still. warm: paint every sprite (splashWarmups), the glint's too.
-const LOGO_RED = '#e8382f', LOGO_EXT = '#d8bf8f', LOGO_FS = 1.09, LOGO_LS = -0.0714; // font px per logo size s (the pixel logo's width), letter spacing in em
+// The logo: MULASSA (src/brand/logo.js, tools/brand/logo.py: Baloo's red letters in a cream ring that follows them, a thin dark
+// line and a dark volume under it), a glint of light across its letters every few seconds, and TAP TAP DANCE tapping along
+// to the menu loop, a word a beat (logo-motion.js glintAt/popsAt). Every piece is a cached sprite, blitted (the words at a
+// pop's size, drawn smaller: they stay crisp); reduced motion: all still. warm: paint every sprite (splashWarmups), the glint's too.
+const LOGO_FS = 1.09; // the lockup's font px (its units' 77) per logo size s
 const pops = [0, 0, 0], tapAt = new Map(); // tapAt: s -> TAP, TAP, DANCE's centres from the middle (measured once a size)
 const SPLASH_ENTER = [tr('hud.title.enterTouch'), tr('hud.title.enterClick')];
 export function splashWarmups() { return [() => logo(0, splashS(), true)]; }
@@ -33,36 +34,27 @@ function logo(y, s = splashS(), warm = false) {
   for (let i = 0; i < 3; i++) text(i < 2 ? 'TAP' : 'DANCE', W / 2 + at[i], y + s * 0.82 - pops[i] * POP.lift * ts, ts * big, C.gold, 'center', C.dark, false, (1 + pops[i]) / big);
   return y + s * 1.02; // bottom of the block
 }
-// MULASSA centred on (x, y) at logo size s, from one sprite per size (white: only the letters, for the glint); returns
-// its half width. As the selector's SVG: a thin dark line round it all, the extrusion, the cream outline, the red letters; tight letters, so the thin
-// outline still closes the gap between the two S.
+// MULASSA centred on its letters at (x, y), logo size s, from one sprite per size (white: only the letters, for the glint);
+// returns the letters' half width.
+let logoPaths = null; // Path2D of the dark, cream and red shapes, made on first paint (no Path2D outside a browser)
+const paths = () => logoPaths ??= typeof Path2D === 'function' ? ['dark', 'cream', 'red'].map(k => new Path2D(LOGO[k])) : null;
+function paintLogo(c, u, white) { // the logo's units -> px (u per unit), its box's corner at 0, 0
+  const p = paths();
+  if (!p) return; // no Path2D (a headless harness): nothing to paint
+  const [vx, vy] = LOGO.view, [dark, cream, red] = p;
+  c.save(); c.transform(u, 0, 0, u, -vx * u, -vy * u);
+  if (white) { c.fillStyle = '#fff'; c.fill(red); }
+  else { c.fillStyle = LOGO_COLOURS.dark; c.fill(dark); c.fillStyle = LOGO_COLOURS.cream; c.fill(cream); c.fillStyle = LOGO_COLOURS.red; c.fill(red); }
+  c.restore();
+}
 function mulassa(x, y, s, white) {
-  const k = devScale(), fs = s * LOGO_FS, q = k ? qSize(fs * k) / k : fs, font = `800 ${q}px ${FONT}`, lw = q * 0.14, ex = q * 0.05, ol = lw + q * 0.052, pad = ol / 2 + 2;
-  const sp = k && sprite(`MULASSA-logo|${font}|${k}|${white ? 1 : 0}`, k, c => {
-    c.font = font; c.letterSpacing = `${LOGO_LS * q}px`; const m = c.measureText('MULASSA'), asc = m.actualBoundingBoxAscent || q * 0.625;
-    // the ink's own edges: with tight letters the last A reaches past the advance width (it was cut)
-    const left = m.actualBoundingBoxLeft || 0, tw = left + (m.actualBoundingBoxRight || m.width);
-    return { tw, left, w: tw + 2 * pad, h: asc + (m.actualBoundingBoxDescent || 0) + lw + ex + 2 * pad, base: pad + lw / 2 + asc, cy: pad + lw / 2 + asc / 2 };
-  }, (c, d) => {
-    c.font = font; c.letterSpacing = `${LOGO_LS * q}px`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.lineWidth = lw;
-    if (white) { c.fillStyle = '#fff'; c.fillText('MULASSA', pad + d.left, d.base); return; }
-    c.strokeStyle = C.dark; c.lineWidth = ol; c.strokeText('MULASSA', pad + d.left, d.base + ex); c.strokeText('MULASSA', pad + d.left, d.base);
-    c.lineWidth = lw; c.strokeStyle = c.fillStyle = LOGO_EXT; c.strokeText('MULASSA', pad + d.left, d.base + ex); c.fillText('MULASSA', pad + d.left, d.base + ex);
-    c.strokeStyle = C.cream; c.strokeText('MULASSA', pad + d.left, d.base);
-    c.fillStyle = LOGO_RED; c.fillText('MULASSA', pad + d.left, d.base);
-  }, true);
-  if (sp) {
-    const r = fs / q;
-    H.drawImage(sp.c, x - sp.w / 2 * r, y - sp.cy * r, sp.w * r, sp.h * r);
-    return sp.tw * r / 2;
-  }
-  // no sprite this frame: flat letters straight onto the HUD
-  H.font = `800 ${fs}px ${FONT}`; H.letterSpacing = `${LOGO_LS * fs}px`; H.textAlign = 'center'; H.textBaseline = 'middle'; H.lineJoin = 'round'; H.lineWidth = fs * 0.14;
-  H.strokeStyle = C.cream; if (!white) H.strokeText('MULASSA', x, y);
-  H.fillStyle = white ? '#fff' : LOGO_RED; H.fillText('MULASSA', x, y);
-  const hw = (H.measureText('MULASSA')?.width || fs * 3.85) / 2;
-  H.letterSpacing = '0px'; // the HUD's other text is spaced normally
-  return hw;
+  const k = devScale(), fs = s * LOGO_FS, q = k ? qSize(fs * k) / k : fs, u = q / 77, [vx, vy, vw, vh] = LOGO.view, [ix0, iy0, ix1, iy1] = LOGO.ink;
+  const cx = ((ix0 + ix1) / 2 - vx) * u, cy = ((iy0 + iy1) / 2 - vy) * u; // the letters' centre in the sprite
+  const sp = k && sprite(`MULASSA-logo|${q}|${k}|${white ? 1 : 0}`, k, () => ({ w: vw * u, h: vh * u }), c => paintLogo(c, u, white), true);
+  const r = fs / q;
+  if (sp) H.drawImage(sp.c, x - cx * r, y - cy * r, sp.w * r, sp.h * r);
+  else { H.save(); H.translate(x - cx * r, y - cy * r); paintLogo(H, u * r, white); H.restore(); } // no sprite this frame: straight onto the HUD
+  return (ix1 - ix0) / 2 * fs / 77;
 }
 // The glint: the white copy of MULASSA's letters seen through a slanted band that crosses them (p: 0..1), a soft wide
 // band and a brighter core, fading in and out at the ends

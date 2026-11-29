@@ -402,8 +402,10 @@ private fun Chip(id: String, accent: Color) {
 @Composable
 private fun AgePill(age: Int) {
     val a11y = stringResource(R.string.launcher_age_a11y, age)
-    Box(Modifier.height(CHIP_H).background(hex(if (age >= 9) "#ff9642" else if (age >= 6) "#ffd23f" else "#79cf54"), RoundedCornerShape(50))
-        .padding(horizontal = 12.dp).semantics { contentDescription = a11y }, contentAlignment = Alignment.Center) {
+    // the category chip's box: its faint 1 dp rim, the colour inside it, so both read the same height
+    Box(Modifier.height(CHIP_H).border(1.dp, Palette.cream.copy(alpha = 0.24f), RoundedCornerShape(8.dp)).padding(1.dp)
+        .background(hex(if (age >= 9) "#ff9642" else if (age >= 6) "#ffd23f" else "#79cf54"), RoundedCornerShape(7.dp))
+        .padding(horizontal = 11.dp).semantics { contentDescription = a11y }, contentAlignment = Alignment.Center) {
         Label("$age+", Fonts.baloo, 15.dp, Palette.ink)
     }
 }

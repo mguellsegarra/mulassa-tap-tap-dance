@@ -320,7 +320,9 @@ private struct Age: View {
         let tier = UIColor(hex: age >= 9 ? "#ff9642" : age >= 6 ? "#ffd23f" : "#79cf54")
         Text(verbatim: "\(age)+").font(.baloo(15)).foregroundStyle(Palette.ink)
             .padding(.horizontal, 12).frame(height: Info.chip)
-            .background(Capsule().fill(Color(tier)))
+            // the category chip's box: its faint 1 pt rim, the colour inside it, so both read the same height
+            .background(RoundedRectangle(cornerRadius: 7).fill(Color(tier)).padding(1))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.cream.opacity(0.24), lineWidth: 1))
             .accessibilityLabel(Text("launcher.age.a11y \(age)"))
     }
 }

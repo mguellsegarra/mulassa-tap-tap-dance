@@ -8,7 +8,6 @@ import SwiftUI
 // its bay, under the panel: past 40 % of the way in (or flung) it seats, with a tick at the bay's edge, a thunk and the LED,
 // and the iris opens from it; short of that it springs back. «Juga», or a tap on the cartridge or the console, pushes it in
 // alone. A locked «Aviat» has no button: the bay refuses it at the edge (a buzz and a shake) and it springs back.
-// Reduced motion: no travel, a fade and a scale; «Juga» fades the cartridge into the bay.
 // Everything animated is a transform or an opacity over a bitmap of the cartridge drawn once at tap time: ronda 22 found
 // 230-310 ms stalls from Canvases first drawing mid-motion.
 // Timings and curves are shared with Android: design/mulassa-games/app-home/ronda-22/timings.md.
@@ -22,7 +21,6 @@ struct LiftView: View {
     let lifted: Lifted
     @Binding var covered: Bool // the blurred snapshot fully covers the home: the live one (its clouds) is hidden
     let done: () -> Void // back in its slot, or under the iris
-    @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.displayScale) private var scale
     @ViewState private var up = false
     @ViewState private var veil = false // the blurred, dimmed home behind
@@ -37,7 +35,6 @@ struct LiftView: View {
     @ViewState private var from: CGFloat = 0 // p when the drag began
     @ViewState private var dragging = false
     @ViewState private var busy = false // pushed in, refused or springing back: the drag and «Juga» wait
-    @ViewState private var faded = false // reduced motion's insertion
     @ViewState private var led = false
 
     var body: some View {
@@ -63,28 +60,27 @@ struct LiftView: View {
             // (the edge kept inside the travel whatever the window's shape: outside it the cartridge scaled the wrong way)
             let bay = Bay(travel: seatY - centre.y, edge: min(0.95, max(0.05, (con.lip - height * seatScale / 2 - centre.y) / (seatY - centre.y))),
                           iris: CGPoint(x: w / 2, y: (con.seatTop + con.panel) / 2))
-            let shown = still || ready, below = h - con.top // the console waits under the bottom edge
+            let shown = ready, below = h - con.top // the console waits under the bottom edge
             ZStack(alignment: .topLeading) {
                 Group { if let frozen { Image(uiImage: frozen).resizable() } else { Color.black.opacity(0.55) } }
                     .opacity(veil ? 1 : 0).onTapGesture(perform: close).accessibilityHidden(true)
-                con.layer("console").offset(y: shown ? engaged ? 0 : below - peek : below).opacity(!still || ready ? 1 : 0)
-                    .animation(still ? nil : Self.out(0.22), value: engaged)
+                con.layer("console").offset(y: shown ? engaged ? 0 : below - peek : below)
+                    .animation(Self.out(0.22), value: engaged)
                     .onTapGesture { push(bay) }.accessibilityHidden(true)
                 Image(uiImage: face.front).resizable().frame(width: width, height: height)
                     .overlay(alignment: .topLeading) { if !game.soon { LeaningWindow(cart: Cartridge(game: game, number: model.number(game), image: model.images[game.id], planes: model.planes[game.id], u: u)) } }
                     .modifier(Holo(u: u, on: !game.soon))
                     .modifier(Turn(angle: angle, color: game.shell, u: u, back: face.back))
                     .modifier(Shake(t: shake))
-                    .scaleEffect(up ? 1 + min(1, max(0, p) / bay.edge) * (seatScale - 1) : still ? 0.92 : k)
-                    .opacity(still && !up || faded ? 0 : 1)
+                    .scaleEffect(up ? 1 + min(1, max(0, p) / bay.edge) * (seatScale - 1) : k)
                     .contentShape(Rectangle())
                     .gesture(drag(bay))
                     .onTapGesture { push(bay) }
-                    .position(up || still ? CGPoint(x: centre.x + dx, y: centre.y + p * bay.travel) : lifted.from.center)
+                    .position(up ? CGPoint(x: centre.x + dx, y: centre.y + p * bay.travel) : lifted.from.center)
                     .accessibilityElement().accessibilityLabel(game.soon ? Text("ui.select.aviat") : Text(verbatim: game.title))
                     .accessibilityAction { push(bay) }
-                con.layer("console_panel").offset(y: shown ? engaged ? 0 : below - peek : below).opacity(!still || ready ? 1 : 0)
-                    .animation(still ? nil : Self.out(0.22), value: engaged)
+                con.layer("console_panel").offset(y: shown ? engaged ? 0 : below - peek : below)
+                    .animation(Self.out(0.22), value: engaged)
                     .onTapGesture { push(bay) }.accessibilityHidden(true)
                 con.light().opacity(led ? 1 : 0)
                 // the category and the age, then the description; they come and go with «Juga»
@@ -148,13 +144,6 @@ struct LiftView: View {
 
     // The lift and one eased turn, 500 ms; «Juga» and the console come in from 400 ms. A close mid-turn wins.
     private func open() {
-        if still {
-            withAnimation(Self.inOut(0.3)) { up = true; veil = true } completion: {
-                guard !leaving else { return }
-                withAnimation(Self.out(0.2)) { ready = true } completion: { cover() }
-            }
-            return
-        }
         withAnimation(Self.inOut(0.5)) { up = true; angle = 360 }
         withAnimation(Self.out(0.3)) { veil = true }
         withAnimation(Self.out(0.25).delay(0.4)) { ready = true } completion: { cover() } // «Juga» and the console come in
@@ -169,7 +158,7 @@ struct LiftView: View {
         FrameLog.mark("close")
         covered = false
         withAnimation(Self.out(0.25)) { ready = false } // the console slides back down
-        withAnimation(Self.inOut(still ? 0.3 : 0.45)) { up = false; veil = false; angle = 0; p = 0; dx = 0 } completion: { done() }
+        withAnimation(Self.inOut(0.45)) { up = false; veil = false; angle = 0; p = 0; dx = 0 } completion: { done() }
     }
 
     // The drag: the cartridge's centre follows the finger down 1:1 (up, it resists), and the bay pulls it straight as it nears.
@@ -180,7 +169,7 @@ struct LiftView: View {
                 if !dragging { dragging = true; from = p; FrameLog.mark("drag") }
                 var to = from + v.translation.height / bay.travel
                 if to < 0 { to *= 0.2 }
-                dx = still ? 0 : v.translation.width * 0.35 * max(0, 1 - to / bay.edge)
+                dx = v.translation.width * 0.35 * max(0, 1 - to / bay.edge)
                 if lifted.game.soon && to >= bay.edge { move(to: bay.edge, bay); refuse(); return }
                 move(to: min(to, 1), bay)
             }
@@ -203,7 +192,7 @@ struct LiftView: View {
         guard ready, !busy, !dragging, !leaving else { return }
         if !lifted.game.soon { return insert(bay) }
         busy = true
-        withAnimation(still ? .linear(duration: 0.15) : .timingCurve(0.42, 0, 1, 1, duration: 0.3)) { p = bay.edge; dx = 0 } completion: {
+        withAnimation(.timingCurve(0.42, 0, 1, 1, duration: 0.3)) { p = bay.edge; dx = 0 } completion: {
             if !leaving { Feel.tick(); refuse() }
         }
     }
@@ -211,14 +200,6 @@ struct LiftView: View {
     // Into the bay, speeding up to a hard stop (no bounce); the tick sounds when the curve passes the bay's edge.
     private func insert(_ bay: Bay) {
         busy = true
-        if still {
-            withAnimation(.linear(duration: 0.15)) { faded = true } completion: {
-                guard !leaving else { return } // closed meanwhile: it is on its way back to its slot
-                p = 1; dx = 0
-                withAnimation(.linear(duration: 0.15)) { faded = false } completion: { seat(bay) }
-            }
-            return
-        }
         let d = 0.18 + 0.32 * (1 - p) // 0.5 s from the centre
         if p < bay.edge {
             let at = UnitCurve.easeIn.inverse.value(at: (bay.edge - p) / (1 - p)) * d
@@ -243,13 +224,12 @@ struct LiftView: View {
         busy = true
         FrameLog.mark("refuse")
         Feel.no()
-        if still { return back() } // no swings with Reduce Motion: the buzz says no
         withAnimation(.linear(duration: 0.38)) { shake = 1 } completion: { shake = 0; back() }
     }
 
     private func back() {
         busy = true
-        withAnimation(still ? .linear(duration: 0.15) : .spring(duration: 0.35, bounce: 0)) { p = 0; dx = 0 } completion: { busy = false }
+        withAnimation(.spring(duration: 0.35, bounce: 0)) { p = 0; dx = 0 } completion: { busy = false }
     }
 }
 

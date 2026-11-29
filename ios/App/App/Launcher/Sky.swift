@@ -39,14 +39,13 @@ struct Sky: Equatable {
 
 struct SkyBackground: View {
     let sky: Sky
-    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         GeometryReader { g in // read before ignoring the safe area: the top clouds hang from the header
             LinearGradient(stops: [.init(color: Color(sky.top), location: 0), .init(color: Color(sky.middle), location: 0.55),
                                    .init(color: Color(sky.bottom), location: 1)], startPoint: .top, endPoint: .bottom)
                 .overlay { Stars().opacity(sky.stars) }
-                .overlay { SkyLife(sky: sky, top: g.safeAreaInsets.top, still: still).modifier(Drifting()) }
+                .overlay { SkyLife(sky: sky, top: g.safeAreaInsets.top).modifier(Drifting()) }
                 .overlay(alignment: .bottom) { Town(sky: sky, width: g.size.width) }
                 .ignoresSafeArea()
         }
@@ -107,12 +106,12 @@ private struct Stars: View {
 }
 
 // ronda-14 B1 «Cel en calma». Layers built once; Core Animation runs every motion in the render server (nothing per frame
-// here). The hour only moves opacities every 5 minutes. Reduced motion freezes it in place; it
-// pauses outside the foreground.
+// here). The hour only moves opacities every 5 minutes. It pauses outside the
+// foreground.
 private struct SkyLife: UIViewRepresentable {
-    let sky: Sky, top: CGFloat, still: Bool
+    let sky: Sky, top: CGFloat
     func makeUIView(context: Context) -> SkyLifeView { SkyLifeView() }
-    func updateUIView(_ v: SkyLifeView, context: Context) { v.update(sky, top: top, still: still) }
+    func updateUIView(_ v: SkyLifeView, context: Context) { v.update(sky, top: top) }
 }
 
 private final class SkyLifeView: UIView {
@@ -124,7 +123,7 @@ private final class SkyLifeView: UIView {
 
     private let clouds = CALayer(), night = CALayer(), shootAt = CALayer(), shoot = CAGradientLayer()
     private var laneLayers: [CALayer] = [], twinkles: [CALayer] = []
-    private var sky: Sky?, top: CGFloat = 0, still = false, built = CGSize.zero
+    private var sky: Sky?, top: CGFloat = 0, built = CGSize.zero
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -164,9 +163,9 @@ private final class SkyLifeView: UIView {
     }
     required init?(coder: NSCoder) { fatalError() }
 
-    func update(_ sky: Sky, top: CGFloat, still: Bool) {
-        let rebuild = top != self.top || still != self.still
-        self.sky = sky; self.top = top; self.still = still
+    func update(_ sky: Sky, top: CGFloat) {
+        let rebuild = top != self.top
+        self.sky = sky; self.top = top
         if rebuild { built = .zero; setNeedsLayout() }
         CATransaction.begin(); CATransaction.setDisableActions(true)
         clouds.opacity = Float(sky.clouds); clouds.isHidden = sky.clouds < 0.01
@@ -187,16 +186,16 @@ private final class SkyLifeView: UIView {
                        case .share(let v): lane.frame = CGRect(x: 0, y: H * v, width: W, height: 0)
                        case .bottom(let v): lane.frame = CGRect(x: 0, y: H - v, width: W, height: 0) }
             lane.removeAllAnimations()
-            lane.transform = CATransform3DMakeTranslation(span * p, 0, 0) // the frozen spot
-            if !still { lane.add(loop("transform.translation.x", from: 0, to: span, d, at: p * d), forKey: "drift") }
+            lane.transform = CATransform3DMakeTranslation(span * p, 0, 0) // where it starts
+            lane.add(loop("transform.translation.x", from: 0, to: span, d, at: p * d), forKey: "drift")
         }
         shootAt.position = CGPoint(x: W * 0.84 + 55, y: top + 16) // the streak's centre (CSS left 84 %, top 74 px)
         for (k, tw) in twinkles.enumerated() {
             tw.removeAllAnimations()
-            if !still { tw.add(loop("opacity", from: 0.1, to: 1, 3.2, at: Double(k) * 1.6, reverse: true), forKey: "twinkle") }
+            tw.add(loop("opacity", from: 0.1, to: 1, 3.2, at: Double(k) * 1.6, reverse: true), forKey: "twinkle")
         }
         shoot.removeAllAnimations()
-        if !still { shoot.add(shooting(), forKey: "shoot") }
+        shoot.add(shooting(), forKey: "shoot")
         CATransaction.commit()
     }
 

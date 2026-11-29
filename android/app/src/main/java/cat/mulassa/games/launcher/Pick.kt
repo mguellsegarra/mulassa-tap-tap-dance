@@ -3,7 +3,6 @@
 package cat.mulassa.games.launcher
 
 import android.content.pm.ApplicationInfo
-import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -113,8 +112,7 @@ private const val DEPTH = 0.075f // the side's depth, of the face's width
 // alpha), nothing is measured or redrawn per frame but the thin side.
 @Composable
 fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<Float, AnimationVector1D>, ready: () -> Boolean, done: () -> Unit) {
-    val ctx = LocalContext.current; val res = ctx.contentResolver
-    val still = remember { Settings.Global.getFloat(res, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val ctx = LocalContext.current
     val lift = remember { Animatable(0f) }
     val turn = remember { Animatable(0f) }
     val juga = remember { Animatable(0f) }
@@ -125,7 +123,6 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
     val rise = remember { Animatable(0f) } // the console, hidden to peeking at the bottom edge
     val up = remember { Animatable(0f) } // and from peeking to up whole, for the cartridge: a drag, a push, a refusal
     val led = remember { Animatable(0f) }
-    val fade = remember { Animatable(1f) } // reduced motion's insertion: out at the centre, in at the bay
     var p by remember { mutableFloatStateOf(0f) } // the insertion: 0 centred over the console, 1 seated
     var armed by remember { mutableStateOf(false) } // the intro is over: the drag and «Juga» may start
     val busy = remember { booleanArrayOf(false, false) } // [refusing or settling, seating: nothing takes it back]
@@ -138,7 +135,7 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         if (!leaving[0] && !busy[1]) {
             leaving[0] = true
             scope.launch {
-                val ms = if (still) 300 else 450
+                val ms = 450
                 launch { mark("back") }
                 launch { juga.animateTo(0f, tween(120, easing = LinearEasing)) }
                 launch { rise.animateTo(0f, tween(250, easing = EASE_IN_OUT)) }
@@ -156,18 +153,11 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         snapshotFlow(ready).first { it } // the blurred home is there: nothing but motion from here on
         coroutineScope {
             launch { mark("pick") }
-            if (still) {
-                launch { veil.animateTo(1f, tween(300, easing = EASE_IN_OUT)) }
-                launch { juga.animateTo(1f, tween(200, 100, EASE_OUT)) }
-                launch { rise.animateTo(1f, tween(250, 100, EASE_OUT)) }
-                lift.animateTo(1f, tween(300, easing = EASE_IN_OUT))
-            } else {
-                launch { veil.animateTo(1f, tween(300, easing = EASE_OUT)) }
-                launch { juga.animateTo(1f, tween(200, 400, EASE_OUT)) }
-                launch { rise.animateTo(1f, tween(250, 400, EASE_OUT)) } // as Juga, near the lift's end
-                launch { turn.animateTo(360f, tween(500, easing = EASE_IN_OUT)) }
-                lift.animateTo(1f, tween(500, easing = EASE_IN_OUT))
-            }
+            launch { veil.animateTo(1f, tween(300, easing = EASE_OUT)) }
+            launch { juga.animateTo(1f, tween(200, 400, EASE_OUT)) }
+            launch { rise.animateTo(1f, tween(250, 400, EASE_OUT)) } // as Juga, near the lift's end
+            launch { turn.animateTo(360f, tween(500, easing = EASE_IN_OUT)) }
+            lift.animateTo(1f, tween(500, easing = EASE_IN_OUT))
         }
         armed = true
     }
@@ -213,15 +203,15 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
             p = v
         }
         fun run(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) { job?.cancel(); job = scope.launch { block() } }
-        fun engage(on: Boolean) { scope.launch { up.animateTo(if (on) 1f else 0f, tween(if (still) 0 else 220, easing = EASE_OUT)) } }
+        fun engage(on: Boolean) { scope.launch { up.animateTo(if (on) 1f else 0f, tween(220, easing = EASE_OUT)) } }
         fun back() = run {
-            animate(p, 0f, animationSpec = if (still) tween(150) else spring(dampingRatio = 1f, stiffness = 500f)) { v, _ -> p = v }
+            animate(p, 0f, animationSpec = spring(dampingRatio = 1f, stiffness = 500f)) { v, _ -> p = v }
             busy[0] = false
             if (!leaving[0]) engage(false)
         }
         fun refuse() {
             busy[0] = true; buzz(REJECT); sounds.play(sounds.buzz); engage(true)
-            if (!still) scope.launch { shake.animateTo(0f, spring(dampingRatio = 0.15f, stiffness = 1500f), initialVelocity = 40f) }
+            scope.launch { shake.animateTo(0f, spring(dampingRatio = 0.15f, stiffness = 1500f), initialVelocity = 40f) }
             back()
         }
         fun insert() {
@@ -230,8 +220,7 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
             run {
                 launch { mark("seat") }
                 launch { juga.animateTo(0f, tween(120, easing = LinearEasing)) }
-                if (still) { fade.animateTo(0f, tween(150)); move(1f); fade.animateTo(1f, tween(150)) }
-                else animate(p, 1f, animationSpec = tween((360 * (1 - p)).toInt().coerceAtLeast(120), easing = EASE_IN)) { v, _ -> move(v) }
+                animate(p, 1f, animationSpec = tween((360 * (1 - p)).toInt().coerceAtLeast(120), easing = EASE_IN)) { v, _ -> move(v) }
                 sounds.play(sounds.thunk); buzz(CONFIRM)
                 led.animateTo(1f, tween(90))
                 sounds.play(sounds.boot)
@@ -247,10 +236,10 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil.value }.drawBehind { drawRect(hex("#0a0603").copy(alpha = 0.6f)) }
             .clearAndSetSemantics {}.clickable(null, null) { close() }) // back closes it for TalkBack; the cartridge is its one target
-        // the console's layers move together: slid up from below the edge, or faded in with reduced motion
+        // the console's layers move together: slid up from below the edge
         fun console(m: Modifier) = m.offset((maxWidth - cw) / 2, shown).graphicsLayer {
             val peeking = (1 - up.value) * (maxHeight - shown - peek).toPx()
-            translationY = if (still) peeking else peeking + (1 - rise.value) * (peek + 8.dp).toPx(); alpha = if (still) rise.value else 1f
+            translationY = peeking + (1 - rise.value) * (peek + 8.dp).toPx()
         }
         fun push() { if (!armed || busy[0]) return; if (pick.game.soon) { move(pc); refuse() } else insert() } // a tap: in alone, or refused
         ConsoleShell(cw, ch, console(Modifier).clearAndSetSemantics {}.clickable(null, null) { push() })
@@ -272,7 +261,7 @@ fun Picked(model: Launcher, pick: Pick, sounds: ConsoleSounds, veil: Animatable<
         Box(Modifier.offset((maxWidth - w) / 2, top).size(w, h).graphicsLayer {
             lift()
             translationX = side.tx + side.shift(size.width / 2, size.height / 2); translationY = side.ty
-            scaleX = side.scale; scaleY = side.scale; rotationY = side.turn; cameraDistance = side.camera; alpha = fade.value
+            scaleX = side.scale; scaleY = side.scale; rotationY = side.turn; cameraDistance = side.camera
         }.semantics { contentDescription = name; role = Role.Button }.clickable(null, null) { push() }.draggable(drag, Orientation.Vertical, enabled = armed,
             // a drag takes the cartridge from a spring back, never from its seating: that job opens the game
             onDragStarted = { if (!busy[1]) job?.cancel(); engage(true); scope.launch { mark("drag") } },

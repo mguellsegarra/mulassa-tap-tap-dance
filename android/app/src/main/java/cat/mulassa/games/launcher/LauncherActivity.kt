@@ -6,7 +6,6 @@ import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -17,14 +16,20 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.runtime.PausableMonotonicFrameClock
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import cat.mulassa.games.MainActivity
 import kotlinx.coroutines.Dispatchers
@@ -63,14 +68,28 @@ class LauncherActivity : ComponentActivity() {
         // debug builds only: `--es tilt 0.9,-0.6` holds a lean (Motion.kt), for captures on an emulator
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) intent.getStringExtra("tilt")?.let { t -> if (t == "sweep") Tilt.sweep() else t.split(",").mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 2 }?.let { Tilt.hold(it[0], it[1]) } }
         model.arrived = !splash
-        setContent {
+        setContent(unscaledRecomposer()) {
             Box(Modifier.fillMaxSize()) {
                 LauncherRoot(model, version, hour)
                 // LanguagePrompt(ready = !splash) { recreate() } waits for the first-run onboarding (owner, 25 Nov 2026)
                 IrisView(iris)
-                if (splash) Splash(still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) { splash = false; model.arrived = true }
+                if (splash) Splash { splash = false; model.arrived = true }
             }
         }
+    }
+
+    // The launcher's own recomposer: its animations run at full speed whatever the system's animator scale (the owner,
+    // 29 Nov 2026: «és un videojoc», nothing changes with «Remove animations»). Its frame clock pauses while the activity
+    // is stopped, as the default one's does.
+    private fun unscaledRecomposer(): Recomposer {
+        val clock = PausableMonotonicFrameClock(AndroidUiDispatcher.Main[MonotonicFrameClock]!!)
+        val context = AndroidUiDispatcher.Main + clock + object : MotionDurationScale { override val scaleFactor = 1f }
+        val recomposer = Recomposer(context)
+        lifecycleScope.launch(context) { recomposer.runRecomposeAndApplyChanges() }
+        lifecycle.addObserver(LifecycleEventObserver { _, e ->
+            when (e) { Lifecycle.Event.ON_START -> clock.resume(); Lifecycle.Event.ON_STOP -> clock.pause(); Lifecycle.Event.ON_DESTROY -> recomposer.cancel(); else -> {} }
+        })
+        return recomposer
     }
 
     // the phone's lean (Motion.kt), only while the launcher is in front: a game on top pauses it

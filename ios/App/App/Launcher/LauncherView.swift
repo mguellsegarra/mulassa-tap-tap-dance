@@ -173,16 +173,15 @@ struct Faldo: View {
 // time, its strength breathing between half and whole so it never reads as a loop. The cloth sways from its top, its
 // folds up to 5 pt at the hem, the gold line rises up to 2 and the strands only follow the cloth (owner, 29 Nov: «que es
 // mogui més les ondulacions granates, no tant el serrell»); the logo row and the tap shape stay put. The drawing is bent on the GPU (Faldo.metal), so the Canvas is not redrawn for it. It eases in
-// over 1.5 s and stops with Reduce Motion, Low Power Mode, out of the foreground, under the splash and under a lift, the
+// over 1.5 s and stops out of the foreground, under the splash and under a lift, the
 // account sheet or a game (Wind). Android's Faldo bends a mesh with the same function.
 private struct Breeze: ViewModifier {
     let cloth: CGFloat, calm: Bool
     @ObservedObject private var wind = Wind.shared
-    @Environment(\.accessibilityReduceMotion) private var still
     @State private var from: CFTimeInterval? // when it began to blow; nil when still
 
     func body(content: Content) -> some View {
-        let on = wind.open && !still && !calm, blowing = from != nil, cloth = Float(cloth)
+        let on = wind.open && !calm, blowing = from != nil, cloth = Float(cloth)
         return TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !blowing)) { _ in
             let (phase, strength) = Breeze.wind(from.map { CACurrentMediaTime() - $0 } ?? 0)
             content.visualEffect { c, g in
@@ -293,10 +292,9 @@ struct CartridgeCell: View {
 private struct Arriving: ViewModifier {
     let k: Int
     let arrived: Bool
-    @Environment(\.accessibilityReduceMotion) private var still
     func body(content: Content) -> some View {
-        content.opacity(arrived ? 1 : 0).offset(y: arrived || still ? 0 : 28).scaleEffect(arrived || still ? 1 : 0.94)
-            .animation(.timingCurve(0.33, 0, 0.2, 1, duration: still ? 0.2 : 0.4).delay(still ? 0 : 0.06 * Double(k)), value: arrived)
+        content.opacity(arrived ? 1 : 0).offset(y: arrived ? 0 : 28).scaleEffect(arrived ? 1 : 0.94)
+            .animation(.timingCurve(0.33, 0, 0.2, 1, duration: 0.4).delay(0.06 * Double(k)), value: arrived)
     }
 }
 

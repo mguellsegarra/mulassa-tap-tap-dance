@@ -5,7 +5,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.provider.Settings
 import android.view.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -48,7 +47,7 @@ object Tilt : SensorEventListener {
 
     // `rotation`: the display's, asked on every sample (a tablet turned on its side keeps the activity)
     fun start(ctx: Context, rotation: () -> Int) {
-        if (held || Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
+        if (held) return
         sensors = ctx.applicationContext.getSystemService(SensorManager::class.java)
         this.rotation = rotation
         listen()

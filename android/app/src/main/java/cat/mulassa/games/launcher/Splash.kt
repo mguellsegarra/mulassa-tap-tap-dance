@@ -56,7 +56,7 @@ private fun values(n: SplashNode, t: Float, w: Float): FloatArray {
 }
 
 @Composable
-fun Splash(still: Boolean, done: () -> Unit) {
+fun Splash(done: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) { // seconds since her first frame: the system splash hands over on it
         val start = withFrameNanos { it }
@@ -71,9 +71,9 @@ fun Splash(still: Boolean, done: () -> Unit) {
             .background(Color(SplashArt.BACKGROUND))
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }, // nothing under her takes a tap
     ) {
-        // the cover's pattern, one tile per 9 s ↘ (still with reduced motion), fading in: the system splash has none
+        // the cover's pattern, one tile per 9 s ↘ fading in: the system splash has none
         val s = SplashArt.TILE * density
-        val drift = if (still) 0f else (t / SplashArt.TILE_DRIFT % 1f) * s
+        val drift = (t / SplashArt.TILE_DRIFT % 1f) * s
         val tileAlpha = (t / TILE_IN).coerceAtMost(1f)
         var y = drift - s
         while (y < size.height) {
@@ -84,7 +84,7 @@ fun Splash(still: Boolean, done: () -> Unit) {
         // the figure: units → px, its centre on the screen's (as the system splash's icon)
         val k = SplashArt.SIZE * density
         val ox = size.width / 2 - SplashArt.FIG_W / 2 * k; val oy = size.height / 2 - SplashArt.FIG_H / 2 * k
-        val w = if (still) 0f else (t / BLEND_IN).coerceAtMost(1f).let { it * it * (3 - 2 * it) }
+        val w = (t / BLEND_IN).coerceAtMost(1f).let { it * it * (3 - 2 * it) }
         val m = ArrayList<FloatArray>(SplashArt.nodes.size); val o = FloatArray(SplashArt.nodes.size)
         SplashArt.nodes.forEachIndexed { i, n ->
             val v = values(n, t, w)

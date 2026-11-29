@@ -8,7 +8,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Alignment
-import android.provider.Settings
 import androidx.annotation.DrawableRes
 import cat.mulassa.games.R
 import androidx.compose.animation.core.Easing
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -156,7 +154,7 @@ private fun DrawScope.dots(f: Stars, alpha: Float = 1f) {
 
 // ---- ronda-14 B1 «Cel en calma». Every layer is drawn once; the motion only changes graphicsLayer translation, scale and
 // alpha, read inside the layer block (no recomposition per frame). The frame clock stops while the activity is stopped
-// (background, or a game on top). ANIMATOR_DURATION_SCALE 0 freezes it in place.
+// (background, or a game on top).
 
 private val CSS_EASE = CubicBezierEasing(0.42f, 0f, 0.58f, 1f) // CSS ease-in-out
 
@@ -172,16 +170,14 @@ private val LANES = listOf(
     Lane(fromBottom = 44f, c = R.drawable.cloud_long, w = 160f, s = 75, p = 0.12f, o = 0.9f),
 )
 
-// a 0..1 loop starting `at` of the way in, or null when motion is off
+// a 0..1 loop starting `at` of the way in
 @Composable
-private fun InfiniteTransition.loop(still: Boolean, ms: Int, at: Float = 0f, easing: Easing = LinearEasing, reverse: Boolean = false): State<Float>? =
-    if (still) null else animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = easing), if (reverse) RepeatMode.Reverse else RepeatMode.Restart,
+private fun InfiniteTransition.loop(ms: Int, at: Float = 0f, easing: Easing = LinearEasing, reverse: Boolean = false): State<Float> =
+    animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = easing), if (reverse) RepeatMode.Reverse else RepeatMode.Restart,
         StartOffset((at * ms).toInt(), StartOffsetType.FastForward)), label = "sky")
 
 @Composable
 fun BoxScope.SkyLife(sky: Sky) {
-    val res = LocalContext.current.contentResolver
-    val still = remember { Settings.Global.getFloat(res, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
     val top = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding() // the bar's room even while the iris hides it: no jump on return
     val t = rememberInfiniteTransition(label = "sky")
     BoxWithConstraints(Modifier.matchParentSize()) {
@@ -189,22 +185,22 @@ fun BoxScope.SkyLife(sky: Sky) {
         if (sky.clouds > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = sky.clouds }) {
             for (l in LANES) {
                 val y = when { l.fromTop >= 0 -> top + l.fromTop.dp; l.share >= 0 -> h * l.share; else -> h - l.fromBottom.dp }
-                val q = t.loop(still, l.s * 1000, l.p)
+                val q = t.loop(l.s * 1000, l.p)
                 // enters fully hidden on the left, leaves fully hidden on the right
                 val img = painterResource(l.c)
                 Image(img, null, Modifier.offset(y = y).size(l.w.dp, l.w.dp * img.intrinsicSize.height / img.intrinsicSize.width).graphicsLayer {
-                    alpha = l.o; translationX = ((q?.value ?: l.p) * (w + 160.dp).toPx()) - l.w.dp.toPx()
+                    alpha = l.o; translationX = (q.value * (w + 160.dp).toPx()) - l.w.dp.toPx()
                 })
             }
         }
         if (sky.stars > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = sky.stars }) {
             for ((k, fields) in TWINKLE.withIndex()) {
-                val q = t.loop(still, 3200, k * 0.5f, CSS_EASE, reverse = true)
-                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 0.1f + 0.9f * (q?.value ?: 1f) }) { fields.forEach { dots(it) } }
+                val q = t.loop(3200, k * 0.5f, CSS_EASE, reverse = true)
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 0.1f + 0.9f * q.value }) { fields.forEach { dots(it) } }
             }
             // a shooting star: invisible for 86 % of a 9 s cycle, then one fast 260 dp streak down-left
-            if (!still) {
-                val q = t.loop(false, 9000)!!
+            run {
+                val q = t.loop(9000)
                 Canvas(Modifier.offset(w * 0.84f, top + 15.dp).size(110.dp, 2.dp).graphicsLayer {
                     val f = q.value; val d = 260.dp.toPx() * cl((f - 0.86f) / 0.1f)
                     alpha = when { f < 0.86f -> 0f; f < 0.88f -> (f - 0.86f) / 0.02f; f < 0.96f -> 1 - (f - 0.88f) / 0.08f; else -> 0f }

@@ -8,8 +8,8 @@ import SwiftUI
 // attitude: 18° is the whole lean, eased past it. The level follows the hand only while it moves (past 10°/s, by the
 // distance moved: 57° closes 63% of the gap), so a new angle becomes level again as the phone is handled, and a phone
 // held still stays still (the old 8 s pull kept the sky sliding long after the hand stopped); past 60° a new reference is taken. One exponential filter (45 ms) per sample, 60 a second.
-// The sensor runs only while the grid or a lifted cartridge shows (its holo): off under the account sheet or a game, out of the foreground and
-// with Reduce Motion (asked again whenever any of them changes). The screen's own axes, whichever way an iPad is held.
+// The sensor runs only while the grid or a lifted cartridge shows (its holo): off under the account sheet or a game, and out of the foreground
+// (asked again whenever any of them changes); a game moves the same with Reduce Motion or Low Power Mode (the owner). The screen's own axes, whichever way an iPad is held.
 @MainActor final class Tilt: ObservableObject {
     static let shared = Tilt()
     @Published private(set) var v = CGPoint.zero
@@ -33,8 +33,7 @@ import SwiftUI
     private var turned = UIInterfaceOrientation.portrait
 
     private init() {
-        for name in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification,
-                     UIAccessibility.reduceMotionStatusDidChangeNotification, .NSProcessInfoPowerStateDidChange] {
+        for name in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.set() }
             }
@@ -47,7 +46,6 @@ import SwiftUI
         if let game { self.game = game }
         if let sheet { self.sheet = sheet }
         let open = self.home && !self.game && !self.sheet && UIApplication.shared.applicationState == .active
-            && !ProcessInfo.processInfo.isLowPowerModeEnabled
         if Wind.shared.open != open { Wind.shared.open = open }
         #if DEBUG // `-launcherTilt sweep` moves the lean as a hand would (a slow roll, then a nod, then both), for recordings
         if UserDefaults.standard.string(forKey: "launcherTilt") == "sweep" {
@@ -66,7 +64,7 @@ import SwiftUI
         }
         #endif
         let on = (self.home || self.lift) && !self.game && !self.sheet && UIApplication.shared.applicationState == .active
-            && !UIAccessibility.isReduceMotionEnabled && manager.isDeviceMotionAvailable
+            && manager.isDeviceMotionAvailable
         if !on {
             manager.stopDeviceMotionUpdates(); reference = nil
             if v != .zero { v = .zero }
@@ -135,15 +133,14 @@ enum Depth {
     static let clouds = CGSize(width: 22, height: 14), town = CGSize(width: 14, height: 7), mist = CGSize(width: -16.5, height: -11)
 }
 
-// Whether the Faldó's wind may blow (LauncherView.swift, Breeze): the grid shows, the app is in front and Low Power Mode
-// is off. Apart from Tilt so the header does not redraw with every sample of the lean.
+// Whether the Faldó's wind may blow (LauncherView.swift, Breeze): the grid shows and the app is in front. Apart from Tilt so the header does not redraw with every sample of the lean.
 @MainActor final class Wind: ObservableObject {
     static let shared = Wind()
     @Published fileprivate(set) var open = false
 }
 
-// A playable cartridge's holo (Holo.metal): its foil's light follows the lean; the cartridge itself never moves. Off,
-// with the lean, under Reduce Motion (the lean stays 0 and the holo rests faint).
+// A playable cartridge's holo (Holo.metal): its foil's light follows the lean; the cartridge itself never moves. Off
+// with the lean (the lean stays 0 and the holo rests faint).
 struct Holo: ViewModifier {
     let u: CGFloat
     var on = true // a game to come keeps its plain glass

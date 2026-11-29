@@ -3,7 +3,6 @@
 package cat.mulassa.games.launcher
 
 import android.graphics.Paint
-import android.os.PowerManager
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -16,7 +15,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.min
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -212,13 +210,10 @@ private fun Home(model: Launcher, list: LazyListState, picked: String?, account:
     // an odd count leaves one cartridge alone: an «Aviat» one fills the row (not a game: no tap)
     // a last row left short gets one «Aviat» filler (not a game: no tap), then empty places
     val rows = (model.games.map<Game, Game?> { it } + if (model.games.size % cols != 0) listOf(null) else emptyList()).chunked(cols)
-    // Ronda 36: the cartridges come in one after another once the splash has lifted, 60 ms apart, 400 ms each (a plain
-    // fade when the system's animations are off); one clock, each cell reads its own part of it in its layer
-    val ctx = LocalContext.current
-    val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    // Ronda 36: the cartridges come in one after another once the splash has lifted, 60 ms apart, 400 ms each; one clock, each cell reads its own part of it in its layer
     val clock = remember { Animatable(if (model.arrived) 1e4f else 0f) } // ms since they began to arrive
     LaunchedEffect(model.arrived) { if (model.arrived && clock.value < 1e4f) { clock.animateTo(400f + 60f * rows.size * cols, tween(400 + 60 * rows.size * cols, easing = LinearEasing)); clock.snapTo(1e4f) } }
-    fun enter(k: Int): () -> Float = { EaseOut.transform(((clock.value - if (still) 0f else 60f * k) / 400f).coerceIn(0f, 1f)) }
+    fun enter(k: Int): () -> Float = { EaseOut.transform(((clock.value - 60f * k) / 400f).coerceIn(0f, 1f)) }
     val fringe = top + FALDO_BELOW + FALDO_FRINGE // the Faldó's bottom: the grid starts one gap under it and scrolls under it
     BoxWithConstraints(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) {
         // one gap everywhere when the rows fit, the rows' rule when they do not (Rows.kt)
@@ -227,13 +222,13 @@ private fun Home(model: Launcher, list: LazyListState, picked: String?, account:
         LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = grid.side, end = grid.side, top = fringe + grid.side + grid.lead, bottom = bottom), verticalArrangement = Arrangement.spacedBy(grid.gap), userScrollEnabled = grid.scrolls) {
             itemsIndexed(rows, key = { _, row -> row.joinToString { it?.id ?: "aviat" } }) { k, row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(grid.side)) {
-                    row.forEachIndexed { c, g -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { if (g != null) Cell(g, model.number(g), model.images[g.id], model.planes[g.id], u, g.id == picked, still, enter(k * cols + c), pick) else Placeholder(u, model.games.size + 1, still, enter(k * cols + c)) } }
+                    row.forEachIndexed { c, g -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { if (g != null) Cell(g, model.number(g), model.images[g.id], model.planes[g.id], u, g.id == picked, enter(k * cols + c), pick) else Placeholder(u, model.games.size + 1, enter(k * cols + c)) } }
                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) } // a short last row keeps its cartridges' width
                 }
             }
         }
         // the logo and the avatar on the Faldó, fixed to the screen's top edge (owner, 27 Nov 2026)
-        Faldo(top + FALDO_BELOW, still || !model.arrived) // still under the splash
+        Faldo(top + FALDO_BELOW, !model.arrived) // still under the splash
         // read first (the grid is declared before it and starts higher), and clear of a side cutout or navigation bar
         Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true; traversalIndex = -1f }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -282,7 +277,7 @@ private fun DrawScope.faldo(c: Float) {
 // the left all the time, its strength breathing between half and whole; the cloth sways from its top, its folds up to
 // 5 dp at the hem, the gold line rises up to 2 and the strands only follow the cloth (owner, 29 Nov: the folds, not the
 // fringe). The drawing is cached in a bitmap once and bent whole on a mesh (drawBitmapMesh, any API), in the Faldó's own
-// layer: the grid is not redrawn. Eased in over 1.5 s; still with the system's animations off, Battery Saver, under the
+// layer: the grid is not redrawn. Eased in over 1.5 s; still under the
 // splash and under a pick or the account sheet.
 private const val MESH_X = 32
 private const val MESH_Y = 16
@@ -301,11 +296,9 @@ private fun ripple(u: Float, y: Float, cloth: Float, phase: Float, strength: Flo
 private fun Faldo(cloth: Dp, calm: Boolean) {
     Box(Modifier.fillMaxWidth().height(cloth + FALDO_FRINGE).pointerInput(Unit) { detectTapGestures {} })
     val phase = remember { mutableFloatStateOf(0f) }; val strength = remember { mutableFloatStateOf(0f) } // 0: still
-    val ctx = LocalContext.current
-    val saver = remember { (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode }
-    LaunchedEffect(calm, Tilt.covered, saver) {
+    LaunchedEffect(calm, Tilt.covered) {
         strength.floatValue = 0f
-        if (calm || Tilt.covered || saver) return@LaunchedEffect
+        if (calm || Tilt.covered) return@LaunchedEffect
         val from = withFrameNanos { it }
         while (true) withFrameNanos { // two slow sines for the breath, so it never reads as a loop
             val t = (it - from) / 1e9.toDouble()
@@ -341,19 +334,19 @@ private fun Faldo(cloth: Dp, calm: Boolean) {
 // A cartridge in the grid (ronda 39): the shell stands still and square; it only comes in with the others (`enter`: 0 to
 // 1). What is behind its label's window follows the phone, in Cartridge.kt. No turn, no slab, no shadow: over a sky none
 // of them had a wall to lean on.
-private fun Modifier.arriving(still: Boolean, enter: () -> Float, shown: () -> Boolean): Modifier = graphicsLayer {
+private fun Modifier.arriving(enter: () -> Float, shown: () -> Boolean): Modifier = graphicsLayer {
     val p = enter()
     alpha = if (shown()) p else 0f
-    if (!still) { translationY = (1 - p) * 28.dp.toPx(); scaleX = 0.94f + 0.06f * p; scaleY = scaleX }
+    translationY = (1 - p) * 28.dp.toPx(); scaleX = 0.94f + 0.06f * p; scaleY = scaleX
 }
 
 // A tap lifts it out (Pick.kt); while it is out, its slot stays empty.
 @Composable
-private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?, u: Dp, out: Boolean, still: Boolean, enter: () -> Float, pick: (Pick) -> Unit) {
+private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?, u: Dp, out: Boolean, enter: () -> Float, pick: (Pick) -> Unit) {
     var at by remember { mutableStateOf(Offset.Zero) }
     val aviat = stringResource(R.string.ui_select_aviat)
     val playIt = stringResource(R.string.launcher_play, game.title)
-    Box(Modifier.arriving(still, enter) { !out }
+    Box(Modifier.arriving(enter) { !out }
         .onGloballyPositioned { at = it.centre() }
         .semantics { contentDescription = if (game.soon) aviat else playIt }
         .squash(u * 0.3f) { pick(Pick(game, at, u)) }
@@ -363,7 +356,7 @@ private fun Cell(game: Game, number: Int?, image: ImageBitmap?, planes: Planes?,
 }
 
 @Composable
-private fun Placeholder(u: Dp, number: Int, still: Boolean, enter: () -> Float) = // one more to come: every place holds a cartridge (the owner)
-    Box(Modifier.arriving(still, enter) { true }.clearAndSetSemantics {}) {
+private fun Placeholder(u: Dp, number: Int, enter: () -> Float) = // one more to come: every place holds a cartridge (the owner)
+    Box(Modifier.arriving(enter) { true }.clearAndSetSemantics {}) {
         Cartridge(calm(hex("#ff9d3b")), stringResource(R.string.ui_select_aviat), null, u, locked = true, number = number)
     }

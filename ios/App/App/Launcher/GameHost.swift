@@ -42,7 +42,7 @@ final class LauncherController: UIHostingController<LauncherRoot> {
         Splash.shown = true
         let w = UIWindow(windowScene: scene)
         w.windowLevel = .normal + 2 // over the iris's window too
-        w.rootViewController = SplashHost(still: UIAccessibility.isReduceMotionEnabled) { [weak self] in
+        w.rootViewController = SplashHost { [weak self] in
             self?.model.arrived = true // the cartridges come in under the fading splash
             UIView.animate(withDuration: Splash.fade, animations: { self?.splashWindow?.alpha = 0 }) { _ in
                 self?.splashWindow?.isHidden = true
@@ -192,9 +192,9 @@ private final class SplashHost: UIViewController {
     private let done: () -> Void
     private var link: CADisplayLink?, start: CFTimeInterval = 0, faded = false
 
-    init(still: Bool, done: @escaping () -> Void) {
+    init(done: @escaping () -> Void) {
         self.done = done
-        walk = UIHostingController(rootView: SplashView(still: still, clock: clock))
+        walk = UIHostingController(rootView: SplashView(clock: clock))
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) { fatalError("built in code") }

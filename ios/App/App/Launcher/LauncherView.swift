@@ -170,9 +170,9 @@ struct Faldo: View {
 }
 
 // The Faldó in the wind (owner, 28 Nov 2026: «menys subtil i més constant»): a ripple crosses it from the left all the
-// time, its strength breathing between half and whole so it never reads as a loop. The hem's folds slide up to 1.6 pt,
-// the gold line rises up to 2 and the strands' tips swing up to 4, a little behind the cloth; the top, the logo row and
-// the tap shape stay put. The drawing is bent on the GPU (Faldo.metal), so the Canvas is not redrawn for it. It eases in
+// time, its strength breathing between half and whole so it never reads as a loop. The cloth sways from its top, its
+// folds up to 5 pt at the hem, the gold line rises up to 2 and the strands only follow the cloth (owner, 29 Nov: «que es
+// mogui més les ondulacions granates, no tant el serrell»); the logo row and the tap shape stay put. The drawing is bent on the GPU (Faldo.metal), so the Canvas is not redrawn for it. It eases in
 // over 1.5 s and stops with Reduce Motion, Low Power Mode, out of the foreground, under the splash and under a lift, the
 // account sheet or a game (Wind). Android's Faldo bends a mesh with the same function.
 private struct Breeze: ViewModifier {
@@ -187,7 +187,7 @@ private struct Breeze: ViewModifier {
             let (phase, strength) = Breeze.wind(from.map { CACurrentMediaTime() - $0 } ?? 0)
             content.visualEffect { c, g in
                 c.distortionEffect(ShaderLibrary.faldoBreeze(.float(cloth), .float(Float(g.size.width)), .float(phase), .float(strength)),
-                                   maxSampleOffset: CGSize(width: 5, height: 3), isEnabled: blowing)
+                                   maxSampleOffset: CGSize(width: 7, height: 3), isEnabled: blowing)
             }
         }
         .onChange(of: on, initial: true) { _, on in from = on ? CACurrentMediaTime() : nil }

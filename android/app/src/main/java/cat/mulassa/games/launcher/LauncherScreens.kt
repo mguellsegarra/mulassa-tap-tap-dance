@@ -2,7 +2,6 @@
 
 package cat.mulassa.games.launcher
 
-import android.graphics.Bitmap
 import android.graphics.Paint
 import android.os.PowerManager
 import androidx.compose.runtime.mutableFloatStateOf
@@ -279,23 +278,22 @@ private fun DrawScope.faldo(c: Float) {
 }
 
 // The Faldó in the wind (owner, 28 Nov 2026: «menys subtil i més constant»; as iOS's Breeze): a ripple crosses it from
-// the left all the time, its strength breathing between half and whole; the hem's folds slide up to 1.6 dp, the gold
-// line rises up to 2 and the strands' tips swing up to 4, a little behind the cloth. The drawing is cached in a bitmap
-// once and only its bottom strip is bent, on a mesh (drawBitmapMesh, any API), in the Faldó's own layer: the grid is
-// not redrawn. Eased in over 1.5 s; still with the system's animations off, Battery Saver, under the splash and under a
-// pick or the account sheet.
-private const val BEND = 24f // dp over the cloth's edge where the bend starts
+// the left all the time, its strength breathing between half and whole; the cloth sways from its top, its folds up to
+// 5 dp at the hem, the gold line rises up to 2 and the strands only follow the cloth (owner, 29 Nov: the folds, not the
+// fringe). The drawing is cached in a bitmap once and bent whole on a mesh (drawBitmapMesh, any API), in the Faldó's own
+// layer: the grid is not redrawn. Eased in over 1.5 s; still with the system's animations off, Battery Saver, under the
+// splash and under a pick or the account sheet.
 private const val MESH_X = 32
-private const val MESH_Y = 10
+private const val MESH_Y = 16
 
-// How far a point of the drawing moves, in dp, into out[at..at+1]: `y` dp under the bend's top, `u` 0 to 1 across,
-// `phase` one round every 2.4 s, `strength` 0 to 1. iOS's Faldo.metal is the same function.
-private fun ripple(u: Float, y: Float, phase: Float, strength: Float, out: FloatArray, at: Int) {
+// How far a point of the drawing moves, in dp, into out[at..at+1]: `y` dp from the top, `cloth` the cloth's height in dp,
+// `u` 0 to 1 across, `phase` one round every 2.4 s, `strength` 0 to 1. iOS's Faldo.metal is the same function.
+private fun ripple(u: Float, y: Float, cloth: Float, phase: Float, strength: Float, out: FloatArray, at: Int) {
     fun smooth(a: Float, b: Float, v: Float) = ((v - a) / (b - a)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
-    val g = strength * smooth(0f, 24f, y); val tip = smooth(24f, 40f, y)
+    val depth = (y / cloth).coerceIn(0f, 1f); val hem = smooth(cloth - 24f, cloth, y); val tip = smooth(cloth, cloth + 16f, y)
     val ph = phase - 2 * PI.toFloat() * 1.2f * u; val side = smooth(0f, 0.05f, u) * smooth(0f, 0.05f, 1 - u) // no gap at the edges
-    out[at] = 1.6f * g * side * (1 + 1.5f * tip) * sin(ph - 0.5f * tip)
-    out[at + 1] = -2f * g * (1 + cos(ph)) / 2
+    out[at] = strength * side * (5f * depth + 0.8f * tip) * sin(ph - 0.8f * depth - 0.4f * tip)
+    out[at + 1] = -2f * strength * hem * (1 + cos(ph)) / 2
 }
 
 @Composable
@@ -318,9 +316,7 @@ private fun Faldo(cloth: Dp, calm: Boolean) {
         val c = cloth.toPx(); val d = density
         val art = ImageBitmap(size.width.toInt(), size.height.toInt())
         CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(art), size) { faldo(c) }
-        val full = art.asAndroidBitmap(); val top = (c - BEND * d).toInt()
-        val strip = Bitmap.createBitmap(full, 0, top, full.width, full.height - top)
-        val above = android.graphics.Rect(0, 0, full.width, top)
+        val full = art.asAndroidBitmap()
         val mesh = FloatArray((MESH_X + 1) * (MESH_Y + 1) * 2); val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         onDrawBehind {
             val g = strength.floatValue
@@ -328,13 +324,12 @@ private fun Faldo(cloth: Dp, calm: Boolean) {
                 val n = canvas.nativeCanvas
                 if (g == 0f) n.drawBitmap(full, 0f, 0f, paint)
                 else {
-                    n.drawBitmap(full, above, above, paint)
                     for (j in 0..MESH_Y) for (i in 0..MESH_X) {
-                        val at = (j * (MESH_X + 1) + i) * 2; val x = full.width * i / MESH_X.toFloat(); val y = strip.height * j / MESH_Y.toFloat()
-                        ripple(i / MESH_X.toFloat(), y / d, phase.floatValue, g, mesh, at)
-                        mesh[at] = x + mesh[at] * d; mesh[at + 1] = top + y + mesh[at + 1] * d
+                        val at = (j * (MESH_X + 1) + i) * 2; val x = full.width * i / MESH_X.toFloat(); val y = full.height * j / MESH_Y.toFloat()
+                        ripple(i / MESH_X.toFloat(), y / d, c / d, phase.floatValue, g, mesh, at)
+                        mesh[at] = x + mesh[at] * d; mesh[at + 1] = y + mesh[at + 1] * d
                     }
-                    n.drawBitmapMesh(strip, MESH_X, MESH_Y, mesh, 0, null, 0, paint)
+                    n.drawBitmapMesh(full, MESH_X, MESH_Y, mesh, 0, null, 0, paint)
                 }
             }
         }

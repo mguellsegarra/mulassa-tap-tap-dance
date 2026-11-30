@@ -15,13 +15,15 @@ M = (ROOT / 'src' / 'brand' / 'm.svg').read_text()
 VIEW = [float(v) for v in re.search(r'viewBox="([^"]+)"', M).group(1).split()]
 PATHS = re.findall(r'<path fill="([^"]+)" d="([^"]+)"/>', M)  # dark, cream, red
 
-def mark(colours=None, size=706, cy=505):  # the red M as wide as the old icon's (53 %)
-    """The M centred at (512, cy), size px wide, its shapes recoloured by colours (dark, cream, red)."""
+RED_DY = 2.35  # the red face's centre sits this far (M units) above the box's: the black volume hangs below it
+
+def mark(colours=None, size=706, cy=512):  # the red M as wide as the old icon's (53 %)
+    """The M's red face centred at (512, cy), size px wide, its shapes recoloured by colours (dark, cream, red)."""
     x, y, w, h = VIEW
     k = size / w
     fills = colours or [c for c, _ in PATHS]
     body = ''.join(f'<path fill="{c}" d="{d}"/>' for c, (_, d) in zip(fills, PATHS))
-    return f'<g transform="translate({512 - size / 2} {cy - h * k / 2}) scale({k}) translate({-x} {-y})">{body}</g>'
+    return f'<g transform="translate({512 - size / 2} {cy - h * k / 2 + RED_DY * k}) scale({k}) translate({-x} {-y})">{body}</g>'
 
 def cloud(cx, cy, s, a):
     return (f'<g fill="#fff" opacity="{a}"><ellipse cx="{cx}" cy="{cy}" rx="{70 * s}" ry="{34 * s}"/>'

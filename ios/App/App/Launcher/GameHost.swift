@@ -79,7 +79,6 @@ final class LauncherController: UIHostingController<LauncherRoot> {
         guard !busy else { return }
         busy = true
         let initial = bundleRoot
-        let enabled = GameSession.enabled
         Task {
             let selected: URL
             do {
@@ -97,7 +96,7 @@ final class LauncherController: UIHostingController<LauncherRoot> {
             }
             if selected != initial { model.load(root: selected) }
             guard let current = model.games.first(where: { $0.id == game.id }), !current.soon,
-                  selected.standardizedFileURL == bundleRoot.standardizedFileURL, GameSession.enabled == enabled else {
+                  selected.standardizedFileURL == bundleRoot.standardizedFileURL else {
                 covered(); return
             }
             openGame(current, from: from, covered: covered)
@@ -170,8 +169,8 @@ final class LauncherController: UIHostingController<LauncherRoot> {
     private var queued: (() -> Void)?
     private func beginUpdate(_ id: String) -> Bool {
         guard !busy, presentedViewController == nil, let dir = WebBundle.downloaded(id), WebBundle.catalogue(at: dir) != nil else { return false }
-        if (WebBundle.adapter(at: dir) ?? 0) < 1,
-           (try? SessionOwner.hasStoredOwnership()) != false { return false }
+        if WebBundle.sessionConfig(at: dir) == nil,
+           WebBundle.embeddedSession != nil || (try? SessionOwner.hasStoredOwnership()) != false { return false }
         busy = true
         updating = true
         updates += 1

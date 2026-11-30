@@ -27,12 +27,15 @@ class AccountModelTest {
     }
     private val owner = SessionOwner(url, "public-test-key", store)
     private val game = GameAccount(owner, WebBundle(null), "challenge-key", url, "public-test-key")
-    private val sheet = AccountModel(mock(Activity::class.java)) { _, _ -> "solved" }
+    private var nowMillis = 0L
+    private var challenges = 0
+    private val sheet = AccountModel(mock(Activity::class.java), { nowMillis }) { _, _ -> "solved-${++challenges}" }
     private data class Request(val path: String, val bearer: String?, val body: JSONObject)
     private val calls = CopyOnWriteArrayList<Request>()
     private var alias: String? = null
     private var updateError: String? = null
     private var emailError: String? = null
+    private var authError: Pair<Int, String>? = null
     private var rejectCode = false
     private var guestStillAnonymous = true
     private var deleteAccepted = true
@@ -56,6 +59,10 @@ class AccountModelTest {
                 val body = JSONObject(request.body?.utf8().orEmpty().ifBlank { "{}" })
                 val bearer = request.headers["Authorization"]
                 calls += Request(path, bearer, body)
+                if (path == "/auth/v1/otp" || path == "/auth/v1/verify") authError?.let { (status, code) ->
+                    return MockResponse.Builder().code(status).addHeader("Content-Type", "application/json")
+                        .body(JSONObject().put("error_code", code).put("msg", "Rejected").toString()).build()
+                }
                 var status = 200
                 val result: Any = when (path) {
                     "/auth/v1/signup" -> session(guest, true)
@@ -96,7 +103,7 @@ class AccountModelTest {
         alias = "Drac"
         sheet.start(game, "link")
         assertEquals(Page.EMAIL, sheet.page)
-        sheet.email = mail
+        sheet.editEmail(mail)
         calls.clear()
     }
 
@@ -189,6 +196,11 @@ class AccountModelTest {
         sheet.sendCode()
         assertEquals(mail, calls.last().body.getString("email"))
         assertEquals(Page.CODE, sheet.page)
+        nowMillis += 60_000
+        sheet.sendCode()
+        assertEquals("/auth/v1/user", calls.last().path)
+        assertTrue(sheet.resent)
+        assertEquals(R.string.ui_profile_lead_codeSent, sheet.codeLead)
         sheet.verify("123")
         assertEquals(R.string.services_board_code, sheet.error)
         assertFalse(sheet.completed)
@@ -233,10 +245,95 @@ class AccountModelTest {
         assertFalse(calls.any { it.path.endsWith("/delete-player") })
     }
 
+    @Test fun unknownRecoveryAddressesFollowTheSameResendAndBackFlow() = runBlocking {
+        sheet.start(game, "recover")
+        sheet.editEmail("missing@")
+        sheet.sendCode()
+        assertTrue(sheet.emailHint)
+        assertNull(sheet.error)
+        assertTrue(calls.isEmpty())
+        sheet.editEmail(" Dancer\n@Example. invalid\t")
+        assertFalse(sheet.emailHint)
+        assertTrue(sheet.validEmail)
+        authError = 422 to "otp_disabled"
+        sheet.sendCode()
+        assertEquals(Page.CODE, sheet.page)
+        assertEquals(R.string.ui_profile_lead_codeMaybe, sheet.codeLead)
+        assertEquals(mail, calls.single().body.getString("email"))
+        assertEquals(60L, sheet.resendSeconds())
+        nowMillis += 59_999
+        sheet.sendCode()
+        assertEquals(1, challenges)
+        assertEquals(1L, sheet.resendSeconds())
+        nowMillis++
+        authError = 422 to "user_not_found"
+        sheet.sendCode()
+        assertEquals(2, challenges)
+        assertTrue(sheet.resent)
+        assertEquals(60L, sheet.resendSeconds())
+        assertNull(sheet.error)
+        sheet.back()
+        assertEquals(Page.SIGNIN, sheet.page)
+        assertEquals("Dancer@Example.invalid", sheet.email)
+        assertFalse(sheet.resent)
+    }
+
+    @Test fun recoverShowsActionErrorsForTheOperationThatFailed() = runBlocking {
+        sheet.start(game, "recover")
+        sheet.editEmail(mail)
+        for ((failure, message) in mapOf(
+            (400 to "captcha_failed") to R.string.services_board_captcha_failed,
+            (429 to "too_many_requests") to R.string.services_board_rate_limit,
+            (422 to "over_email_send_rate_limit") to R.string.services_board_rate_limit,
+            (503 to "unexpected_failure") to R.string.ui_profile_failed
+        )) {
+            authError = failure
+            sheet.sendCode()
+            assertEquals(Page.SIGNIN, sheet.page)
+            assertEquals(failure.toString(), message, sheet.error)
+        }
+        authError = null
+        sheet.sendCode()
+        authError = 429 to "over_request_rate_limit"
+        sheet.verify("123456")
+        assertEquals(R.string.services_board_rate_limit, sheet.error)
+        nowMillis += 60_000
+        authError = 400 to "validation_failed"
+        sheet.sendCode()
+        assertEquals(R.string.ui_profile_failed, sheet.error)
+        sheet.verify("123456")
+        assertEquals(R.string.services_board_code, sheet.error)
+        assertEquals(Page.CODE, sheet.page)
+        server.close()
+        serverRunning = false
+        sheet.verify("123456")
+        assertEquals(R.string.services_board_unavailable, sheet.error)
+        sheet.back()
+        assertNull(sheet.error)
+    }
+
+    @Test fun cancellingTheResendChallengeReturnsToTheAddressSilently() = runBlocking {
+        var cancel = false
+        val recovery = AccountModel(mock(Activity::class.java), { nowMillis }) { _, _ ->
+            if (cancel) throw ChallengeCancelled()
+            "solved"
+        }
+        recovery.start(game, "recover")
+        recovery.editEmail(mail)
+        recovery.sendCode()
+        cancel = true
+        nowMillis += 60_000
+        recovery.sendCode()
+        assertEquals(Page.SIGNIN, recovery.page)
+        assertEquals(mail, recovery.email)
+        assertNull(recovery.error)
+        assertEquals(1, calls.size)
+    }
+
     @Test fun recoverAndSignOutKeepStats() = runBlocking {
         sheet.start(game, "recover")
         assertEquals(Page.SIGNIN, sheet.page)
-        sheet.email = mail
+        sheet.editEmail(mail)
         sheet.sendCode()
         sheet.verify("123456")
         assertEquals(member, owner.snapshot()?.userId)

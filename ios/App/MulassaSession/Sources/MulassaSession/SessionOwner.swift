@@ -12,7 +12,7 @@ private final class RequestStorage: AuthLocalStorage, @unchecked Sendable {
 }
 
 public actor SessionOwner {
-    public enum Failure: Error { case unavailable, storage, rejected, superseded, exists }
+    public enum Failure: Error { case unavailable, storage, rejected, superseded, exists, notFound, rateLimited, captchaFailed, authFailed }
     public enum CodeType { case email, emailChange }
 
     public struct Snapshot: Equatable, Sendable {
@@ -206,10 +206,19 @@ public actor SessionOwner {
             return result
         } catch {
             guard start == record.generation else { throw Failure.superseded }
-            if case let AuthError.api(_, code, _, response) = error, (400..<500).contains(response.statusCode) {
-                throw code == .emailExists ? Failure.exists : Failure.rejected // exists: that address owns another profile
+            if case let AuthError.api(_, code, _, response) = error {
+                guard (400..<500).contains(response.statusCode) else { throw Failure.authFailed }
+                if response.statusCode == 429 { throw Failure.rateLimited }
+                switch code {
+                case .overRequestRateLimit, .overEmailSendRateLimit, .overSMSSendRateLimit: throw Failure.rateLimited
+                case .otpDisabled, .userNotFound: throw Failure.notFound
+                case .captchaFailed: throw Failure.captchaFailed
+                case .emailExists: throw Failure.exists
+                default: throw Failure.rejected
+                }
             }
-            throw Failure.unavailable
+            if let failure = error as? Failure { throw failure }
+            throw error is URLError ? Failure.unavailable : Failure.authFailed
         }
     }
 

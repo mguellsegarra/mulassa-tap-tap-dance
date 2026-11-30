@@ -39,7 +39,6 @@ struct AccountSheet: View {
     #if DEBUG
     @AppStorage("mulassa-live-server") private var liveServer = "" // MulassaPlugin.server, debug builds only
     #endif
-    @AppStorage("native-session") private var nativeSession = false
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -65,20 +64,14 @@ struct AccountSheet: View {
                     Button { requestReview() } label: { row("launcher.settings.rateApp", "#f5c518", "star") { Chevron() } }
                     ShareLink(item: shareURL) { row("launcher.settings.shareApp", "#ff7ac8", "square.and.arrow.up") { Chevron() } }
                 }
-                if GameSession.build.mayOfferNativeAuth {
-                    Section {
-                        Toggle(isOn: $nativeSession) { Text(verbatim: "native-session") }
-                            .onChange(of: nativeSession) { Task { await model.account?.reload() } }
-                        #if DEBUG
-                        TextField(text: $liveServer, prompt: Text(verbatim: "el del bundle (version.json)")) { EmptyView() }
-                            .font(.balooBold(17)).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        #endif
-                    } header: {
-                        #if DEBUG
-                        Text(verbatim: "Servidor d'actualitzacions (debug)")
-                        #endif
-                    }
+                #if DEBUG
+                Section {
+                    TextField(text: $liveServer, prompt: Text(verbatim: "el del bundle (version.json)")) { EmptyView() }
+                        .font(.balooBold(17)).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                } header: {
+                    Text(verbatim: "Servidor d'actualitzacions (debug)")
                 }
+                #endif
                 Section {
                     // shortcut: Ajuda and Privadesa have no native page yet; the rows name where they will go, with no arrow
                     Text("Ajuda").font(.balooBold(17))

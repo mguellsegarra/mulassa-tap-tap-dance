@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,15 +34,20 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cat.mulassa.games.R
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // F4: the Perfil's account rows and the pages pushed inside the same sheet (Account.kt runs the flows).
@@ -138,16 +146,39 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
             Act(a, R.string.ui_profile_btn_createProfile, act { create(alias) })
         }
         Page.EMAIL, Page.SIGNIN -> {
+            val send = act { sendCode() }
             Lead(if (a.page == Page.EMAIL) R.string.launcher_account_confirmLead else R.string.launcher_account_recoverLead)
-            Field(stringResource(R.string.html_profileMailLabel), a.email, stringResource(R.string.html_common_emailPlaceholder), KeyboardType.Email) { a.email = it; a.error = null }
+            Field(stringResource(R.string.html_profileMailLabel), a.email, stringResource(R.string.html_common_emailPlaceholder),
+                KeyboardType.Email, enabled = !a.busy, submit = send, change = a::editEmail)
+            if (a.emailHint) Note(stringResource(R.string.ui_profile_hint_email))
             Note(stringResource(R.string.html_rich_profileNote))
-            Act(a, R.string.ui_profile_btn_sendCode, act { sendCode() })
+            Act(a, R.string.ui_profile_btn_sendCode, send, enabled = a.validEmail)
         }
         Page.CODE -> {
-            var code by rememberSaveable { mutableStateOf("") }
-            Lead(R.string.ui_profile_lead_codeSent, a.email.trim())
-            Field(stringResource(R.string.html_profileCodeLabel), code, null, KeyboardType.NumberPassword) { code = it.filter(Char::isDigit).take(6); a.error = null }
-            Act(a, R.string.ui_profile_btn_checkCode, act { verify(code) })
+            var code by rememberSaveable(a.sentAt) { mutableStateOf("") }
+            val check = act {
+                if (code.length == 6) {
+                    verify(code)
+                    if (error == R.string.services_board_code) code = ""
+                }
+            }
+            var seconds by remember(a.sentAt) { mutableStateOf(a.resendSeconds()) }
+            LaunchedEffect(a.sentAt) {
+                while (seconds > 0) {
+                    delay(1000)
+                    seconds = a.resendSeconds()
+                }
+            }
+            Lead(a.codeLead, a.email)
+            Field(stringResource(R.string.html_profileCodeLabel), code, null, KeyboardType.NumberPassword, enabled = !a.busy, submit = check) {
+                code = it.filter { digit -> digit in '0'..'9' }.take(6)
+                a.error = null
+            }
+            if (a.resent) Note(stringResource(R.string.ui_profile_note_resent))
+            Act(a, R.string.ui_profile_btn_checkCode, check, enabled = code.length == 6)
+            Button(if (seconds > 0) stringResource(R.string.ui_profile_btn_resendIn, seconds) else stringResource(R.string.ui_profile_btn_resend),
+                Style.PLAIN, !a.busy && seconds == 0L, act { sendCode() })
+            Button(stringResource(R.string.ui_profile_btn_changeMail), Style.PLAIN, !a.busy, a::back)
         }
         Page.EXISTS -> {
             Lead(R.string.launcher_account_existsLead, a.email.trim(), a.profile?.alias ?: stringResource(R.string.launcher_account_thisPhone))
@@ -202,24 +233,27 @@ internal fun Note(text: String, center: Boolean = false) = BasicText(text, Modif
 
 // A labelled field in a card, as the debug server's.
 @Composable
-private fun Field(label: String, value: String, placeholder: String?, type: KeyboardType, change: (String) -> Unit) =
+private fun Field(label: String, value: String, placeholder: String?, type: KeyboardType, enabled: Boolean = true,
+                  submit: (() -> Unit)? = null, change: (String) -> Unit) =
     Column(Modifier.fillMaxWidth().card().padding(horizontal = M, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Label(label, Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f))
-        BasicTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
+        val modifier = if (type == KeyboardType.NumberPassword) Modifier.semantics { contentType = ContentType.SmsOtpCode } else Modifier
+        BasicTextField(value, change, modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
             textStyle = TextStyle(fontFamily = Fonts.baloo, fontSize = 20.dp.fixed(), color = Palette.cream),
             cursorBrush = SolidColor(Palette.yellowHi),
-            keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false),
+            keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false, imeAction = if (submit == null) ImeAction.Default else ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { submit?.invoke() }),
             decorationBox = { field -> Box { if (value.isEmpty() && placeholder != null) Label(placeholder, Fonts.baloo, 20.dp, Palette.cream.copy(alpha = 0.3f)); field() } })
     }
 
 // The page's action, its error just above it; «Un moment…» while it runs.
 @Composable
-private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolean = false) {
+private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolean = false, enabled: Boolean = true) {
     a.error?.let {
         BasicText(stringResource(it, 3, 16), Modifier.fillMaxWidth().padding(horizontal = M),
             style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 15.dp.fixed(), lineHeight = 20.dp.fixed(), color = hex("#ff9d8a")))
     }
-    Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, !a.busy, onClick)
+    Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, enabled && !a.busy, onClick)
 }
 
 internal enum class Style { PRIMARY, DANGER, PLAIN, OUTLINE }

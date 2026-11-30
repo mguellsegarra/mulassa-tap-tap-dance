@@ -8,22 +8,14 @@ import com.getcapacitor.CapConfig
 import org.junit.Test
 
 class SessionGateTest {
-    @Test fun disabledAlwaysUsesWeb() {
-        for (version in 0..2) for (migrated in listOf(false, true))
-            assertEquals(SessionGate.WEB, sessionGate(false, version, migrated, 1))
-    }
-
-    @Test fun enabledRequiresCompatibleBundleAfterMigration() {
-        assertEquals(SessionGate.WEB, sessionGate(true, 0, false, 1))
-        assertEquals(SessionGate.RESET, sessionGate(true, 0, true, 1))
+    @Test fun incompatibleBundlesCannotSplitSessionOwnership() {
+        assertEquals(SessionGate.WEB, sessionGate(false, false, true))
+        assertEquals(SessionGate.RESET, sessionGate(false, true, true))
         for (migrated in listOf(false, true))
-            assertEquals(SessionGate.ACTIVE, sessionGate(true, 2, migrated, 1))
-    }
-
-    @Test fun embeddedRollbackTargetMustDeclareTheAdapter() {
-        for (active in 0..1) {
-            assertEquals(SessionGate.WEB, sessionGate(true, active, false, embeddedAdapter = 0))
-            assertEquals(SessionGate.BLOCKED, sessionGate(true, active, true, embeddedAdapter = 0))
+            assertEquals(SessionGate.ACTIVE, sessionGate(true, migrated, true))
+        for (capable in listOf(false, true)) {
+            assertEquals(SessionGate.WEB, sessionGate(capable, false, false))
+            assertEquals(SessionGate.BLOCKED, sessionGate(capable, true, false))
         }
     }
 

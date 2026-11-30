@@ -47,9 +47,8 @@ class StatsPageTest {
         }
     }
 
-    @Test fun switchOffKeepsCountersAndRecordsOnProfile() {
+    @Test fun unavailableBridgeKeepsCountersAndRecordsOnProfile() {
         controller.setup()
-        NativeSessions.setEnabled(activity, false)
         val launcher = spy(Launcher(activity))
         val game = Game("pop", false, "/pop", false, mapOf("ca" to "Mulassa Pop"), null, "#123456", "#ffffff", null, "")
         doReturn(listOf(game)).`when`(launcher).games

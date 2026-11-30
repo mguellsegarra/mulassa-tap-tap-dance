@@ -27,17 +27,7 @@ class AccountContractTest {
         )) for (typed in names) assertEquals(typed, message, aliasProblem(normalizedAlias(typed)))
     }
 
-    @Test fun disabledProfileUsesLegacyContentEvenDuringPreparation() {
-        val active = mock(GameAccount::class.java)
-        for (ready in listOf(false, true)) for (account in listOf(null, active)) {
-            assertFalse(showsNativeProfile(false, ready, account))
-        }
-        assertFalse(showsNativeProfile(true, true, null))
-        assertTrue(showsNativeProfile(true, false, null))
-        assertTrue(showsNativeProfile(true, true, active))
-    }
-
-    @Test fun openAccountResolvesOnDismissAndSwitchOffSkipsPresentation() {
+    @Test fun openAccountResolvesOnDismissAndInactiveAccountSkipsPresentation() {
         for (active in listOf(true, false)) for (completed in listOf(false, true)) {
             val call = mock(PluginCall::class.java)
             val account = if (active) mock(GameAccount::class.java) else null

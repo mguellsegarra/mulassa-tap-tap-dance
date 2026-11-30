@@ -118,7 +118,9 @@ final class CaptchaSheet: UIViewController, WKScriptMessageHandler, WKNavigation
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url == page,
               let body = message.body as? [String: String] else { return }
         if body["type"] == "token", let token = body["token"], !token.isEmpty { finish(.success(token)) }
-        else { finish(.failure(SessionOwner.Failure.unavailable)) }
+        // only a script that never loaded is the network; Turnstile's own errors and expiry are a refused check
+        else if body["type"] == "error", body["code"] == "load" { finish(.failure(SessionOwner.Failure.unavailable)) }
+        else { finish(.failure(SessionOwner.Failure.captchaFailed)) }
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         decisionHandler(action.targetFrame?.isMainFrame == false || action.request.url == page ? .allow : .cancel)

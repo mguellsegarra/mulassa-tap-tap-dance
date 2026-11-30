@@ -2,7 +2,6 @@ import Combine
 import Foundation
 
 @MainActor public protocol AccountHost: AnyObject {
-    var nativeAccountEnabled: Bool { get }
     var owner: SessionOwner? { get }
     func ensureAccountSession() async throws -> SessionOwner.Snapshot
     func accountCaptcha() async throws -> String
@@ -12,7 +11,7 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
 
 @MainActor public final class AccountModel: ObservableObject {
     public struct Profile: Equatable { public let alias: String; public let verified: Bool; public var publicId: String? = nil }
-    public enum Failure: Error { case taken, blocked, code, noProfile, email, offline, failed, cancelled }
+    public enum Failure: Error { case taken, blocked, code, rateLimit, captcha, offline, failed, cancelled }
     public enum EmailStep { case confirm, signIn, switchGuest(SessionOwner.Snapshot?) }
     public enum ConfirmResult { case sent, exists(SessionOwner.Snapshot?) }
 
@@ -32,9 +31,9 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     public func reload() async {
         reloadNumber += 1
         let number = reloadNumber
-        if game.nativeAccountEnabled { await prepare() }
+        await prepare()
         guard number == reloadNumber else { return }
-        let owner = game.nativeAccountEnabled ? game.owner : nil
+        let owner = game.owner
         active = owner != nil
         let next = try? await owner?.snapshot()
         guard number == reloadNumber else { return }
@@ -47,7 +46,7 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
         if let next {
             let fetched = try? await fetchProfile(owner, for: next)
             let current = try? await owner.snapshot()
-            guard number == reloadNumber, game.nativeAccountEnabled, game.owner === owner,
+            guard number == reloadNumber, game.owner === owner,
                   current?.userId == next.userId, current?.generation == next.generation else { return }
             if fetched == nil { statsLoad = .done(PlayerStats()) }
             else if profile == nil || profile?.publicId != fetched?.publicId { statsLoad = .loading }
@@ -67,11 +66,14 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     }
 
     private func owned<T>(_ work: (SessionOwner) async throws -> T) async throws -> T {
-        guard game.nativeAccountEnabled, let owner = game.owner else { throw Failure.offline }
+        guard let owner = game.owner else { throw Failure.offline }
         do { return try await work(owner) }
         catch let error as Failure { throw error }
-        catch SessionOwner.Failure.rejected { throw Failure.code }
-        catch { throw Failure.offline }
+        catch SessionOwner.Failure.rateLimited { throw Failure.rateLimit }
+        catch SessionOwner.Failure.captchaFailed { throw Failure.captcha }
+        catch SessionOwner.Failure.unavailable { throw Failure.offline }
+        catch is URLError { throw Failure.offline }
+        catch { throw Failure.failed }
     }
 
     public func create(alias: String) async throws {
@@ -94,8 +96,11 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     }
 
     public func sendSignIn(email: String) async throws {
-        do { try await owned { try await $0.sendSignInCode(email: email, captchaToken: game.accountCaptcha()) } }
-        catch Failure.code { throw Failure.noProfile }
+        try await owned { owner in
+            let token = try await game.accountCaptcha()
+            do { try await owner.sendSignInCode(email: email, captchaToken: token) }
+            catch SessionOwner.Failure.notFound { return } // Keep address lookup private.
+        }
     }
 
     public func verify(email: String, code: String, step: EmailStep) async throws {
@@ -111,7 +116,9 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
                 if let consent, let current = try? await owner.accountSnapshot(), current.anonymous,
                    current.userId == consent.userId, current.generation == consent.generation { previous = current }
             }
-            let now = try await owner.verifyCode(email: email, code: code, type: type)
+            let now: SessionOwner.Snapshot
+            do { now = try await owner.verifyCode(email: email, code: code, type: type) }
+            catch SessionOwner.Failure.rejected, SessionOwner.Failure.notFound, SessionOwner.Failure.exists { throw Failure.code }
             if let previous, now.userId != previous.userId, (try? await owner.stillGuest(previous)) == true {
                 try? await owner.deletePlayer(previous)
             }

@@ -20,7 +20,7 @@ class GameAccountLaunchTest {
             val failure = CompletableDeferred<Exception>()
             val events = mutableListOf<String>()
             val launch = GameAccountLaunch({ true }, { failure.complete(it) }, { events += "uncover" })
-            launch.start({ true }, { supported }, { WebBundle(null) }, { events += "start web" }) {
+            launch.start({ supported }, { WebBundle(null) }, { events += "start web" }) {
                 events += "hold"
                 launch {
                     launch.finish({ false }, { events += "native" }, { events += "web auth" }, { events += "navigate" })

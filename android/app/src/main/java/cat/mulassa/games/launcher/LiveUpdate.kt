@@ -77,7 +77,7 @@ object LiveUpdate {
             val id = prefs.getString(slot, null) ?: continue
             if (id == "builtin") continue
             val bundle = WebBundle(File(File(ctx.filesDir, "versions"), id))
-            if (NativeSessions.adapter(ctx, bundle) < 1) check(prefs.edit().remove(slot).commit())
+            if (!NativeSessions.acceptsUpdate(ctx, bundle)) check(prefs.edit().remove(slot).commit())
         }
     }
 
@@ -85,6 +85,8 @@ object LiveUpdate {
 
     fun use(ctx: Context, id: String, build: String): Boolean {
         if (NativeSessions.preparing) return false
+        val candidate = WebBundle(File(File(ctx.filesDir, "versions"), id))
+        if (!NativeSessions.acceptsUpdate(ctx, candidate)) return false
         val ok = updater(ctx).set(id) == true
         if (ok) ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(TRIED, build).apply()
         return ok

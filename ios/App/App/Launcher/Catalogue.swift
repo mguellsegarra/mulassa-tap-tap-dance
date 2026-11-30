@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreText
+import MulassaSession
 
 // The games catalogue (docs/app/native-shell.md, contract 6), read from the web bundle the game bridge serves: a live
 // update brings new games and art without a store release.
@@ -47,7 +48,19 @@ enum WebBundle {
     }
 
     // The bundle's own catalogue, or nil when it is unreadable or needs a newer bridge (contract 6): such a bundle is never switched to.
-    static func adapter(at dir: URL) -> Int? { file(at: dir)?.sessionAdapter }
+    static let embeddedSession = readSession(at: builtin)
+
+    static func sessionConfig(at dir: URL) -> SessionConfig? {
+        guard let embeddedSession else { return nil }
+        if dir.standardizedFileURL.path == builtin.standardizedFileURL.path { return embeddedSession }
+        guard let config = readSession(at: dir), config.supabaseUrl == embeddedSession.supabaseUrl else { return nil }
+        return config
+    }
+
+    private static func readSession(at dir: URL) -> SessionConfig? {
+        guard let data = try? Data(contentsOf: dir.appendingPathComponent("app-config.json")) else { return nil }
+        return SessionConfig.read(data, adapter: file(at: dir)?.sessionAdapter)
+    }
 
     static func catalogue(at dir: URL) -> [Game]? {
         file(at: dir)?.games.filter { $0.soon || isEntryPath($0.path) }

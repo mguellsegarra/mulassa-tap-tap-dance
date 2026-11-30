@@ -543,28 +543,35 @@ private extension Data {
 }
 
 extension SessionOwnerTests {
-    @Test func nativeAuthBuildEligibility() {
-        let testFlight = NativeSessionBuild.release(receiptURL: URL(fileURLWithPath: "/StoreKit/sandboxReceipt"))
-        #expect(NativeSessionBuild.debug.mayOfferNativeAuth)
-        #expect(testFlight.mayOfferNativeAuth)
-        #expect(testFlight.enabled(switchOn: true))
-        #expect(!testFlight.enabled(switchOn: false))
-
-        for receipt in [URL(fileURLWithPath: "/StoreKit/receipt"), nil] {
-            let release = NativeSessionBuild.release(receiptURL: receipt)
-            #expect(!release.mayOfferNativeAuth)
-            let enabled = release.enabled(switchOn: true)
-            #expect(SessionGate.decide(enabled: enabled, adapter: 1, frameRestricted: true, ownsSession: false) == .web)
-            #expect(SessionGate.decide(enabled: enabled, adapter: 1, frameRestricted: true, ownsSession: true) == .unavailable)
+    @Test func nativeBundleRequiresAdapterAndValidConfig() throws {
+        func capable(_ adapter: Int?, url: String = "https://test.invalid", key: String = "key", captcha: String = "site") throws -> Bool {
+            let data = try JSONEncoder().encode(["supabaseUrl": url, "publishableKey": key, "turnstileSiteKey": captcha])
+            return SessionConfig.read(data, adapter: adapter) != nil
         }
+        #expect(try capable(1))
+        #expect(try capable(2, url: "http://127.0.0.1:54321"))
+        #expect(try !capable(nil))
+        #expect(try !capable(0))
+        #expect(try !capable(1, key: " "))
+        #expect(try !capable(1, captcha: ""))
+        #expect(try !capable(1, url: "http://test.invalid"))
+        #expect(try !capable(1, url: "https:///missing-host"))
     }
 
-    @Test func gameGateAndPublicSessionFields() async throws {
-        #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: false) == .web)
-        #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: true) == .unavailable)
-        #expect(SessionGate.decide(enabled: true, adapter: nil, frameRestricted: true, ownsSession: false) == .web)
-        #expect(SessionGate.decide(enabled: true, adapter: 0, frameRestricted: true, ownsSession: true) == .resetBundle)
-        #expect(SessionGate.decide(enabled: true, adapter: 2, frameRestricted: true, ownsSession: true) == .migrate)
+    @Test(arguments: [false, true]) func compatibleBundlesUseNativeAuthByDefault(owns: Bool) {
+        #expect(SessionGate.decide(capable: true, embeddedCapable: true, frameRestricted: true, ownsSession: owns) == .migrate)
+    }
+
+    @Test(arguments: [false, true]) func incompatibleDownloadResetsBeforeMigrationOrPlay(owns: Bool) {
+        #expect(SessionGate.decide(capable: false, embeddedCapable: true, frameRestricted: true, ownsSession: owns) == .resetBundle)
+    }
+
+    @Test(arguments: [false, true]) func incompatibleEmbeddedBundleCannotHostNativeAuth(owns: Bool) {
+        #expect(SessionGate.decide(capable: true, embeddedCapable: false, frameRestricted: true, ownsSession: owns)
+                == (owns ? .unavailable : .web))
+    }
+
+    @Test func publicSessionFields() async throws {
         let subject = try await signedIn()
         let state = try await subject.gameState()
         let fields = try #require(state.session).gameFields
@@ -645,8 +652,8 @@ extension SessionOwnerTests {
 }
 
 @Test func migrationRequiresAFrameRestrictedBridge() {
-    #expect(SessionGate.decide(enabled: true, adapter: 1, frameRestricted: false, ownsSession: false) == .web)
-    #expect(SessionGate.decide(enabled: true, adapter: 1, frameRestricted: false, ownsSession: true) == .unavailable)
+    #expect(SessionGate.decide(capable: true, embeddedCapable: true, frameRestricted: false, ownsSession: false) == .web)
+    #expect(SessionGate.decide(capable: true, embeddedCapable: true, frameRestricted: false, ownsSession: true) == .unavailable)
 }
 
 @Test func nativeSessionDisablesBothCapacitorResultLoggers() throws {

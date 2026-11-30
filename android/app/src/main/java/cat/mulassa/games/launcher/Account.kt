@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import cat.mulassa.games.R
 import cat.mulassa.games.session.AuthRejected
 import cat.mulassa.games.session.Snapshot
+import cat.mulassa.games.session.Unavailable
 import io.github.jan.supabase.auth.OtpType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -25,11 +26,10 @@ internal class PlayerProfile(val alias: String, val verified: Boolean, val badge
 
 private class Refused(val status: Int, val body: String) : Exception("Server refused")
 private class Invalid(val text: Int) : Exception()
-
-internal fun showsNativeProfile(enabled: Boolean, ready: Boolean, account: GameAccount?) =
-    enabled && (!ready || account != null)
+private val addressPattern = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
 
 internal class AccountModel(private val activity: Activity,
+                            private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000 },
                             private val captcha: suspend (Activity, GameAccount) -> String = ::challenge) {
     var account by mutableStateOf<GameAccount?>(null); private set
     var session by mutableStateOf<Snapshot?>(null); private set
@@ -37,7 +37,11 @@ internal class AccountModel(private val activity: Activity,
     var page by mutableStateOf(Page.HOME)
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf<Int?>(null)
-    var email by mutableStateOf("")
+    var email by mutableStateOf(""); private set
+    var emailHint by mutableStateOf(false); private set
+    val validEmail get() = addressPattern.matches(email)
+    var sentAt by mutableStateOf(0L); private set
+    var resent by mutableStateOf(false); private set
     // F5: the profile screen's numbers, read from the server each time it opens
     var stats by mutableStateOf<PlayerStats?>(null); private set
     var load by mutableStateOf(Load.LOADING); private set
@@ -48,10 +52,22 @@ internal class AccountModel(private val activity: Activity,
     private var leave: Snapshot? = null // the guest the player agreed to give up for the profile that owns the address
 
     val codeTitle get() = if (codeFrom == Page.SIGNIN) R.string.ui_profile_title_recover else R.string.ui_profile_title_link
+    val codeLead get() = if (codeFrom == Page.SIGNIN) R.string.ui_profile_lead_codeMaybe else R.string.ui_profile_lead_codeSent
 
-    // The launcher's own: active only with the debug switch and a capable bundle; any failure leaves the sheet as before.
+    fun editEmail(value: String) {
+        email = value.filterNot(Char::isWhitespace)
+        emailHint = false
+        error = null
+    }
+
+    fun resendSeconds() = ((60_000 - (nowMillis() - sentAt)).coerceAtLeast(0) + 999) / 1000
+
+    // The launcher can be the first screen to migrate an account, before a game opens.
     suspend fun start() {
-        val bundle = try { NativeSessions.launchBundle(activity) } catch (_: Exception) { null } ?: return
+        val bundle = try {
+            if (!launcherAccountBridge(activity)) return
+            NativeSessions.launchBundle(activity)
+        } catch (_: Exception) { null } ?: return
         account = try { NativeSessions.prepare(activity, bundle) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
         refresh()
     }
@@ -100,21 +116,34 @@ internal class AccountModel(private val activity: Activity,
     fun go(to: Page) {
         if (to == Page.DETAIL) { stats = null; load = Load.LOADING }
         error = null
+        emailHint = false
+        resent = false
         page = to
     }
 
-    fun back() = go(when (page) { Page.CODE -> codeFrom; Page.EXISTS -> Page.EMAIL; else -> Page.HOME })
+    fun back() {
+        if (!busy) go(when (page) { Page.CODE -> codeFrom; Page.EXISTS -> Page.EMAIL; else -> Page.HOME })
+    }
 
-    private suspend fun run(block: suspend (GameAccount) -> Unit) {
+    private suspend fun run(verifying: Boolean = false, block: suspend (GameAccount) -> Unit) {
         val a = account ?: return
         if (busy) return
-        busy = true; error = null
+        busy = true; error = null; resent = false
         try { block(a) }
         catch (e: CancellationException) { throw e }
         catch (_: ChallengeCancelled) {}
         catch (e: Invalid) { error = e.text }
         catch (e: Refused) { error = refusal(e) }
-        catch (e: AuthRejected) { error = if (page == Page.CODE) R.string.services_board_code else R.string.ui_profile_failed }
+        catch (e: AuthRejected) {
+            val code = e.code.orEmpty()
+            error = when {
+                e.status == 429 || (code.startsWith("over_") && code.endsWith("_rate_limit")) -> R.string.services_board_rate_limit
+                code == "captcha_failed" -> R.string.services_board_captcha_failed
+                verifying && (code == "otp_expired" || e.status in 400..499) -> R.string.services_board_code
+                else -> R.string.ui_profile_failed
+            }
+        }
+        catch (e: Unavailable) { error = if (e.status != null) R.string.ui_profile_failed else R.string.services_board_unavailable }
         catch (_: Exception) { error = R.string.services_board_unavailable }
         finally { busy = false }
     }
@@ -140,38 +169,57 @@ internal class AccountModel(private val activity: Activity,
 
     // The guest's address: attached to this profile, or, when it already owns one, the «exists» choice.
     suspend fun sendCode() = run { a ->
-        val mail = checkEmail()
-        leave = null
+        if (!validEmail) { emailHint = true; return@run }
+        val resend = page == Page.CODE
+        if (resend && resendSeconds() > 0) return@run
+        val mail = email.lowercase()
+        if (!resend) leave = null
+        if (resend && codeType == OtpType.Email.EMAIL) return@run signInCode(a, mail, codeFrom)
         val previous = a.owner.snapshot()
-        if (page == Page.SIGNIN || previous == null) return@run signInCode(a, mail, Page.SIGNIN)
+        if (!resend && (page == Page.SIGNIN || previous == null)) return@run signInCode(a, mail, Page.SIGNIN)
         try { a.owner.changeEmail(mail) }
         catch (e: AuthRejected) {
             if (e.code != "email_exists") throw e
-            leave = previous.takeIf { it.anonymous }
+            leave = previous?.takeIf { it.anonymous }
             return@run go(Page.EXISTS)
         }
-        codeType = OtpType.Email.EMAIL_CHANGE; codeFrom = Page.EMAIL
-        go(Page.CODE)
+        codeSent(OtpType.Email.EMAIL_CHANGE, Page.EMAIL)
     }
 
     // «exists»: switch to the profile that owns the address; this guest goes once the code switches.
     suspend fun switchProfile() = run { a ->
-        signInCode(a, checkEmail(), Page.EMAIL)
+        signInCode(a, email.lowercase(), Page.EMAIL)
     }
 
     private suspend fun signInCode(a: GameAccount, mail: String, from: Page) {
-        a.owner.sendSignInCode(mail, captcha(activity, a))
-        codeType = OtpType.Email.EMAIL; codeFrom = from
-        go(Page.CODE)
+        val token = try { captcha(activity, a) }
+        catch (e: ChallengeCancelled) {
+            if (page == Page.CODE) go(from)
+            throw e
+        }
+        catch (e: CancellationException) { throw e }
+        catch (_: IllegalStateException) { throw Invalid(R.string.services_board_captcha_failed) }
+        try { a.owner.sendSignInCode(mail, token) }
+        catch (e: AuthRejected) {
+            if (e.status != 422 || e.code !in setOf("otp_disabled", "user_not_found")) throw e
+        }
+        codeSent(OtpType.Email.EMAIL, from)
     }
 
-    suspend fun verify(code: String) = run { a ->
-        val digits = code.filter { it.isDigit() }
-        if (digits.length != 6) throw Invalid(R.string.services_board_code)
+    private fun codeSent(type: OtpType.Email, from: Page) {
+        val resend = page == Page.CODE
+        codeType = type; codeFrom = from
+        sentAt = nowMillis()
+        go(Page.CODE)
+        resent = resend
+    }
+
+    suspend fun verify(code: String) = run(verifying = true) { a ->
+        if (code.length != 6 || code.any { it !in '0'..'9' }) throw Invalid(R.string.services_board_code)
         val left = leave?.let { agreed ->
             a.owner.snapshot()?.takeIf { it.anonymous && it.userId == agreed.userId && it.generation == agreed.generation }
         }
-        val now = a.owner.verifyCode(email.trim(), digits, codeType)
+        val now = a.owner.verifyCode(email.lowercase(), code, codeType)
         // the guest given up, deleted with its own bearer (nobody could reach it again); a failure leaves it idle until purged
         if (left != null && now.userId != left.userId) try {
             if (a.owner.stillGuest(left) && deletePlayer(a, left.token)) a.owner.markGone(left.userId)
@@ -205,12 +253,6 @@ internal class AccountModel(private val activity: Activity,
 
     private suspend fun deletePlayer(a: GameAccount, token: String) =
         JSONObject(call(a, "/functions/v1/delete-player", token, JSONObject())).optBoolean("deleted")
-
-    private fun checkEmail(): String {
-        val mail = email.trim()
-        if (!Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(mail)) throw Invalid(R.string.services_board_email)
-        return mail
-    }
 
     private suspend fun rpc(a: GameAccount, name: String, body: JSONObject): String =
         call(a, "/rest/v1/rpc/$name", a.owner.token() ?: throw AuthRejected(401), body)

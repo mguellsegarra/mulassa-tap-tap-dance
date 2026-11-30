@@ -52,7 +52,7 @@ class MulassaBridgeViewController: CAPBridgeViewController {
         guard let bridge else { throw SessionOwner.Failure.unavailable }
         guard beforeMigration || (try? SessionOwner.hasStoredOwnership()) != false else { return false }
         let builtin = WebBundle.builtin
-        let compatible = { (root: URL) in (WebBundle.adapter(at: root) ?? 0) >= 1 }
+        let compatible = { (root: URL) in WebBundle.sessionConfig(at: root) != nil }
         guard SessionBundles.needsReset(defaults: .standard, serving: bridge.config.appLocation, builtin: builtin,
                                         downloaded: WebBundle.downloaded, compatible: compatible) else { return false }
         guard compatible(builtin), let updater = bridge.plugin(withName: "CapacitorUpdater") as? CapacitorUpdaterPlugin
@@ -120,11 +120,9 @@ private final class GameBridgeMessages: NSObject, WKScriptMessageHandler {
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        if GameSession.enabled {
-            let frame = message.frameInfo
-            guard frame.isMainFrame, let url = frame.request.url, url.scheme == origin.scheme,
-                  url.host == origin.host, url.port == origin.port else { return }
-        }
+        let frame = message.frameInfo
+        guard frame.isMainFrame, let url = frame.request.url, url.scheme == origin.scheme,
+              url.host == origin.host, url.port == origin.port else { return }
         if let call = message.body as? [String: Any], call["pluginId"] as? String == "CapacitorUpdater",
            call["methodName"] as? String == "notifyAppReady" {
             guard let host, let reset = try? host.protectSessionBundles() else { return }

@@ -104,10 +104,7 @@ class GameSession(private val activity: BridgeActivity) {
     fun load(config: CapConfig, start: Runnable) {
         val web = activity.findViewById<View>(com.getcapacitor.android.R.id.webview) as? GameWebView
         launch.start(
-            enabled = { NativeSessions.enabled(activity) },
-            supported = { web != null && supportsAccountBridge(
-                WebViewFeature::isFeatureSupported, config.isUsingLegacyBridge,
-                "${config.androidScheme}://${config.hostname}", config.serverUrl, config.allowNavigation.orEmpty().toList()) },
+            supported = { web != null && supportsAccountBridge(config) },
             selectBundle = { NativeSessions.launchBundle(activity) },
             startWeb = {
                 start.run()

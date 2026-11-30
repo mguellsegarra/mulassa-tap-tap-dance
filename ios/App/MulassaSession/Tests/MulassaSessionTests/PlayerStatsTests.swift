@@ -74,11 +74,11 @@ import Testing
         await host.transport.assertFinished()
     }
 
-    @Test func switchOffSkipsStats() async throws {
+    @Test func closedSessionSkipsStats() async throws {
         let host = Host([.signup, profile(guestID)])
         _ = try await host.ensureAccountSession()
         await host.model.reload()
-        host.nativeAccountEnabled = false
+        host.owner = nil
         await host.model.loadStats()
         await host.model.reload()
         #expect(!host.model.active && host.model.profile == nil)

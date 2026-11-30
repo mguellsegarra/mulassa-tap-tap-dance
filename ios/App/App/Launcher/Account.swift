@@ -1,7 +1,7 @@
 import SwiftUI
 import MulassaSession
 
-// F4: the Perfil's account part while native auth is active (debug switch + a bundle with sessionAdapter): the player from
+// F4: the Perfil's account part while native auth is active: the player from
 // my_profile_v2, and the flows the web's profile-ui.js has (create, confirm e-mail, sign in by code, sign out, delete), on the
 // session owner (GameSession) and the same RPCs. Shared wording uses the web catalogue keys.
 extension AccountModel {
@@ -29,8 +29,8 @@ extension AccountModel.Failure {
         case .taken: "services.board.taken"
         case .blocked: "services.alias.blocked"
         case .code: "services.board.code"
-        case .noProfile: "services.board.noprofile"
-        case .email: "services.board.email"
+        case .rateLimit: "services.board.rate_limit"
+        case .captcha: "services.board.captcha_failed"
         case .offline: "services.board.unavailable"
         case .failed: "ui.profile.failed"
         case .cancelled: ""
@@ -259,6 +259,9 @@ private struct EmailCode: View {
     @ViewState private var code = ""
     @ViewState private var guest: SessionOwner.Snapshot?
     @ViewState private var step = AccountModel.EmailStep.confirm
+    @ViewState private var emailHint = false
+    @ViewState private var resent = false
+    @ViewState private var resendAfter = Date.distantPast
     @ViewState private var error: AccountModel.Failure?
     @ViewState private var busy = false
 
@@ -269,35 +272,70 @@ private struct EmailCode: View {
                 Step(title: signIn ? "ui.profile.title.recover" : "ui.profile.title.link",
                      lead: Text(signIn ? "launcher.account.recoverLead" : "launcher.account.confirmLead")) {
                     Field(label: "html.profileMailLabel") {
-                        input($email, "html.common.emailPlaceholder").keyboardType(.emailAddress).textContentType(.emailAddress)
+                        input(emailInput, "html.common.emailPlaceholder").keyboardType(.emailAddress).textContentType(.emailAddress)
                             .submitLabel(.send).onSubmit(sendEmail)
+                            .disabled(busy)
                     }
+                    if emailHint { Note(text: "ui.profile.hint.email") }
                     Note(text: "html.rich.profileNote")
                     Problem(note: nil, error: error)
                     AccountButton(title: "ui.profile.btn.sendCode", busy: busy, action: sendEmail)
+                        .disabled(address == nil).opacity(address == nil ? 0.6 : 1)
                 }
             case .exists: // as Android: entering that profile deletes this guest; keeping it goes back to the address
                 Step(title: "ui.profile.title.link",
                      lead: Text("launcher.account.existsLead \(highlight(email)) \(highlight(model.profile?.alias ?? String(localized: "launcher.account.thisPhone")))")) {
                     Problem(note: nil, error: error)
                     AccountButton(title: "launcher.account.switch", kind: .danger, busy: busy) { sendSignIn(step: .switchGuest(guest)) }
-                    AccountButton(title: "launcher.account.keep", kind: .plain) { error = nil; phase = .email }.disabled(busy)
+                    AccountButton(title: "launcher.account.keep", kind: .plain, action: changeEmail).disabled(busy)
                 }
             case .code:
                 Step(title: recovering ? "ui.profile.title.recover" : "ui.profile.title.link",
-                     lead: Text("ui.profile.lead.codeSent \(highlight(email))")) {
+                     lead: recovering ? Text("ui.profile.lead.codeMaybe \(highlight(email))") : Text("ui.profile.lead.codeSent \(highlight(email))")) {
                     Field(label: "html.profileCodeLabel") {
-                        TextField("html.profileCodeLabel", text: $code, prompt: Text(verbatim: "")).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                            .onChange(of: code) { _, v in code = String(v.filter(\.isNumber).prefix(6)) }
+                        TextField("html.profileCodeLabel", text: codeInput, prompt: Text(verbatim: ""))
+                            .keyboardType(.numberPad).textContentType(.oneTimeCode).disabled(busy)
                     }
+                    if resent { Note(text: "ui.profile.note.resent") }
                     Problem(note: nil, error: error)
                     AccountButton(title: "ui.profile.btn.checkCode", busy: busy, action: verify)
+                        .disabled(code.count != 6).opacity(code.count != 6 ? 0.6 : 1)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let seconds = max(0, Int(ceil(resendAfter.timeIntervalSince(context.date))))
+                        AccountButton(title: seconds > 0 ? "ui.profile.btn.resendIn \(seconds)" : "ui.profile.btn.resend",
+                                      kind: .plain, action: resend)
+                            .disabled(seconds > 0 || busy).opacity(seconds > 0 || busy ? 0.6 : 1)
+                    }
+                    AccountButton(title: "ui.profile.btn.changeMail", kind: .plain, action: changeEmail).disabled(busy)
                 }
             }
         }
-        .navigationBarBackButtonHidden(busy)
-        .onChange(of: email) { error = nil }
-        .onChange(of: code) { error = nil }
+        .navigationBarBackButtonHidden(busy || phase == .code)
+        .toolbar {
+            if phase == .code {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: changeEmail) {
+                        Label("ui.profile.btn.changeMail", systemImage: "chevron.backward")
+                    }
+                    .disabled(busy)
+                }
+            }
+        }
+    }
+
+    private var emailInput: Binding<String> {
+        Binding(get: { email }, set: {
+            email = $0.filter { !$0.isWhitespace }
+            emailHint = false
+            error = nil
+        })
+    }
+
+    private var codeInput: Binding<String> {
+        Binding(get: { code }, set: {
+            code = String($0.filter { $0.isASCII && $0.isNumber }.prefix(6))
+            error = nil
+        })
     }
 
     private var recovering: Bool {
@@ -306,30 +344,32 @@ private struct EmailCode: View {
     }
 
     private var address: String? {
-        let a = email.trimmingCharacters(in: .whitespaces).lowercased()
+        let a = email.lowercased()
         return a.range(of: #"^[^@\s]+@[^@\s]+\.[^@\s]+$"#, options: .regularExpression) == nil ? nil : a
     }
     private func run(_ work: @escaping () async throws -> Void) {
         guard !busy else { return }
-        let submitted = (email, code)
-        error = nil; busy = true
+        error = nil; resent = false; busy = true
         Task {
             defer { busy = false }
             do { try await work() }
+            catch AccountModel.Failure.cancelled { changeEmail() }
             catch {
-                if (email, code) == submitted { self.error = error as? AccountModel.Failure ?? .failed }
+                let failure = error as? AccountModel.Failure ?? .failed
+                if failure == .code { code = "" }
+                self.error = failure
             }
         }
     }
     private func sendEmail() {
-        guard let address else { error = .email; return }
+        guard !busy else { return }
+        guard let address else { emailHint = true; return }
         email = address
         if signIn { return sendSignIn(step: .signIn) }
         run {
             let result = try await model.sendConfirm(email: address)
-            guard email == address else { return }
             switch result {
-            case .sent: step = .confirm; code = ""; phase = .code
+            case .sent: sent(step: .confirm)
             case .exists(let previous): guest = previous; phase = .exists
             }
         }
@@ -338,12 +378,25 @@ private struct EmailCode: View {
         let address = email
         run {
             try await model.sendSignIn(email: address)
-            guard email == address else { return }
-            self.step = step; code = ""; phase = .code
+            sent(step: step)
         }
     }
+    private func sent(step: AccountModel.EmailStep) {
+        resent = phase == .code
+        self.step = step
+        resendAfter = Date.now.addingTimeInterval(60)
+        code = ""; phase = .code
+    }
+    private func resend() {
+        guard Date.now >= resendAfter else { return }
+        if recovering { sendSignIn(step: step) }
+        else { sendEmail() }
+    }
+    private func changeEmail() {
+        code = ""; error = nil; resent = false; guest = nil; phase = .email
+    }
     private func verify() {
-        guard code.count == 6 else { error = .code; return }
+        guard code.count == 6 else { return }
         run {
             try await model.verify(email: email, code: code, step: step)
             dismiss()

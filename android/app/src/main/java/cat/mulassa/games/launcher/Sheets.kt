@@ -86,17 +86,15 @@ fun Sheets(model: Launcher, version: String, sky: Sky, open: Boolean, dismiss: (
     if (!open) return
     val ctx = LocalContext.current
     val activity = ctx as android.app.Activity
-    // F4: the native account, only with the debug switch and a capable bundle (AccountModel.start); otherwise as before
-    val native = remember { NativeSessions.enabled(ctx) }
     val account = remember { AccountModel(activity) }
-    var ready by remember { mutableStateOf(!native) }
-    LaunchedEffect(Unit) { if (native) { account.start(); ready = true } }
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { account.start(); ready = true }
     val page = account.page
     SheetFrame(sky.sheet, stringResource(pageTitle(account)), back = if (page == Page.HOME) null else account::back, dismiss = dismiss) {
         if (page != Page.HOME) AccountPage(account, model)
         else {
             // F5: with the native account the records move to the profile screen
-            if (showsNativeProfile(native, ready, account.account)) AccountHome(account, ready) else { Profile(); Records(model) }
+            if (!ready || account.account != null) AccountHome(account, ready) else { Profile(); Records(model) }
             Settings(model, version)
             // last, as iOS (owner, 30 Nov 2026); shortcut: no ime insets reach the sheet, so the keyboard covers this field while typing; fine for debug
             if (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) LiveServer(ctx)
@@ -258,23 +256,15 @@ private fun share(ctx: Context) =
 // Debug builds only, not player copy: the live-update site (LiveUpdate.server), checked again on the launcher's next start.
 @Composable
 private fun LiveServer(ctx: Context) {
-    var enabled by remember { androidx.compose.runtime.mutableStateOf(NativeSessions.enabled(ctx)) }
     var url by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(LiveUpdate.server(ctx)) }
-    // as iOS: the caption above one card, the switch then the field
     Label("Servidor d'actualitzacions (debug)", Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f), Modifier.padding(horizontal = M))
-    Column(Modifier.card()) {
-        ToggleRow(PHONE, Palette.yellow, "native-session", enabled, first = true) {
-            NativeSessions.setEnabled(ctx, it)
-            enabled = it
-        }
-        androidx.compose.foundation.text.BasicTextField(url, { url = it; LiveUpdate.server(ctx, it) },
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawRect(Palette.cream.copy(alpha = 0.1f), size = Size(size.width, density)) }
-                .padding(horizontal = M, vertical = 15.dp), singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), color = Palette.cream),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.yellowHi),
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, autoCorrectEnabled = false),
-            decorationBox = { field -> Box { if (url.isEmpty()) Label("el del bundle (version.json)", Fonts.balooBold, 17.dp, Palette.cream.copy(alpha = 0.35f)); field() } })
-    }
+    androidx.compose.foundation.text.BasicTextField(url, { url = it; LiveUpdate.server(ctx, it) },
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).card()
+            .padding(horizontal = M, vertical = 15.dp), singleLine = true,
+        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), color = Palette.cream),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.yellowHi),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, autoCorrectEnabled = false),
+        decorationBox = { field -> Box { if (url.isEmpty()) Label("el del bundle (version.json)", Fonts.balooBold, 17.dp, Palette.cream.copy(alpha = 0.35f)); field() } })
 }
 
 internal fun Modifier.card() = drawBehind {

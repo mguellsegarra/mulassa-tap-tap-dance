@@ -14,10 +14,10 @@ internal class GameAccountLaunch(
         return isolated
     }
 
-    fun start(enabled: () -> Boolean, supported: () -> Boolean, selectBundle: () -> WebBundle?,
+    fun start(supported: () -> Boolean, selectBundle: () -> WebBundle?,
               startWeb: () -> Unit, startHeld: (WebBundle) -> Unit) {
         val bundle = try {
-            if (enabled() && available(supported())) selectBundle() else null
+            if (available(supported())) selectBundle() else null
         } catch (e: Exception) { abort(e); return }
         if (bundle == null) startWeb() else startHeld(bundle)
     }

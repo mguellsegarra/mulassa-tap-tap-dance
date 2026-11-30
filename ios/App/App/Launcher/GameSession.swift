@@ -3,22 +3,6 @@ import MulassaSession
 
 @MainActor
 final class GameSession: AccountHost {
-    #if DEBUG
-    static let build = NativeSessionBuild.debug
-    #else
-    static let build = NativeSessionBuild.release(receiptURL: Bundle.main.appStoreReceiptURL)
-    #endif
-    static var enabled: Bool { build.enabled(switchOn: UserDefaults.standard.bool(forKey: "native-session")) }
-    var nativeAccountEnabled: Bool { Self.enabled }
-
-    private struct Config: Decodable {
-        let supabaseUrl: URL
-        let publishableKey: String
-        let turnstileSiteKey: String
-        init(at root: URL) throws {
-            self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: root.appendingPathComponent("app-config.json")))
-        }
-    }
     private static var processOwner: SessionOwner?
     private static var endpoint: URL?
     private(set) var owner: SessionOwner?
@@ -36,22 +20,15 @@ final class GameSession: AccountHost {
         self.host = host
         close()
         // Protect all rollback targets before the first migration can acquire ownership.
-        let enabled = Self.enabled
-        let adapter = enabled ? WebBundle.adapter(at: directory) : nil
-        let restricted = host.hasFrameRestrictedBridge
-        let owns = !enabled || !restricted || (adapter ?? 0) < 1 ? try SessionOwner.hasStoredOwnership() : false
-        switch SessionGate.decide(enabled: enabled, adapter: adapter, frameRestricted: restricted, ownsSession: owns) {
+        switch try SessionGate.decide(capable: WebBundle.sessionConfig(at: directory) != nil,
+                                      embeddedCapable: WebBundle.embeddedSession != nil,
+                                      frameRestricted: host.hasFrameRestrictedBridge, ownsSession: SessionOwner.hasStoredOwnership()) {
         case .web: return directory
         case .unavailable: throw SessionOwner.Failure.unavailable
         case .migrate, .resetBundle: break
         }
         try host.protectSessionBundles(beforeMigration: true)
-        guard let directory = host.bridge?.config.appLocation, (WebBundle.adapter(at: directory) ?? 0) >= 1
-        else { throw SessionOwner.Failure.unavailable }
-        let config = try Config(at: directory)
-        let embedded = try Config(at: WebBundle.builtin)
-        guard config.supabaseUrl == embedded.supabaseUrl, !config.publishableKey.isEmpty,
-              config.supabaseUrl.scheme == "https" || ["localhost", "127.0.0.1"].contains(config.supabaseUrl.host ?? ""),
+        guard let directory = host.bridge?.config.appLocation, let config = WebBundle.sessionConfig(at: directory),
               Self.endpoint == nil || Self.endpoint == config.supabaseUrl,
               let game = host.webView, let origin = host.bridge?.config.serverURL else { throw SessionOwner.Failure.unavailable }
         let session = Self.processOwner ?? SessionOwner(supabaseUrl: config.supabaseUrl, publishableKey: config.publishableKey)
@@ -112,7 +89,7 @@ final class GameSession: AccountHost {
         let start = try await owner.generation
         let task = Task {
             let token = try await CaptchaSheet().challenge(from: presenter, root: root, key: siteKey)
-            guard Self.enabled, self.owner === owner, presenter.view.window != nil,
+            guard self.owner === owner, presenter.view.window != nil,
                   try await owner.generation == start else { throw CaptchaSheet.Failure.cancelled }
             return try await owner.signInAnonymously(captchaToken: token)
         }
@@ -138,7 +115,7 @@ final class GameSession: AccountHost {
     }
 
     func perform(_ name: String, call: CAPPluginCall) async {
-        guard Self.enabled, let owner, root != nil, let host, host.presentingViewController != nil,
+        guard let owner, root != nil, let host, host.presentingViewController != nil,
               let page = host.webView?.url, let origin = host.bridge?.config.serverURL, page.scheme == origin.scheme,
               page.host == origin.host, page.port == origin.port, WebBundle.isEntryPath(page.path),
               page.path != MulassaBridgeViewController.rest else { call.reject("unavailable", "unavailable"); return }

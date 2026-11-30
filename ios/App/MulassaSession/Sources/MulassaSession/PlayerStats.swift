@@ -53,7 +53,7 @@ extension AccountModel {
     }
 
     public func loadStats() async {
-        guard game.nativeAccountEnabled, let owner = game.owner, let key = statsKey else { return }
+        guard let owner = game.owner, let key = statsKey else { return }
         let result: StatsLoad
         do {
             let player = try await owner.accountSnapshot()
@@ -75,7 +75,7 @@ extension AccountModel {
             result = .failed(error as? Failure ?? .failed)
         }
         let current = try? await owner.snapshot()
-        guard game.nativeAccountEnabled, game.owner === owner, statsKey == key else { return }
+        guard game.owner === owner, statsKey == key else { return }
         guard current?.userId == key.userId, current?.generation == key.generation else {
             await reload()
             return

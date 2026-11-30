@@ -1,27 +1,28 @@
 import Foundation
 
-public enum NativeSessionBuild {
-    case debug, release(receiptURL: URL?)
+public struct SessionConfig: Decodable {
+    public let supabaseUrl: URL
+    public let publishableKey: String
+    public let turnstileSiteKey: String
 
-    public var mayOfferNativeAuth: Bool {
-        switch self {
-        case .debug: return true
-        // TestFlight uses the sandbox receipt; a missing URL or production receipt keeps Release off.
-        case .release(let url): return url?.lastPathComponent == "sandboxReceipt"
-        }
+    public static func read(_ data: Data, adapter: Int?) -> Self? {
+        guard (adapter ?? 0) >= 1, let config = try? JSONDecoder().decode(Self.self, from: data),
+              !config.publishableKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !config.turnstileSiteKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let url = config.supabaseUrl
+        guard let host = url.host, !host.isEmpty, url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+              url.scheme == "https" || (url.scheme == "http" && ["localhost", "127.0.0.1"].contains(host)) else { return nil }
+        return config
     }
-
-    public func enabled(switchOn: Bool) -> Bool { mayOfferNativeAuth && switchOn }
 }
 
 public enum SessionGate {
     case web, migrate, resetBundle, unavailable
 
-    public static func decide(enabled: Bool, adapter: Int?, frameRestricted: Bool, ownsSession: Bool) -> Self {
-        guard enabled else { return ownsSession ? .unavailable : .web }
-        guard frameRestricted else { return ownsSession ? .unavailable : .web }
-        if (adapter ?? 0) >= 1 { return .migrate }
-        return ownsSession ? .resetBundle : .web
+    public static func decide(capable: Bool, embeddedCapable: Bool, frameRestricted: Bool,
+                              ownsSession: @autoclosure () throws -> Bool) rethrows -> Self {
+        guard frameRestricted, embeddedCapable else { return try ownsSession() ? .unavailable : .web }
+        return capable ? .migrate : .resetBundle
     }
 }
 

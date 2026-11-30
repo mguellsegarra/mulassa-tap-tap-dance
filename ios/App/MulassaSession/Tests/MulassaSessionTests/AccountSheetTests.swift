@@ -100,7 +100,6 @@ actor Transport {
 @MainActor final class Host: AccountHost {
     let transport: Transport
     var owner: SessionOwner?
-    var nativeAccountEnabled = true
     lazy var model = AccountModel(session: self)
     private(set) var ensures = 0
     init(_ replies: [Reply], compatible: Bool = true, ordered: Bool = true) {
@@ -277,19 +276,20 @@ actor Transport {
         await host.transport.assertFinished()
     }
 
-    @Test func switchOffKeepsWebAccount() async {
-        for enabled in [false, true] {
-            // A switched-off launcher may still have its old owner. A switched-on legacy bundle has none.
-            let host = Host([], compatible: !enabled)
-            host.nativeAccountEnabled = enabled
-            var prepared = false
-            host.model.prepare = { prepared = true }
-            let result = await host.model.openAccount("recover") { Issue.record("Opened an inactive native sheet") }
-            #expect(prepared == enabled)
-            #expect(result == ["completed": false])
-            #expect(!host.model.active && host.model.path.isEmpty)
-            await host.transport.assertFinished()
-        }
+    @Test func freshProfilePreparesNativeOwner() async {
+        let host = Host([], compatible: false)
+        let prepared = Host([])
+        host.model.prepare = { host.owner = prepared.owner }
+        await host.model.reload()
+        #expect(host.model.active && host.model.loaded)
+    }
+
+    @Test func incompatibleBundleKeepsWebAccount() async {
+        let host = Host([], compatible: false)
+        let result = await host.model.openAccount("recover") { Issue.record("Opened an inactive native sheet") }
+        #expect(result == ["completed": false])
+        #expect(!host.model.active && host.model.path.isEmpty)
+        await host.transport.assertFinished()
         #expect(GameShell.data(language: "ca", defaults: .standard, account: [:])["covers"] as? [String] == ["language", "music"])
     }
 }

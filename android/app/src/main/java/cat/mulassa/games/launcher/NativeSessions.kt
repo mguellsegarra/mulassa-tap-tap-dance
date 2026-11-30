@@ -2,7 +2,6 @@ package cat.mulassa.games.launcher
 
 import android.content.SharedPreferences
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.app.Activity
 import cat.mulassa.games.session.*
 import kotlinx.coroutines.Dispatchers
@@ -11,14 +10,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
 import org.json.JSONObject
+import java.net.URI
 import java.security.MessageDigest
 
 internal enum class SessionGate { WEB, RESET, ACTIVE, BLOCKED }
 
-internal fun sessionGate(enabled: Boolean, adapter: Int, migrated: Boolean, embeddedAdapter: Int) = when {
-    !enabled -> SessionGate.WEB
-    embeddedAdapter < 1 -> if (migrated) SessionGate.BLOCKED else SessionGate.WEB
-    adapter >= 1 -> SessionGate.ACTIVE
+internal fun sessionGate(capable: Boolean, migrated: Boolean, embeddedCapable: Boolean) = when {
+    !embeddedCapable -> if (migrated) SessionGate.BLOCKED else SessionGate.WEB
+    capable -> SessionGate.ACTIVE
     migrated -> SessionGate.RESET
     else -> SessionGate.WEB
 }
@@ -46,19 +45,48 @@ internal suspend fun GameAccount.ensure(activity: Activity, captcha: suspend (Ac
 }
 
 internal object NativeSessions {
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences("launcher", Context.MODE_PRIVATE)
-    fun enabled(ctx: Context) = ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
-        prefs(ctx).getBoolean("native-session", false)
-    fun setEnabled(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("native-session", on).apply()
-
     private val lock = Mutex()
     val preparing get() = lock.isLocked
     private var shared: SessionOwner? = null
     private var project: String? = null
 
-    internal fun adapter(ctx: Context, bundle: WebBundle) = bundle.open(ctx, "/catalogue.json")?.bufferedReader()?.use {
+    private fun adapter(ctx: Context, bundle: WebBundle) = bundle.open(ctx, "/catalogue.json")?.bufferedReader()?.use {
         runCatching { JSONObject(it.readText()).optInt("sessionAdapter") }.getOrDefault(0)
     } ?: 0
+
+    private class Config(val url: String, val key: String, val siteKey: String)
+
+    // A downloaded bundle may rotate public keys but must still address the embedded project.
+    private fun config(ctx: Context, bundle: WebBundle): Config? {
+        if (adapter(ctx, bundle) < 1) return null
+        return runCatching {
+            val json = JSONObject(bundle.open(ctx, "/app-config.json")!!.bufferedReader().use { it.readText() })
+            val url = json.get("supabaseUrl") as String
+            val uri = URI(url)
+            require(uri.host != null && uri.userInfo == null && uri.query == null && uri.fragment == null)
+            require(uri.scheme == "https" || (uri.scheme == "http" && uri.host in setOf("127.0.0.1", "localhost")))
+            val key = json.get("publishableKey") as String
+            val siteKey = json.get("turnstileSiteKey") as String
+            require(key.isNotBlank() && siteKey.isNotBlank())
+            Config(url, key, siteKey)
+        }.getOrNull()
+    }
+
+    private fun compatibleConfig(ctx: Context, bundle: WebBundle, embedded: Config?): Config? {
+        if (embedded == null || bundle.dir == null) return embedded
+        return config(ctx, bundle)?.takeIf { it.url == embedded.url }
+    }
+
+    private fun gate(ctx: Context, bundle: WebBundle): SessionGate {
+        val embedded = config(ctx, WebBundle(null))
+        return sessionGate(compatibleConfig(ctx, bundle, embedded) != null, ownsSession(ctx), embedded != null)
+    }
+
+    // A capable binary keeps its session support even before the first game or migration.
+    fun acceptsUpdate(ctx: Context, bundle: WebBundle): Boolean {
+        val embedded = config(ctx, WebBundle(null)) ?: return !ownsSession(ctx)
+        return compatibleConfig(ctx, bundle, embedded) != null
+    }
 
     fun ownsSession(ctx: Context): Boolean {
         // A staged import must also resume on a capable bundle.
@@ -68,15 +96,12 @@ internal object NativeSessions {
 
     fun launchBundle(ctx: Activity): WebBundle? {
         var bundle = WebBundle.active(ctx)
-        val migrated = ownsSession(ctx)
-        val embeddedAdapter = adapter(ctx, WebBundle(null))
-        val activeAdapter = if (bundle.dir == null) embeddedAdapter else adapter(ctx, bundle)
-        when (sessionGate(enabled(ctx), activeAdapter, migrated, embeddedAdapter)) {
+        when (gate(ctx, bundle)) {
             SessionGate.WEB -> return null
             SessionGate.RESET -> {
                 LiveUpdate.resetToEmbedded(ctx)
                 bundle = WebBundle.active(ctx)
-                check(bundle.dir == null && adapter(ctx, bundle) >= 1)
+                check(bundle.dir == null && gate(ctx, bundle) == SessionGate.ACTIVE)
             }
             SessionGate.BLOCKED -> error("No compatible embedded session adapter")
             SessionGate.ACTIVE -> Unit
@@ -87,15 +112,14 @@ internal object NativeSessions {
 
     suspend fun prepare(ctx: Activity, bundle: WebBundle): GameAccount = lock.withLock {
         check(WebBundle.active(ctx).dir == bundle.dir)
-        val config = JSONObject(bundle.open(ctx, "/app-config.json")!!.bufferedReader().use { it.readText() })
-        val url = config.getString("supabaseUrl")
-        val embedded = JSONObject(WebBundle(null).open(ctx, "/app-config.json")!!.bufferedReader().use { it.readText() })
-        check(url == embedded.getString("supabaseUrl") && (project == null || project == url))
+        val config = requireNotNull(compatibleConfig(ctx, bundle, config(ctx, WebBundle(null))))
+        val url = config.url
+        check(project == null || project == url)
         val owner = shared ?: withContext(Dispatchers.IO) {
-            SessionOwner(url, config.getString("publishableKey"), KeystoreSecureStore(ctx.applicationContext))
+            SessionOwner(url, config.key, KeystoreSecureStore(ctx.applicationContext))
         }.also { shared = it; project = url }
         migrate(ctx.getSharedPreferences("mulassa-session", Context.MODE_PRIVATE), owner) { LegacyDocument(ctx) }
-        GameAccount(owner, bundle, config.getString("turnstileSiteKey"), url, config.getString("publishableKey"))
+        GameAccount(owner, bundle, config.siteKey, url, config.key)
     }
 
     internal suspend fun migrate(prefs: SharedPreferences, owner: SessionOwner, openDocument: () -> LegacyDocument) {

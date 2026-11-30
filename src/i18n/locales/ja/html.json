@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "ニックネーム",
   "html.profileAliasPlaceholder": "例：たいこ123",
   "html.profileMailLabel": "メール",
-  "html.profileCodeLabel": "6桁のコード",
+  "html.profileCodeLabel": "コード",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "プレイ回数、プレイ時間、ヒット数を保存します。",
   "html.common.statsPublic": "名前をタップすると、誰でも合計データを見られます。",

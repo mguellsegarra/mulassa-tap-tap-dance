@@ -156,7 +156,7 @@ assert.equal((await svc.identity()).hasSession, false);
   assert.equal((await sw.sendCode(OTHER_MAIL)).type, 'exists', 'an address with a profile: asked first, nothing sent');
   assert.deepEqual(await sw.sendCode(OTHER_MAIL, { signIn: true }), { type: 'email' }, 'then switch, not merge');
   await sw.verifyCode(OTHER_MAIL, MOCK_CODE, 'email'); assert.equal(await sw.myAlias(), 'Castellera777');
-  await assert.rejects(mockLeaderboard({ charts, finaleT: song.finale, delay: 0 }).sendCode('ningu@exemple.cat'), { code: 'noprofile' }, 'recovery needs a confirmed address');
+  assert.deepEqual(await mockLeaderboard({ charts, finaleT: song.finale, delay: 0 }).sendCode('ningu@exemple.cat'), { type: 'email' }, 'an unknown address is answered as sent');
 }
 { // the nickname and «Ara no» count live in memory; everything else goes to the device's store
   const base = new Map(), s = memoryKeys({ get: k => base.get(k) ?? null, set: (k, v) => base.set(k, v) }, ['leaderboard-alias']);

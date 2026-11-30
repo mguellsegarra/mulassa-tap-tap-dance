@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">izena@adibidea.eus</string>
     <string name="html_profileAliasLabel">Goitizena</string>
     <string name="html_profileAliasPlaceholder">Adib. Danbor123</string>
-    <string name="html_profileCodeLabel">6 zifrako kodea</string>
+    <string name="html_profileCodeLabel">Kodea</string>
     <string name="html_profileMailLabel">Posta</string>
     <string name="html_rich_profileNote">E-posta pribatua da. 14 urtetik behera? Eskatu heldu bati.</string>
     <string name="services_alias_blocked">Ezin da goitizen hori erabili. Aukeratu beste bat.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Letraren bat behar du. Gehitu bat.</string>
     <string name="services_alias_spaces">Ezin du zuriunerik izan. Lotu hitzak, adibidez DracDeValls.</string>
     <string name="services_board_code">Kodea okerra da edo iraungi da. Eskatu berria.</string>
+    <string name="launcher_account_invalidCode">Kodea okerra da edo iraungi da. Sakatu «Bidali kodea berriro».</string>
     <string name="services_board_email">Begiratu helbide elektronikoa.</string>
     <string name="services_board_rate_limit">Itxaron segundo batzuk berriro saiatu aurretik.</string>
     <string name="services_board_captcha_failed">Cloudflare zerbitzuak ez du egiaztapena baieztatu. Saiatu berriro.</string>

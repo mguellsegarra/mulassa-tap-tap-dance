@@ -180,6 +180,7 @@
   "ui.profile.guestText": "Eres invitado. Si borras los datos del navegador, perderás el perfil. Confirma el correo para guardarlo.",
   "ui.profile.lead.codeOther": "Este correo ya es de otro perfil. Si entras con el código que enviaremos a {mail}, {mine} y sus resultados se borrarán para siempre. Para poner otro correo, cancela.",
   "ui.profile.lead.codeSent": "Te hemos enviado un código de 6 cifras a {mail}. Mira también la carpeta de correo no deseado.",
+  "ui.profile.lead.codeMaybe": "Si hay un perfil con la dirección {mail}, recibirás allí un código de 6 cifras. Mira también la carpeta de correo no deseado.",
   "ui.profile.lead.create": "Elige un apodo: es el nombre que aparecerá en la clasificación. 3–16 caracteres, sin espacios.",
   "ui.profile.lead.link": "Tu nombre, para siempre y con la marca azul.",
   "ui.profile.lead.recover": "Escribe el correo que confirmaste en el perfil y te enviaremos un código para entrar. Sin contraseña.",

@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nome@esempio.it</string>
     <string name="html_profileAliasLabel">Soprannome</string>
     <string name="html_profileAliasPlaceholder">Es. Tamburo123</string>
-    <string name="html_profileCodeLabel">Codice di 6 cifre</string>
+    <string name="html_profileCodeLabel">Codice</string>
     <string name="html_profileMailLabel">Email</string>
     <string name="html_rich_profileNote">Email privata. Meno di 14 anni? Chiedi a un adulto.</string>
     <string name="services_alias_blocked">Non puoi usare questo soprannome. Scegline un altro.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Deve contenere almeno una lettera. Aggiungila.</string>
     <string name="services_alias_spaces">Non può contenere spazi. Unisci le parole, per esempio DracDeValls.</string>
     <string name="services_board_code">Il codice non è corretto o è scaduto. Richiedine uno nuovo.</string>
+    <string name="launcher_account_invalidCode">Il codice non è corretto o è scaduto. Tocca «Invia di nuovo il codice».</string>
     <string name="services_board_email">Controlla l’indirizzo email.</string>
     <string name="services_board_rate_limit">Aspetta qualche secondo prima di riprovare.</string>
     <string name="services_board_captcha_failed">Cloudflare non ha confermato la verifica. Riprova.</string>

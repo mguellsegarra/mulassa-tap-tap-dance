@@ -130,7 +130,7 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   updateError=Object.assign(new Error('x'),{code:'over_email_send_rate_limit',status:429});
   await assert.rejects(svc.sendCode('a@b.cat'),{code:'rate_limit'});
   updateError=null; session=null; otpError=Object.assign(new Error('x'),{code:'otp_disabled',status:422});
-  await assert.rejects(svc.sendCode('a@b.cat',{captchaToken:'t'}),{code:'noprofile'},'no session here and no profile for the address');
+  assert.deepEqual(await svc.sendCode('a@b.cat',{captchaToken:'t'}),{type:'email'},'no profile for the address: answered as sent, a recovery never says which addresses have one');
   await assert.rejects(svc.verifyCode('a@b.cat','12345','email'),{code:'code'}); await assert.rejects(svc.verifyCode('a@b.cat','123456','x'),{code:'code'});
   assert.deepEqual(await svc.verifyCode('a@b.cat',' 123 456 ','email'),{email:'a@b.cat'}); assert.deepEqual(calls.at(-1),['verify',{email:'a@b.cat',token:'123456',type:'email'}]);
   verifyError=Object.assign(new Error('x'),{code:'otp_expired',status:403});

@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nume@exemplu.ro</string>
     <string name="html_profileAliasLabel">Poreclă</string>
     <string name="html_profileAliasPlaceholder">De ex. Toboșar123</string>
-    <string name="html_profileCodeLabel">Cod de 6 cifre</string>
+    <string name="html_profileCodeLabel">Cod</string>
     <string name="html_profileMailLabel">E-mail</string>
     <string name="html_rich_profileNote">E-mail privat. Sub 14 ani? Cere ajutorul unui adult.</string>
     <string name="services_alias_blocked">Această poreclă nu poate fi folosită. Alege alta.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Trebuie să conțină o literă. Adaugă una.</string>
     <string name="services_alias_spaces">Fără spații. Unește cuvintele, de exemplu DracDeValls.</string>
     <string name="services_board_code">Codul este greșit sau a expirat. Cere unul nou.</string>
+    <string name="launcher_account_invalidCode">Codul este greșit sau a expirat. Apasă pe „Retrimite codul”.</string>
     <string name="services_board_email">Verifică adresa de e-mail.</string>
     <string name="services_board_rate_limit">Așteaptă câteva secunde înainte să încerci din nou.</string>
     <string name="services_board_captcha_failed">Cloudflare nu a confirmat verificarea. Încearcă din nou.</string>

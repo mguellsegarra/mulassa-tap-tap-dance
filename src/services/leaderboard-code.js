@@ -26,7 +26,8 @@ export function codeSignIn({ write, emit, captchaRequired }) {
         }
         if (captchaRequired && !captchaToken) throw fail('captcha');
         const { error: otpError } = await sessionAuth(c).sendSignInCode(mail, captchaToken);
-        if (otpError) throw otpError;
+        // no profile for that address: the same answer as a sent code, so a recovery never says which addresses have one
+        if (otpError && otpError.code !== 'otp_disabled' && otpError.code !== 'user_not_found') throw otpError;
         return { type: 'email' };
       });
     },

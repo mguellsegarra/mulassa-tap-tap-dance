@@ -139,7 +139,7 @@ internal class AccountModel(private val activity: Activity,
             error = when {
                 e.status == 429 || (code.startsWith("over_") && code.endsWith("_rate_limit")) -> R.string.services_board_rate_limit
                 code == "captcha_failed" -> R.string.services_board_captcha_failed
-                verifying && (code == "otp_expired" || e.status in 400..499) -> R.string.services_board_code
+                verifying && (code == "otp_expired" || e.status in 400..499) -> R.string.launcher_account_invalidCode
                 else -> R.string.ui_profile_failed
             }
         }
@@ -215,7 +215,7 @@ internal class AccountModel(private val activity: Activity,
     }
 
     suspend fun verify(code: String) = run(verifying = true) { a ->
-        if (code.length != 6 || code.any { it !in '0'..'9' }) throw Invalid(R.string.services_board_code)
+        if (code.length != 6 || code.any { it !in '0'..'9' }) throw Invalid(R.string.launcher_account_invalidCode)
         val left = leave?.let { agreed ->
             a.owner.snapshot()?.takeIf { it.anonymous && it.userId == agreed.userId && it.generation == agreed.generation }
         }

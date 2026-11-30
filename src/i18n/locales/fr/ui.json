@@ -180,6 +180,7 @@
   "ui.profile.guestText": "Tu es invité. Si tu effaces les données du navigateur, tu perdras ton profil. Confirme ton e-mail pour le garder.",
   "ui.profile.lead.codeOther": "Cet e-mail appartient déjà à un autre profil. Si tu t’y connectes avec le code qu’on enverra à {mail}, {mine} et ses résultats seront supprimés pour toujours. Pour un autre e-mail, annule.",
   "ui.profile.lead.codeSent": "Un code à 6 chiffres a été envoyé à {mail}. Regarde aussi dans les spams.",
+  "ui.profile.lead.codeMaybe": "Si l’adresse {mail} est liée à un profil, tu y recevras un code à 6 chiffres. Regarde aussi dans les spams.",
   "ui.profile.lead.create": "Choisis un pseudo pour le classement. 3–16 caractères, sans espaces.",
   "ui.profile.lead.link": "Ton pseudo, pour toujours et avec la coche bleue.",
   "ui.profile.lead.recover": "Saisis l’e-mail confirmé sur ton profil pour recevoir un code de connexion. Sans mot de passe.",

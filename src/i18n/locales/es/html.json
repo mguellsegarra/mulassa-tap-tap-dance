@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "Apodo",
   "html.profileAliasPlaceholder": "P. ej. Tambor123",
   "html.profileMailLabel": "Correo",
-  "html.profileCodeLabel": "Código de 6 cifras",
+  "html.profileCodeLabel": "Código",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "Guardamos tus partidas, el tiempo jugado y los aciertos.",
   "html.common.statsPublic": "Todo el mundo puede ver los totales si toca tu nombre.",

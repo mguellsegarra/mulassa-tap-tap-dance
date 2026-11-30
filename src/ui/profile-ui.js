@@ -238,7 +238,7 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
           idle(); show('switch'); focusIn(menu, 'profile-keep');
           return;
         }
-        lead.textContent = tr('ui.profile.lead.codeSent', { mail });
+        lead.textContent = tr(kind === 'recover' ? 'ui.profile.lead.codeMaybe' : 'ui.profile.lead.codeSent', { mail });
         // still typing (the keyboard's «send»): the code field takes the focus before the address hides, so iOS keeps its keyboard up
         const typing = doc.activeElement === mailIn;
         codeIn.value = ''; idle();
@@ -272,7 +272,6 @@ export function setupProfile({ focusIn, captcha, store, aliasKey, deviceNote = (
     } catch (e) {
       if (r !== req) return;
       setStatus(e?.message || tr('ui.profile.failed'));
-      if (e?.code === 'noprofile') show('mail');
       idle();
       if (step === 'alias') aliasIn.focus(); // a name somebody has: another try, right there
     }

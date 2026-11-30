@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nome@exemplo.pt</string>
     <string name="html_profileAliasLabel">Alcunha</string>
     <string name="html_profileAliasPlaceholder">Ex.: Tambor123</string>
-    <string name="html_profileCodeLabel">Código de 6 dígitos</string>
+    <string name="html_profileCodeLabel">Código</string>
     <string name="html_profileMailLabel">E-mail</string>
     <string name="html_rich_profileNote">Email privado. Menos de 14 anos? Pede a um adulto.</string>
     <string name="services_alias_blocked">Esta alcunha não pode ser usada. Escolhe outra.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Tem de ter alguma letra. Acrescenta uma.</string>
     <string name="services_alias_spaces">Não pode ter espaços. Junta as palavras, por exemplo DracDeValls.</string>
     <string name="services_board_code">O código está incorreto ou expirou. Pede um novo.</string>
+    <string name="launcher_account_invalidCode">O código está incorreto ou expirou. Toca em «Reenviar código».</string>
     <string name="services_board_email">Confirma o endereço de e-mail.</string>
     <string name="services_board_rate_limit">Espera uns segundos antes de tentares outra vez.</string>
     <string name="services_board_captcha_failed">A Cloudflare não confirmou a verificação. Tenta outra vez.</string>

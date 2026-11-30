@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "Alcunha",
   "html.profileAliasPlaceholder": "Ex.: Tambor123",
   "html.profileMailLabel": "E-mail",
-  "html.profileCodeLabel": "Código de 6 dígitos",
+  "html.profileCodeLabel": "Código",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "Guardamos as tuas partidas, o tempo de jogo e os acertos.",
   "html.common.statsPublic": "Qualquer pessoa pode ver os totais ao tocar no teu nome.",

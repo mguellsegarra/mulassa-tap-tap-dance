@@ -159,7 +159,7 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
             val check = act {
                 if (code.length == 6) {
                     verify(code)
-                    if (error == R.string.services_board_code) code = ""
+                    if (error == R.string.launcher_account_invalidCode) code = ""
                 }
             }
             var seconds by remember(a.sentAt) { mutableStateOf(a.resendSeconds()) }
@@ -170,7 +170,7 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
                 }
             }
             Lead(a.codeLead, a.email)
-            Field(stringResource(R.string.html_profileCodeLabel), code, null, KeyboardType.NumberPassword, enabled = !a.busy, submit = check) {
+            Field(stringResource(R.string.html_profileCodeLabel), code, stringResource(R.string.html_profileCodePlaceholder), KeyboardType.NumberPassword, enabled = !a.busy, submit = check) {
                 code = it.filter { digit -> digit in '0'..'9' }.take(6)
                 a.error = null
             }
@@ -253,7 +253,7 @@ private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolea
         BasicText(stringResource(it, 3, 16), Modifier.fillMaxWidth().padding(horizontal = M),
             style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 15.dp.fixed(), lineHeight = 20.dp.fixed(), color = hex("#ff9d8a")))
     }
-    Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, enabled && !a.busy, onClick)
+    Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, enabled) { if (!a.busy) onClick() } // busy keeps its colour: «Un moment…» says it
 }
 
 internal enum class Style { PRIMARY, DANGER, PLAIN, OUTLINE }
@@ -262,7 +262,8 @@ internal enum class Style { PRIMARY, DANGER, PLAIN, OUTLINE }
 @Composable
 internal fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    val (fill, edge, ink) = when (kind) {
+    // a step not ready yet: clearly off, not a dimmed yellow
+    val (fill, edge, ink) = if (!enabled) Triple(Palette.cream.copy(alpha = 0.06f), null, Palette.cream.copy(alpha = 0.35f)) else when (kind) {
         Style.PRIMARY -> Triple(Palette.yellow, hex("#b98a0c"), Palette.ink)
         Style.DANGER -> Triple(DANGER, hex("#9a2a20"), Palette.cream)
         Style.PLAIN -> Triple(Palette.cream.copy(alpha = 0.08f), null, Palette.cream)
@@ -271,7 +272,7 @@ internal fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> 
     Box(Modifier.fillMaxWidth().padding(top = 4.dp).squash(3.dp, enabled = enabled, onClick = onClick)) {
         if (edge != null) Box(Modifier.matchParentSize().offset(y = 3.dp).background(edge, shape))
         Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(fill, shape)
-            .then(if (edge == null) Modifier.border(1.5.dp, Palette.cream.copy(alpha = if (kind == Style.OUTLINE) 0.5f else 0.14f), shape) else Modifier),
+            .then(if (edge == null && enabled) Modifier.border(1.5.dp, Palette.cream.copy(alpha = if (kind == Style.OUTLINE) 0.5f else 0.14f), shape) else Modifier),
             contentAlignment = Alignment.Center) {
             Label(text, Fonts.baloo, 19.dp, ink.copy(alpha = if (enabled) 1f else 0.6f), center = true)
         }

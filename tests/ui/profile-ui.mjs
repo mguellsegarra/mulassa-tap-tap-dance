@@ -233,6 +233,16 @@ const guestProf = o => ({ alias: 'takeshi', verified: false, published: true, re
   assert.equal(s.mem.get('alias'), 'takeshi'); assert.equal(s.$('profile-status').textContent, 'Perfil recuperat!');
   s.$('profile-menu').close(); assert.equal(backs, 1, 'closing goes back to where it was opened from');
 }
+{ // recover: the code step is worded so it never says which addresses have a profile (the service answers an unknown one as sent)
+  const s = make(); await s.profile.refresh();
+  s.profile.open('recover'); enter(s.$, 'profile-email', 'ningu@example.com'); s.$('profile-form').fire('submit'); await tick(); await tick(); await tick();
+  assert(!s.$('profile-code-field').hidden && s.$('profile-status').textContent === '', 'the code step, no «no profile» error');
+  assert(s.$('profile-lead').textContent.includes('ningu@example.com') && s.$('profile-lead').textContent.startsWith('Si tens un perfil'), 'the neutral lead');
+  s.$('profile-menu').close();
+  const l = make({ session: true }); await l.profile.refresh(); l.profile.open('link'); // adding an address keeps the plain «sent»
+  enter(l.$, 'profile-email', 'jo@example.com'); l.$('profile-form').fire('submit'); await tick(); await tick(); await tick();
+  assert(!l.$('profile-lead').textContent.startsWith('Si tens'), 'linking says it was sent');
+}
 { // delete: confirmed, once; a failure is reported and can be retried
   const s = make({ alias: 'takeshi', session: true }); await s.profile.refresh();
   s.profile.open('delete'); assert(s.$('profile-title').textContent === 'Esborrar el perfil?' && s.$('profile-send').textContent === 'Sí, esborra-ho tot' && s.focused.at(-1) === 'profile-keep', 'starts on the safe button');

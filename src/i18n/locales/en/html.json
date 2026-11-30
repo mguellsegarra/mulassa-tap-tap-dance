@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "Nickname",
   "html.profileAliasPlaceholder": "e.g. Drummer123",
   "html.profileMailLabel": "Email",
-  "html.profileCodeLabel": "6-digit code",
+  "html.profileCodeLabel": "Code",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "We store your games, time played and hits.",
   "html.common.statsPublic": "Anyone can see your totals by tapping your name.",

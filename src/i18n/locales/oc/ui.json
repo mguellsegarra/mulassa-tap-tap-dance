@@ -180,6 +180,7 @@
   "ui.profile.guestText": "Ès convidat. S’escafes es donades deth navegador, perderàs eth perfil. Confirma eth corrèu tà sauvar-lo.",
   "ui.profile.lead.codeOther": "Aguest corrèu ja ei d’un aute perfil. Se i entres damb eth còdi qu’enviaram a {mail}, {mine} e es sòns resultats s’esborraràn tà tostemp. Tà méter un aute corrèu, cancèlla.",
   "ui.profile.lead.codeSent": "T’auem enviat un còdi de 6 chifres a {mail}. Guarda tanben era carpeta de corrèu lord.",
+  "ui.profile.lead.codeMaybe": "Se i a un perfil damb era adreça {mail}, i receberàs un còdi de 6 chifres. Guarda tanben era carpeta de corrèu lord.",
   "ui.profile.lead.create": "Triga un subernòm: ei eth nòm que gesserà ena classificacion. 3–16 caractèrs, sense espacis.",
   "ui.profile.lead.link": "Eth tòn nòm, tà tostemp e damb era marca blava.",
   "ui.profile.lead.recover": "Escriu eth corrèu que confirmères en perfil e t’enviaram un còdi tà entrar-i. Sense contrasenha.",

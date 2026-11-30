@@ -180,6 +180,7 @@
   "ui.profile.guestText": "Sei ospite. Se cancelli i dati del browser, perderai il profilo. Conferma l’email per conservarlo.",
   "ui.profile.lead.codeOther": "Questa email è già di un altro profilo. Se accedi con il codice che invieremo a {mail}, {mine} e i suoi risultati saranno eliminati per sempre. Per usare un’altra email, annulla.",
   "ui.profile.lead.codeSent": "Ti abbiamo inviato un codice di 6 cifre a {mail}. Controlla anche lo spam.",
+  "ui.profile.lead.codeMaybe": "Se {mail} è associato a un profilo, riceverai lì un codice di 6 cifre. Controlla anche lo spam.",
   "ui.profile.lead.create": "Scegli un soprannome: apparirà in classifica. 3–16 caratteri, senza spazi.",
   "ui.profile.lead.link": "Il tuo nome, per sempre e con la spunta blu.",
   "ui.profile.lead.recover": "Scrivi l’email che hai confermato nel profilo e ti invieremo un codice per accedere. Senza password.",

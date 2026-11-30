@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@beispiel.de</string>
     <string name="html_profileAliasLabel">Spitzname</string>
     <string name="html_profileAliasPlaceholder">z. B. Trommler123</string>
-    <string name="html_profileCodeLabel">Code mit 6 Ziffern</string>
+    <string name="html_profileCodeLabel">Code</string>
     <string name="html_profileMailLabel">E-Mail</string>
     <string name="html_rich_profileNote">E-Mail bleibt privat. Unter 14? Erwachsene fragen.</string>
     <string name="services_alias_blocked">Dieser Spitzname ist nicht erlaubt. Wähle einen anderen.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Mindestens ein Buchstabe muss dabei sein. Füge einen hinzu.</string>
     <string name="services_alias_spaces">Keine Leerzeichen. Schreib die Wörter zusammen, etwa DracDeValls.</string>
     <string name="services_board_code">Der Code ist falsch oder abgelaufen. Fordere einen neuen an.</string>
+    <string name="launcher_account_invalidCode">Der Code ist falsch oder abgelaufen. Tippe auf „Code erneut senden“.</string>
     <string name="services_board_email">Prüfe die E-Mail-Adresse.</string>
     <string name="services_board_rate_limit">Warte ein paar Sekunden und versuch’s noch mal.</string>
     <string name="services_board_captcha_failed">Cloudflare hat die Prüfung nicht bestätigt. Versuch’s noch mal.</string>

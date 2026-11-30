@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@example.ru</string>
     <string name="html_profileAliasLabel">Ник</string>
     <string name="html_profileAliasPlaceholder">Напр. Барабан123</string>
-    <string name="html_profileCodeLabel">Код из 6 цифр</string>
+    <string name="html_profileCodeLabel">Код</string>
     <string name="html_profileMailLabel">Почта</string>
     <string name="html_rich_profileNote">Почта непублична. Нет 14 лет? Попроси взрослого.</string>
     <string name="services_alias_blocked">Этот ник нельзя использовать. Выбери другой.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Нужна хотя бы одна буква. Добавь её.</string>
     <string name="services_alias_spaces">Пробелы нельзя. Соедини слова, например DracDeValls.</string>
     <string name="services_board_code">Код неверный или устарел. Запроси новый.</string>
+    <string name="launcher_account_invalidCode">Код неверный или устарел. Нажми «Отправить код ещё раз».</string>
     <string name="services_board_email">Проверь адрес почты.</string>
     <string name="services_board_rate_limit">Подожди несколько секунд и попробуй снова.</string>
     <string name="services_board_captcha_failed">Cloudflare не подтвердил проверку. Попробуй ещё раз.</string>

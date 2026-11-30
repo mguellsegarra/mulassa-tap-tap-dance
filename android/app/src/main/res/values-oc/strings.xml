@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nom@exemple.cat</string>
     <string name="html_profileAliasLabel">Subernòm</string>
     <string name="html_profileAliasPlaceholder">P. ex. Tambor123</string>
-    <string name="html_profileCodeLabel">Còdi de 6 chifres</string>
+    <string name="html_profileCodeLabel">Còdi</string>
     <string name="html_profileMailLabel">Corrèu</string>
     <string name="html_rich_profileNote">Corrèu privat. Mens de 14 ans? Demana-ac a un adult.</string>
     <string name="services_alias_blocked">Aguest subernòm non se pòt emplegar. Triga-ne un aute.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">A de tier bèra letra. Ahig-n’i bèra ua.</string>
     <string name="services_alias_spaces">Non pòt tier espacis. Junh es paraules, per exemple DracDeValls.</string>
     <string name="services_board_code">Eth còdi non ei corrècte o a caducat. Demana-ne un de nau.</string>
+    <string name="launcher_account_invalidCode">Eth còdi non ei corrècte o a caducat. Tòca «Torna a enviar eth còdi».</string>
     <string name="services_board_email">Revisa era adreça de corrèu.</string>
     <string name="services_board_rate_limit">Demora uns segons abans de tornar-ac a provar.</string>
     <string name="services_board_captcha_failed">Cloudflare non a confirmat era verificacion. Torna-ac a provar.</string>

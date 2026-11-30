@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "별명",
   "html.profileAliasPlaceholder": "예: 북소리123",
   "html.profileMailLabel": "이메일",
-  "html.profileCodeLabel": "6자리 코드",
+  "html.profileCodeLabel": "코드",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "플레이 횟수, 플레이 시간과 정확도를 저장해요.",
   "html.common.statsPublic": "누구나 이름을 누르면 합계를 볼 수 있어요.",

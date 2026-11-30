@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "昵称",
   "html.profileAliasPlaceholder": "例如：小鼓手123",
   "html.profileMailLabel": "邮箱",
-  "html.profileCodeLabel": "6位验证码",
+  "html.profileCodeLabel": "验证码",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "会保存你的游戏场次、游玩时间和命中数据。",
   "html.common.statsPublic": "任何人点击你的名字，都能查看统计总数。",

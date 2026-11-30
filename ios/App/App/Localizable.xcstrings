@@ -6722,97 +6722,97 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codi de 6 xifres"
+            "value": "Codi"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code mit 6 Ziffern"
+            "value": "Code"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "6-digit code"
+            "value": "Code"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código de 6 cifras"
+            "value": "Código"
           }
         },
         "eu": {
           "stringUnit": {
             "state": "translated",
-            "value": "6 zifrako kodea"
+            "value": "Kodea"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code à 6 chiffres"
+            "value": "Code"
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código de 6 cifras"
+            "value": "Código"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codice di 6 cifre"
+            "value": "Codice"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "6桁のコード"
+            "value": "コード"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "6자리 코드"
+            "value": "코드"
           }
         },
         "oc": {
           "stringUnit": {
             "state": "translated",
-            "value": "Còdi de 6 chifres"
+            "value": "Còdi"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código de 6 dígitos"
+            "value": "Código"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cod de 6 cifre"
+            "value": "Cod"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Код из 6 цифр"
+            "value": "Код"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шестизначний код"
+            "value": "Код"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "6位验证码"
+            "value": "验证码"
           }
         }
       }
@@ -7320,6 +7320,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "登录另一个档案"
+          }
+        }
+      }
+    },
+    "launcher.account.invalidCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El codi no és correcte o ha caducat. Toca «Torna a enviar el codi»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Code ist falsch oder abgelaufen. Tippe auf „Code erneut senden“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code is incorrect or has expired. Tap “Resend code”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código es incorrecto o ha caducado. Toca «Reenvía el código»."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodea okerra da edo iraungi da. Sakatu «Bidali kodea berriro»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code est incorrect ou a expiré. Appuie sur « Renvoie le code »."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O código non é correcto ou caducou. Toca «Volve enviar o código»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il codice non è corretto o è scaduto. Tocca «Invia di nuovo il codice»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードが違うか、有効期限が切れています。「コードを再送信」をタップしてね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드가 틀렸거나 만료됐어요. ‘코드 다시 보내기’를 눌러 주세요."
+          }
+        },
+        "oc": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eth còdi non ei corrècte o a caducat. Tòca «Torna a enviar eth còdi»."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O código está incorreto ou expirou. Toca em «Reenviar código»."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codul este greșit sau a expirat. Apasă pe „Retrimite codul”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код неверный или устарел. Нажми «Отправить код ещё раз»."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код неправильний або вже недійсний. Натисни «Надіслати код ще раз»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证码不正确或已过期。请点按“重新发送验证码”。"
           }
         }
       }

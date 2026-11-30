@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "Ник",
   "html.profileAliasPlaceholder": "Напр. Барабан123",
   "html.profileMailLabel": "Почта",
-  "html.profileCodeLabel": "Код из 6 цифр",
+  "html.profileCodeLabel": "Код",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "Мы сохраняем твои игры, время игры и попадания.",
   "html.common.statsPublic": "Любой может увидеть итоги, нажав на твоё имя.",

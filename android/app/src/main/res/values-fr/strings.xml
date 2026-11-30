@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nom@exemple.fr</string>
     <string name="html_profileAliasLabel">Pseudo</string>
     <string name="html_profileAliasPlaceholder">P. ex. Tambour123</string>
-    <string name="html_profileCodeLabel">Code à 6 chiffres</string>
+    <string name="html_profileCodeLabel">Code</string>
     <string name="html_profileMailLabel">E-mail</string>
     <string name="html_rich_profileNote">E-mail privé. Moins de 14 ans ? Demande à un adulte.</string>
     <string name="services_alias_blocked">Ce pseudo n’est pas autorisé. Choisis-en un autre.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Il faut au moins une lettre. Ajoutes-en une.</string>
     <string name="services_alias_spaces">Pas d’espaces. Colle les mots, par exemple DracDeValls.</string>
     <string name="services_board_code">Le code est incorrect ou a expiré. Demandes-en un nouveau.</string>
+    <string name="launcher_account_invalidCode">Le code est incorrect ou a expiré. Appuie sur « Renvoie le code ».</string>
     <string name="services_board_email">Vérifie l’adresse e-mail.</string>
     <string name="services_board_rate_limit">Attends quelques secondes avant de réessayer.</string>
     <string name="services_board_captcha_failed">Cloudflare n’a pas confirmé la vérification. Réessaie.</string>

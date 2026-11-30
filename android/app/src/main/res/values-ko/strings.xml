@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@example.kr</string>
     <string name="html_profileAliasLabel">별명</string>
     <string name="html_profileAliasPlaceholder">예: 북소리123</string>
-    <string name="html_profileCodeLabel">6자리 코드</string>
+    <string name="html_profileCodeLabel">코드</string>
     <string name="html_profileMailLabel">이메일</string>
     <string name="html_rich_profileNote">이메일은 비공개야. 만 14세 미만은 어른에게 부탁해.</string>
     <string name="services_alias_blocked">이 별명은 쓸 수 없어요. 다른 별명을 골라요.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">글자가 하나 이상 있어야 해요. 글자를 넣어주세요.</string>
     <string name="services_alias_spaces">공백은 쓸 수 없어요. DracDeValls처럼 붙여 써요.</string>
     <string name="services_board_code">코드가 틀렸거나 만료됐어요. 새 코드를 요청해요.</string>
+    <string name="launcher_account_invalidCode">코드가 틀렸거나 만료됐어요. ‘코드 다시 보내기’를 눌러 주세요.</string>
     <string name="services_board_email">이메일 주소를 확인해요.</string>
     <string name="services_board_rate_limit">몇 초 뒤에 다시 해봐요.</string>
     <string name="services_board_captcha_failed">Cloudflare에서 인증을 확인하지 못했어요. 다시 해봐요.</string>

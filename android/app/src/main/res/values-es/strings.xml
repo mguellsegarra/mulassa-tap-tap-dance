@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">nombre@ejemplo.com</string>
     <string name="html_profileAliasLabel">Apodo</string>
     <string name="html_profileAliasPlaceholder">P. ej. Tambor123</string>
-    <string name="html_profileCodeLabel">Código de 6 cifras</string>
+    <string name="html_profileCodeLabel">Código</string>
     <string name="html_profileMailLabel">Correo</string>
     <string name="html_rich_profileNote">Correo privado. ¿Menos de 14 años? Pídeselo a un adulto.</string>
     <string name="services_alias_blocked">No puedes usar este apodo. Elige otro.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Debe tener alguna letra. Añade una.</string>
     <string name="services_alias_spaces">No puede tener espacios. Junta las palabras, por ejemplo DracDeValls.</string>
     <string name="services_board_code">El código es incorrecto o ha caducado. Pide uno nuevo.</string>
+    <string name="launcher_account_invalidCode">El código es incorrecto o ha caducado. Toca «Reenvía el código».</string>
     <string name="services_board_email">Revisa la dirección de correo.</string>
     <string name="services_board_rate_limit">Espera unos segundos antes de volver a intentarlo.</string>
     <string name="services_board_captcha_failed">Cloudflare no ha confirmado la verificación. Vuelve a intentarlo.</string>

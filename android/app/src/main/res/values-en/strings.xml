@@ -41,7 +41,7 @@
     <string name="html_common_emailPlaceholder">name@example.com</string>
     <string name="html_profileAliasLabel">Nickname</string>
     <string name="html_profileAliasPlaceholder">e.g. Drummer123</string>
-    <string name="html_profileCodeLabel">6-digit code</string>
+    <string name="html_profileCodeLabel">Code</string>
     <string name="html_profileMailLabel">Email</string>
     <string name="html_rich_profileNote">Email stays private. Under 14? Ask an adult.</string>
     <string name="services_alias_blocked">That nickname can’t be used. Choose another.</string>
@@ -50,6 +50,7 @@
     <string name="services_alias_letters">It must contain a letter. Add one.</string>
     <string name="services_alias_spaces">No spaces allowed. Join the words, for example DracDeValls.</string>
     <string name="services_board_code">The code is incorrect or has expired. Request a new one.</string>
+    <string name="launcher_account_invalidCode">The code is incorrect or has expired. Tap “Resend code”.</string>
     <string name="services_board_email">Check your email address.</string>
     <string name="services_board_rate_limit">Wait a few seconds before trying again.</string>
     <string name="services_board_captcha_failed">Cloudflare didn’t confirm verification. Try again.</string>

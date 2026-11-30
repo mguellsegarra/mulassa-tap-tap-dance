@@ -202,7 +202,7 @@ class AccountModelTest {
         assertTrue(sheet.resent)
         assertEquals(R.string.ui_profile_lead_codeSent, sheet.codeLead)
         sheet.verify("123")
-        assertEquals(R.string.services_board_code, sheet.error)
+        assertEquals(R.string.launcher_account_invalidCode, sheet.error)
         assertFalse(sheet.completed)
         sheet.verify("123456")
         val otp = calls.single { it.path == "/auth/v1/verify" }.body
@@ -215,7 +215,7 @@ class AccountModelTest {
         chooseExisting()
         rejectCode = true
         sheet.verify("111111")
-        assertEquals(R.string.services_board_code, sheet.error)
+        assertEquals(R.string.launcher_account_invalidCode, sheet.error)
         assertEquals(guest, owner.snapshot()?.userId)
         assertFalse(sheet.completed)
         assertFalse(calls.any { it.path.endsWith("/delete-player") })
@@ -302,7 +302,7 @@ class AccountModelTest {
         sheet.sendCode()
         assertEquals(R.string.ui_profile_failed, sheet.error)
         sheet.verify("123456")
-        assertEquals(R.string.services_board_code, sheet.error)
+        assertEquals(R.string.launcher_account_invalidCode, sheet.error)
         assertEquals(Page.CODE, sheet.page)
         server.close()
         serverRunning = false

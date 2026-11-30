@@ -72,7 +72,7 @@
   "html.profileAliasLabel": "Sobrenom",
   "html.profileAliasPlaceholder": "P. ex. Gralla123",
   "html.profileMailLabel": "Correu",
-  "html.profileCodeLabel": "Codi de 6 xifres",
+  "html.profileCodeLabel": "Codi",
   "html.profileCodePlaceholder": "123456",
   "html.common.statsGames": "Guardem les teves partides, el temps jugat i els encerts.",
   "html.common.statsPublic": "Tothom pot veure els totals si toca el teu nom.",

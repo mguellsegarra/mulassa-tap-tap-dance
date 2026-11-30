@@ -171,18 +171,22 @@ struct AccountButton: View {
     var kind = Kind.primary
     var busy = false
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 16)
-        let (fill, edge, ink): (Color, Color, Color) = switch kind {
-        case .primary: (Color(Palette.yellow), Palette.yellowLo, Palette.ink)
-        case .danger: (Color(UIColor(hex: "#e0483a")), Color(UIColor(hex: "#9a2a20")), Palette.cream)
-        case .plain: (Palette.cream.opacity(0.08), .clear, Palette.cream)
+        let off = !enabled && !busy // a step not ready yet: clearly off, not a dimmed yellow
+        let (fill, edge, ink): (Color, Color, Color) = if off { (Palette.cream.opacity(0.06), .clear, Palette.cream.opacity(0.6)) } else {
+            switch kind {
+            case .primary: (Color(Palette.yellow), Palette.yellowLo, Palette.ink)
+            case .danger: (Color(UIColor(hex: "#e0483a")), Color(UIColor(hex: "#9a2a20")), Palette.cream)
+            case .plain: (Palette.cream.opacity(0.08), .clear, Palette.cream)
+            }
         }
         Button(action: action) {
             Text(busy ? "ui.profile.btn.working" : title).font(.baloo(19)).foregroundStyle(ink.opacity(busy ? 0.6 : 1))
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(shape.fill(fill))
-                .overlay(shape.strokeBorder(Palette.cream.opacity(kind == .plain ? 0.14 : 0), lineWidth: 1.5))
+                .overlay(shape.strokeBorder(Palette.cream.opacity(kind == .plain && !off ? 0.14 : 0), lineWidth: 1.5)) // off: no edge, unlike a live plain one
                 .background(shape.fill(edge).offset(y: 3)) // the hard drop edge
                 .contentShape(Rectangle())
         }
@@ -276,11 +280,11 @@ private struct EmailCode: View {
                             .submitLabel(.send).onSubmit(sendEmail)
                             .disabled(busy)
                     }
-                    if emailHint { Note(text: "ui.profile.hint.email") }
+                    if emailHint { Note(text: "\(String(localized: "ui.profile.hint.email"))") } // as is: the example is no mail link
                     Note(text: "html.rich.profileNote")
                     Problem(note: nil, error: error)
                     AccountButton(title: "ui.profile.btn.sendCode", busy: busy, action: sendEmail)
-                        .disabled(address == nil).opacity(address == nil ? 0.6 : 1)
+                        .disabled(address == nil)
                 }
             case .exists: // as Android: entering that profile deletes this guest; keeping it goes back to the address
                 Step(title: "ui.profile.title.link",
@@ -293,18 +297,18 @@ private struct EmailCode: View {
                 Step(title: recovering ? "ui.profile.title.recover" : "ui.profile.title.link",
                      lead: recovering ? Text("ui.profile.lead.codeMaybe \(highlight(email))") : Text("ui.profile.lead.codeSent \(highlight(email))")) {
                     Field(label: "html.profileCodeLabel") {
-                        TextField("html.profileCodeLabel", text: codeInput, prompt: Text(verbatim: ""))
+                        TextField("html.profileCodeLabel", text: codeInput, prompt: Text("html.profileCodePlaceholder").foregroundStyle(Palette.cream.opacity(0.3)))
                             .keyboardType(.numberPad).textContentType(.oneTimeCode).disabled(busy)
                     }
                     if resent { Note(text: "ui.profile.note.resent") }
-                    Problem(note: nil, error: error)
+                    Problem(note: error == .code ? "launcher.account.invalidCode" : nil, error: error) // the app has the resend button: name it
                     AccountButton(title: "ui.profile.btn.checkCode", busy: busy, action: verify)
-                        .disabled(code.count != 6).opacity(code.count != 6 ? 0.6 : 1)
+                        .disabled(code.count != 6)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let seconds = max(0, Int(ceil(resendAfter.timeIntervalSince(context.date))))
                         AccountButton(title: seconds > 0 ? "ui.profile.btn.resendIn \(seconds)" : "ui.profile.btn.resend",
                                       kind: .plain, action: resend)
-                            .disabled(seconds > 0 || busy).opacity(seconds > 0 || busy ? 0.6 : 1)
+                            .disabled(seconds > 0 || busy)
                     }
                     AccountButton(title: "ui.profile.btn.changeMail", kind: .plain, action: changeEmail).disabled(busy)
                 }

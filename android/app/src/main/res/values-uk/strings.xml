@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@example.ua</string>
     <string name="html_profileAliasLabel">Псевдонім</string>
     <string name="html_profileAliasPlaceholder">Напр. Барабан123</string>
-    <string name="html_profileCodeLabel">Шестизначний код</string>
+    <string name="html_profileCodeLabel">Код</string>
     <string name="html_profileMailLabel">Пошта</string>
     <string name="html_rich_profileNote">Пошта приватна. Ще немає 14? Попроси дорослого.</string>
     <string name="services_alias_blocked">Цей псевдонім не можна використовувати. Обери інший.</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">Потрібна хоча б одна літера. Додай її.</string>
     <string name="services_alias_spaces">Пробіли не дозволені. З’єднай слова, наприклад DracDeValls.</string>
     <string name="services_board_code">Код неправильний або вже недійсний. Запроси новий.</string>
+    <string name="launcher_account_invalidCode">Код неправильний або вже недійсний. Натисни «Надіслати код ще раз».</string>
     <string name="services_board_email">Перевір адресу електронної пошти.</string>
     <string name="services_board_rate_limit">Зачекай кілька секунд і спробуй ще раз.</string>
     <string name="services_board_captcha_failed">Cloudflare не підтвердив перевірку. Спробуй ще раз.</string>

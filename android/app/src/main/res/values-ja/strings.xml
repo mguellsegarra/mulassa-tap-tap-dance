@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@example.jp</string>
     <string name="html_profileAliasLabel">ニックネーム</string>
     <string name="html_profileAliasPlaceholder">例：たいこ123</string>
-    <string name="html_profileCodeLabel">6桁のコード</string>
+    <string name="html_profileCodeLabel">コード</string>
     <string name="html_profileMailLabel">メール</string>
     <string name="html_rich_profileNote">メールは非公開。14歳未満は大人にお願いしてね。</string>
     <string name="services_alias_blocked">このニックネームは使えません。別の名前を選んでね。</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">文字を少なくとも1つ入れてね。</string>
     <string name="services_alias_spaces">スペースは使えません。DracDeVallsのようにつなげてね。</string>
     <string name="services_board_code">コードが違うか、有効期限が切れています。新しいコードを送ってね。</string>
+    <string name="launcher_account_invalidCode">コードが違うか、有効期限が切れています。「コードを再送信」をタップしてね。</string>
     <string name="services_board_email">メールアドレスを確認してね。</string>
     <string name="services_board_rate_limit">数秒待ってからもう一度試してね。</string>
     <string name="services_board_captcha_failed">Cloudflareの確認が完了しませんでした。もう一度試してね。</string>

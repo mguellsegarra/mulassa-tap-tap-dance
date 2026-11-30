@@ -34,7 +34,7 @@
     <string name="html_common_emailPlaceholder">name@example.cn</string>
     <string name="html_profileAliasLabel">昵称</string>
     <string name="html_profileAliasPlaceholder">例如：小鼓手123</string>
-    <string name="html_profileCodeLabel">6位验证码</string>
+    <string name="html_profileCodeLabel">验证码</string>
     <string name="html_profileMailLabel">邮箱</string>
     <string name="html_rich_profileNote">邮箱不公开。未满14岁请找大人。</string>
     <string name="services_alias_blocked">这个昵称不能用，换一个吧。</string>
@@ -43,6 +43,7 @@
     <string name="services_alias_letters">至少要有一个字母，请加上字母。</string>
     <string name="services_alias_spaces">不能有空格，请把词连起来，比如DracDeValls。</string>
     <string name="services_board_code">验证码不正确或已过期，请重新获取。</string>
+    <string name="launcher_account_invalidCode">验证码不正确或已过期。请点按“重新发送验证码”。</string>
     <string name="services_board_email">请检查邮箱地址。</string>
     <string name="services_board_rate_limit">请等几秒再试。</string>
     <string name="services_board_captcha_failed">Cloudflare未确认验证，请重试。</string>

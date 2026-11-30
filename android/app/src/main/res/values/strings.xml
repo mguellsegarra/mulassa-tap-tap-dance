@@ -63,7 +63,7 @@
     <string name="html_profileAliasPlaceholder">P. ex. Gralla123</string>
     <string name="html_profileMailLabel">Correu</string>
     <string name="html_common_emailPlaceholder">nom@exemple.cat</string>
-    <string name="html_profileCodeLabel">Codi de 6 xifres</string>
+    <string name="html_profileCodeLabel">Codi</string>
     <string name="html_profileCodePlaceholder">123456</string>
     <string name="html_rich_profileNote">El correu és privat. Menys de 14 anys? Demana-ho a un adult.</string>
     <string name="services_alias_length">Ha de tenir entre %1$d i %2$d caràcters. Escurça’l o allarga’l.</string>
@@ -73,6 +73,7 @@
     <string name="services_alias_blocked">Aquest sobrenom no es pot fer servir. Tria’n un altre.</string>
     <string name="services_board_taken">Aquest sobrenom ja és d’algú. Prova’n un altre.</string>
     <string name="services_board_code">El codi no és correcte o ha caducat. Demana’n un de nou.</string>
+    <string name="launcher_account_invalidCode">El codi no és correcte o ha caducat. Toca «Torna a enviar el codi».</string>
     <string name="services_board_email">Revisa l’adreça de correu.</string>
     <string name="services_board_session">La sessió ha caducat. Torna-ho a provar.</string>
     <string name="services_board_rate_limit">Espera uns segons abans de tornar-ho a provar.</string>

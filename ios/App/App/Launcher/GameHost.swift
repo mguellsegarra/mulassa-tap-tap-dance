@@ -1,4 +1,5 @@
 import SwiftUI
+import MulassaSession
 import Capacitor
 import WebKit
 
@@ -66,6 +67,39 @@ final class LauncherController: UIHostingController<LauncherRoot> {
     private func play(_ game: Game, from: CGPoint, covered: @escaping () -> Void) {
         // a cartridge seated while the bundle switches (its lift has already given up the taps): opened once the switch is done
         if updating { queued = { [weak self] in self?.replay(game.id, from: from, covered: covered) }; return }
+        guard !busy else { return }
+        busy = true
+        let initial = bundleRoot
+        let enabled = GameSession.enabled
+        Task {
+            let selected: URL
+            do {
+                defer { busy = false }
+                selected = try await bridgeVC.session.prepare(host: bridgeVC, at: initial)
+            } catch {
+                if let step = error as? MigrationStep {
+                    NSLog("[session] migration timed out during %@", step.rawValue)
+                } else {
+                    let cause = error as NSError
+                    NSLog("[session] preparation failed (%@ %ld)", cause.domain, cause.code)
+                }
+                covered()
+                return
+            }
+            if selected != initial { model.load(root: selected) }
+            guard let current = model.games.first(where: { $0.id == game.id }), !current.soon,
+                  selected.standardizedFileURL == bundleRoot.standardizedFileURL, GameSession.enabled == enabled else {
+                covered(); return
+            }
+            openGame(current, from: from, covered: covered)
+        }
+    }
+
+    func refreshGameSession() {
+        if presentedViewController === bridgeVC { Task { try? await bridgeVC.session.refresh() } }
+    }
+
+    private func openGame(_ game: Game, from: CGPoint, covered: @escaping () -> Void) {
         guard !busy, !game.soon, let path = game.path, WebBundle.isEntryPath(path),
               let server = bridgeVC.bridge?.config.serverURL, let url = URL(string: path, relativeTo: server) else { return }
         busy = true
@@ -109,6 +143,7 @@ final class LauncherController: UIHostingController<LauncherRoot> {
         }
         dismiss(animated: false) { [weak self] in
             guard let self else { return }
+            bridgeVC.session.close()
             Tilt.shared.set(game: false)
             // the page is stopped (its music, its frames) by loading the resting page, which checks for a live update again
             if let server = bridgeVC.bridge?.config.serverURL, let quiet = URL(string: MulassaBridgeViewController.rest, relativeTo: server) {
@@ -126,6 +161,8 @@ final class LauncherController: UIHostingController<LauncherRoot> {
     private var queued: (() -> Void)?
     private func beginUpdate(_ id: String) -> Bool {
         guard !busy, presentedViewController == nil, let dir = WebBundle.downloaded(id), WebBundle.catalogue(at: dir) != nil else { return false }
+        if (WebBundle.adapter(at: dir) ?? 0) < 1,
+           (try? SessionOwner.hasStoredOwnership()) != false { return false }
         busy = true
         updating = true
         updates += 1
@@ -152,14 +189,19 @@ final class LauncherController: UIHostingController<LauncherRoot> {
     // them (ui-language-v1, menu-music) before any of the page's scripts run, and what it covers, so a game hides those rows and
     // buttons (plassa native.js). A later script runs after the earlier ones, so a change adds one more.
     private func tellShell() {
-        let on = { (key: String) in UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+        let shell = bridgeVC.session.shell()
+        guard let data = try? JSONSerialization.data(withJSONObject: shell, options: [.sortedKeys]),
+              let json = String(data: data, encoding: .utf8) else { return }
+        let music = UserDefaults.standard.object(forKey: "launcher-music") as? Bool ?? true
+        let quiet = GameShell.loggingScript(shell: shell, configured: bridgeVC.bridge?.config.loggingEnabled ?? false,
+                                            nativeLogging: &CAPLog.enableLogging)
         // only the bundle's own pages (a WKUserScript has no origin filter); the code is a saved string: letters and dashes only
         guard let server = bridgeVC.bridge?.config.serverURL, let scheme = server.scheme, let host = server.host else { return }
         let origin = "\(scheme)://\(host)" + (server.port.map { ":\($0)" } ?? "") // a dev server's port too
         let code = AppLanguage.shared.code.range(of: "^[A-Za-z-]{2,12}$", options: .regularExpression) != nil ? AppLanguage.shared.code : AppLanguage.base
         let source = "if(location.origin==='\(origin)'){try{localStorage.setItem('ui-language-v1','\(code)');"
-            + "localStorage.setItem('menu-music','\(on("launcher-music") ? "on" : "off")')}catch(e){}"
-            + "window.__mulassaShell={covers:['language','music'],sound:\(on("launcher-sound")),vibration:\(on("launcher-haptics"))}}"
+            + "localStorage.setItem('menu-music','\(music ? "on" : "off")')}catch(e){}"
+            + "\(quiet)window.__mulassaShell=\(json)}"
         // shortcut: each change adds one more script (WKUserContentController removes only all of them, Capacitor's too);
         // the last one wins, and a session sees a few at most
         guard source != webShell, let scripts = bridgeVC.webView?.configuration.userContentController else { return }

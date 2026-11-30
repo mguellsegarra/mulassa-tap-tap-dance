@@ -58,7 +58,8 @@ applyShell(shell);
 // The page has read its language and music at boot by then, so a changed one is saved and the page loads again, once
 // (native-shell.md, contract 4: the snapshot before boot); the rest applies as it answers.
 const BOOTSTRAP_RELOAD = 'shell-bootstrap-reload';
-if (IN_LAUNCHER && !shell) capPlugins.Mulassa.bootstrap?.().then(s => {
+const shellBootstrap = IN_LAUNCHER && !shell ? capPlugins.Mulassa.bootstrap?.() : null;
+let applyingShell = shellBootstrap?.then(s => {
   const want = { 'ui-language-v1': [String(s.language ?? 'ca'), 'ca'], 'menu-music': [s.music === false ? 'off' : 'on', 'on'] }; // [value, what none reads as]
   let stale = false;
   try {
@@ -70,15 +71,17 @@ if (IN_LAUNCHER && !shell) capPlugins.Mulassa.bootstrap?.().then(s => {
     sessionStorage.removeItem(BOOTSTRAP_RELOAD);
   } catch { /* no storage: this page keeps what it read */ }
   applyShell(s);
-}, () => {});
+}, () => {}).finally(() => { applyingShell = null; });
 // A game asking for the account (sign in, name, profile): the launcher's own sheet over the game once it covers the account
 // (native-shell.md, contracts 1 and 7), then `back` with its answer ({ completed, never }), as a closed web sheet calls it;
 // a cancelled sheet skips it. mulassa.cat's web sheets otherwise, and when the bridge refuses (an older app without the
 // method): the player always gets a sheet.
 let asking = null; // one launcher sheet at a time: a second ask while it is up (Pop's end-sheet tap and its timed prompt) joins it
 export const askAccount = (what, back, web) => {
+  if (applyingShell) return applyingShell.then(() => askAccount(what, back, web));
   if (!appCovers('account')) return web();
-  return (asking ??= Promise.resolve().then(() => capPlugins.Mulassa.openAccount({ what })).then(r => { if (r?.completed !== false) back?.(r); }, () => web())
+  return (asking ??= Promise.resolve().then(() => capPlugins.Mulassa.openAccount({ what }))
+    .then(r => { if (r?.completed !== false) back?.(r); }, () => { if (!(shell?.sessionVersion >= 1)) return web(); })
     .finally(() => { asking = null; }));
 };
 // Live updates (Capgo updater, manual mode): the app runs the web it carries; update-watch.js downloads the site's newer

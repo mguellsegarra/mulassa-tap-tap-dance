@@ -17,7 +17,7 @@ export function ownRecords({ publishingEnabled, client, signedIn, rpc, player })
       try {
         const c = await client(), now = await signedIn(c);
         if (!now || !owner || now.userId !== owner) throw fail('session');
-        await player(c, 'merge_stats', { p_device: device, p_buckets: buckets, p_days: days, p_owner: owner });
+        await player(c, 'merge_stats', { p_device: device, p_buckets: buckets, p_days: days, p_owner: owner }, now);
         return { synced: true };
       } catch (error) { throw translated(error); }
     },

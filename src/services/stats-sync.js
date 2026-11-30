@@ -8,7 +8,7 @@
 // Profile changes (create, open, confirm, sign out, delete) arrive by themselves through service.onAccount.
 import { leaderboard } from './leaderboard.js';
 import { seenNotices } from './seen-notices.js';
-import { loadStats, saveStats, payload, markSent, transferNone, forgetOwner, setStatsOwner } from '../game/stats.js';
+import { loadStats, saveStats, payload, markSent, transferNone, forgetOwner, setStatsOwner, statsOwnerDeleted, persistStatsDeletion } from '../game/stats.js';
 
 // the notice is 'stats' in the seen-notices registry (shown once per profile on any device); its older device-only key still counts
 export const statsNoticeSeen = (owner, notices = seenNotices) => notices.seen(owner, 'stats', `stats-notice-${owner}`);
@@ -25,20 +25,34 @@ export function createStatsSync({ service, notices = seenNotices, io = { load: l
   const mark = (id, key) => `${id}|${key}`;
   let svc = service, unsubscribe = null, owner = null, lastTry = -Infinity, wait = null, running = false, again = false, hold = () => false;
 
+  const unpersisted = new Set(); // keep the deletion effective here if storage refuses it
+  // Each identity read tracks deletions until it settles. A bootstrap may replay gone(A) alongside the current owner B.
+  let pendingRead = null;
+
   // A profile was created or opened: from now on this device's runs count for it, and what was played without one joins it
   // (decision 30: once; later play without a profile starts a new 'none').
   function adopt(userId) {
-    owner = userId || null;
+    owner = userId && !unpersisted.has(userId) && !statsOwnerDeleted(userId) ? userId : null;
     setStatsOwner(owner);
     if (!owner) return;
     const s = io.load();
     if (s.owners.none) io.save(transferNone(s, owner));
   }
   // Decision 31: a deleted profile takes its numbers with it; they never pass to anyone else.
-  function forget(userId) {
-    io.save(forgetOwner(io.load(), userId));
-    notices.forget(userId, 'stats');
+  function forget(userId, ackGone) {
+    pendingRead?.add(userId);
     if (owner === userId) adopt(null);
+    const strict = !!ackGone;
+    try {
+      persistStatsDeletion(userId);
+      unpersisted.delete(userId);
+    } catch (error) {
+      unpersisted.add(userId);
+      if (strict) throw error;
+    }
+    io.save(forgetOwner(io.load(strict), userId), strict);
+    notices.forget(userId, 'stats', strict);
+    ackGone?.().catch(() => {}); // native retries on resume or the next bootstrap
   }
   // The session's user, only once it has a profile: an anonymous sign-in (Crea with a taken name) owns nothing yet
   async function current() {
@@ -46,10 +60,23 @@ export function createStatsSync({ service, notices = seenNotices, io = { load: l
     if (!id) return null;
     try { return (await svc.profile()) ? id : null; } catch { return id; } // offline: trust the session
   }
-  async function refresh() {
-    try { adopt(await current()); await notices.load(owner); } catch { /* offline: the owner stays as it was */ }
+  async function refresh(initial = false) {
+    const gone = new Set();
+    pendingRead = gone; // a newer read supersedes this one, even if it finishes first
+    try {
+      const id = await current();
+      if (pendingRead !== gone || gone.has(id)) return;
+      adopt(id);
+    } catch {
+      if (initial && pendingRead === gone && !gone.size) adopt(null);
+      return;
+    } finally {
+      if (pendingRead === gone) pendingRead = null;
+    }
+    await notices.load(owner);
   }
   async function send() {
+    if (owner && statsOwnerDeleted(owner)) adopt(null); // another tab handled the deletion
     if (!owner) return 'no-profile';
     if (!statsNoticeSeen(owner, notices)) return 'notice';
     const id = owner, stats = io.load(), p = payload(stats, id);
@@ -65,7 +92,8 @@ export function createStatsSync({ service, notices = seenNotices, io = { load: l
       if (error?.code === 'stats') return isolate(id, p);
       return error?.code ?? 'error';
     }
-    io.save(markSent(io.load(), id, signature)); // re-read: a run may have closed while the request was out
+    const latest = io.load(); // a run may have closed or the account may have been deleted during the upload
+    if (latest.owners[id]) io.save(markSent(latest, id, signature));
     return 'sent';
   }
   // The server refused the document and does not say which bucket (merge_stats rolls back whole, and a refusal does not use up
@@ -101,8 +129,14 @@ export function createStatsSync({ service, notices = seenNotices, io = { load: l
     if (wait) return;
     wait = timer(go, Math.max(SETTLE, lastTry + GAP - now()));
   }
-  const events = e => { if (e.type === 'gone') forget(e.userId); else refresh().then(request); };
+  function events(e, ackGone) {
+    if (e.type === 'gone') return forget(e.userId, ackGone);
+    // Only an explicit, server-verified sign-in can undo a deletion for the same id.
+    if (e.signedInUserId) unpersisted.delete(e.signedInUserId);
+    refresh().then(request).catch(() => {});
+  }
   function use(next) {
+    pendingRead = null;
     unsubscribe?.(); svc = next; notices.use?.(next); refused.clear(); accepted.clear(); unsubscribe = svc.onAccount?.(events) ?? null;
   }
   use(svc);
@@ -110,8 +144,7 @@ export function createStatsSync({ service, notices = seenNotices, io = { load: l
   return {
     use,
     async init() {
-      try { adopt(await current()); } catch { return adopt(null); }
-      await notices.load(owner); // seen on another device: not shown here
+      await refresh(true);
       if (owner) request();
     },
     afterRun: request,

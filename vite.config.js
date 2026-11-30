@@ -6,6 +6,7 @@ import bestiariMedia from './tools/bestiari/media-plugin.mjs';
 import bouTimeline from './tools/dev/bou-timeline/plugin.mjs';
 import { unreleasedFigure } from './tools/deploy/unreleased-figure.mjs';
 import { UNRELEASED_IDS } from './src/figures/index.js';
+import { TURNSTILE_LANG, TURNSTILE_SRC } from './src/services/turnstile-config.js';
 import { bootAliases } from './src/i18n/locale.js';
 
 // The build's version, shown in Configuració and sent with feedback and crash reports (src/core/version.js):
@@ -31,10 +32,26 @@ let live = '';
 const buildStamp = { name: 'build-stamp', configResolved(c) { live = c.env.VITE_LIVE_UPDATE_URL ?? ''; },
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(live ? { build, seq, live } : { build, seq }) }); },
   transformIndexHtml: html => html.replace("'__MULASSA_BUILD__'", JSON.stringify(build)) };
+const nativeAppConfig = {
+  name: 'native-app-config',
+  generateBundle() {
+    const env = this.environment.config.env;
+    this.emitFile({ type: 'asset', fileName: 'app-config.json', source: JSON.stringify({
+      supabaseUrl: env.VITE_SUPABASE_URL ?? '',
+      publishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '',
+      turnstileSiteKey: env.VITE_TURNSTILE_SITE_KEY ?? '',
+    }) });
+  },
+  transformIndexHtml(html, ctx) {
+    if (ctx.path === '/app/captcha.html') return html
+      .replace("'__TURNSTILE_LANG__'", JSON.stringify(TURNSTILE_LANG))
+      .replace("'__TURNSTILE_SRC__'", JSON.stringify(TURNSTILE_SRC));
+  },
+};
 // One page per mini-game (docs/jocs/README.md): a full navigation is what frees the main game's memory.
 // Mulassa Pop lives at mulassa.cat/pop/; games still on their branches come back under jocs/<id>/.
 // jocs/index.html is Mulassa Games, the games' selector.
-const pages = ['index.html', 'pop/index.html', 'jocs/index.html', 'app/rest.html', ...readdirSync('jocs', { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `jocs/${e.name}/index.html`)];
+const pages = ['index.html', 'pop/index.html', 'jocs/index.html', 'app/rest.html', 'app/captcha.html', ...readdirSync('jocs', { withFileTypes: true }).filter(e => e.isDirectory()).map(e => `jocs/${e.name}/index.html`)];
 // A game page's boot watchdog must run even when its module fails to load: inlined as a classic script, never bundled.
 // Its boot screen's running Mulassa is painted before any script: one copy for every game (packages/plassa/src/mula-load.html).
 const WATCHDOG = '<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>';
@@ -51,4 +68,4 @@ const jocsPage = { name: 'jocs-page', transformIndexHtml: { order: 'pre', handle
   .replace(WATCHDOG, () => `<script id="boot-watchdog">${readFileSync('packages/plassa/src/boot-watchdog.js', 'utf8')}</script>`)
   .replace('<!-- mula-load -->', () => readFileSync('packages/plassa/src/mula-load.html', 'utf8').trim()) } };
 // Keep playtests intact until a manual reload; file watching still invalidates cached modules.
-export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), bestiariMedia(), bouTimeline(), unreleasedFigure(UNRELEASED_IDS), buildStamp] }); // dev-only backends; buildStamp: the build's /version.json
+export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [nativeAppConfig, jocsPage, musicEditor(), bestiariMedia(), bouTimeline(), unreleasedFigure(UNRELEASED_IDS), buildStamp] }); // dev-only backends; buildStamp: the build's /version.json

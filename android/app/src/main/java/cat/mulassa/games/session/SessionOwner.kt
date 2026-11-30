@@ -40,6 +40,8 @@ private data class Record(val session: UserSession? = null, val generation: Int 
 @Serializable
 private class LegacyPair(val accessToken: String, val refreshToken: String)
 
+internal class AccountState(val snapshot: Snapshot?, val generation: Int, val gone: List<String>)
+
 internal class SessionOwner(private val url: String, private val key: String, private val store: SecureStore,
                             private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
                             engine: HttpClientEngine? = null) {
@@ -122,7 +124,19 @@ internal class SessionOwner(private val url: String, private val key: String, pr
             user.email.takeIf { user.emailConfirmedAt != null }.orEmpty(), generation)
     }
 
+    // One committed revision for the page's bootstrap and account notifications.
+    suspend fun accountState() = mutex.withLock {
+        val current = record
+        AccountState(current.snapshot(), current.generation, current.gone.toList())
+    }
+
     suspend fun snapshot() = mutex.withLock { record.snapshot() }
+
+    suspend fun migrationDone() = mutex.withLock { record.migrationDone }
+
+    suspend fun finishEmptyImport() = mutex.withLock {
+        if (!record.migrationDone) finishMigration(null)
+    }
 
     suspend fun generation() = mutex.withLock { record.generation }
 
@@ -326,15 +340,22 @@ internal class SessionOwner(private val url: String, private val key: String, pr
         return record.snapshot()
     }
 
-    suspend fun markGone(userId: String) = mutex.withLock {
+    // A delayed server rejection may only remove the session that made the request.
+    suspend fun markGone(userId: String, expectedGeneration: Int? = null) = mutex.withLock {
         val current = record
+        if (expectedGeneration != null &&
+            (current.generation != expectedGeneration || current.session?.user?.id != userId)) return@withLock false
         val deleted = current.session?.user?.id == userId
-        if (!deleted && userId in current.gone) return@withLock
+        if (!deleted && userId in current.gone) return@withLock false
         commit(current.copy(gone = current.gone + userId, session = current.session.takeUnless { deleted },
             generation = current.generation + if (deleted) 1 else 0))
         if (deleted) flight = null
+        true
     }
 
     suspend fun pendingGone() = mutex.withLock { record.gone.toList() }
-    suspend fun ackGone(userId: String) = mutex.withLock { commit(record.copy(gone = record.gone - userId)) }
+    suspend fun ackGone(userId: String) = mutex.withLock {
+        val current = record
+        if (userId in current.gone) commit(current.copy(gone = current.gone - userId))
+    }
 }

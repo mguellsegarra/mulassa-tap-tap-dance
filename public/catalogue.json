@@ -1,6 +1,7 @@
 {
  "schema": 1,
  "minBridge": 1,
+ "sessionAdapter": 1,
  "games": [
   {
    "id": "tap",

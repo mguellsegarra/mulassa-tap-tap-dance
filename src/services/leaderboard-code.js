@@ -4,6 +4,7 @@
 import { fail } from './leaderboard-errors.js';
 import { cleanEmail } from './feedback.js';
 import { sessionAuth } from './session-auth.js';
+import { clearStatsDeletion } from '../game/stats.js';
 
 export function codeSignIn({ write, emit, captchaRequired }) {
   return {
@@ -34,11 +35,17 @@ export function codeSignIn({ write, emit, captchaRequired }) {
     async verifyCode(email, code, type, { leave = null } = {}) {
       const mail = cleanEmail(email), token = String(code ?? '').replace(/\D/g, '');
       if (token.length !== 6 || !['email', 'email_change'].includes(type)) throw fail('code');
-      let left = null;
+      let left = null, signedInUserId = null;
       const out = await write(async c => {
         const before = type === 'email' && leave ? await sessionAuth(c).snapshot({ lenient: true }) : null;
         const { data, error } = await sessionAuth(c).verifyCode(mail, token, type);
         if (error) throw error;
+        // Deliver the sign-in before awaiting guest cleanup: a later deletion must win.
+        if (type === 'email' && data?.user?.id) {
+          signedInUserId = data.user.id;
+          try { clearStatsDeletion(signedInUserId); } catch { /* storage failed: the marker stays, the sign-in succeeded */ }
+          emit({ type: 'changed', signedInUserId });
+        }
         // another tab may have switched this browser, or confirmed that guest meanwhile: the server's answer for its own token
         // decides (shortcut: checked just before the call, so a confirmation in the same instant still loses; a server-side
         // guest-only delete would close it)
@@ -52,7 +59,7 @@ export function codeSignIn({ write, emit, captchaRequired }) {
         return { email: mail };
       });
       if (left) emit({ type: 'gone', userId: left }); // its statistics go with it, as in deleteProfile
-      emit({ type: 'changed' }); // type 'email' may have switched this browser to another profile
+      if (!signedInUserId) emit({ type: 'changed' });
       return out;
     },
   };

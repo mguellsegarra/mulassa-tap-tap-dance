@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mulassa Games</title>
+  <style>html { color-scheme: dark; } body { margin: 0; min-height: 100vh; display: grid; place-items: center; }</style>
+</head>
+<body>
+  <div id="challenge"></div>
+  <script>
+    (() => {
+      const ios = window.webkit?.messageHandlers?.mulassaCaptcha, android = window.MulassaCaptcha;
+      if (!ios && !android) return;
+      const post = msg => ios ? ios.postMessage(msg) : android.post(JSON.stringify(msg));
+      const params = new URLSearchParams(location.search), sitekey = params.get('sitekey');
+      const languages = '__TURNSTILE_LANG__', language = params.get('lang');
+      document.documentElement.lang = Object.prototype.hasOwnProperty.call(languages, language) ? language : 'ca';
+      if (!sitekey) return post({ type: 'error', code: 'sitekey' });
+      const script = document.createElement('script');
+      script.src = '__TURNSTILE_SRC__';
+      script.onerror = () => post({ type: 'error', code: 'load' });
+      script.onload = () => {
+        try {
+          window.turnstile.render('#challenge', {
+            sitekey, language: languages[document.documentElement.lang], theme: 'dark', retry: 'never', 'refresh-expired': 'never',
+            callback: token => post({ type: 'token', token }),
+            'expired-callback': () => post({ type: 'expired' }),
+            'error-callback': code => { post({ type: 'error', code: String(code) }); return true; },
+          });
+        } catch { post({ type: 'error', code: 'render' }); }
+      };
+      document.head.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

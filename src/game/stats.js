@@ -12,6 +12,17 @@ let current = NONE;
 export function setStatsOwner(userId) { current = userId || NONE; }
 export const getStatsOwner = () => current;
 
+// A stats document from another tab can overwrite our counters. Keep deletions under separate per-user keys.
+const deletedKey = id => `stats-gone-${id}`;
+export const statsOwnerDeleted = id => store.get(deletedKey(id)) === '1';
+export const persistStatsDeletion = id => store.set(deletedKey(id), '1', true);
+export function clearStatsDeletion(id) {
+  if (!statsOwnerDeleted(id)) return;
+  // A stale tab may have written old counters since deletion. Discard them before allowing adoption.
+  saveStats(forgetOwner(loadStats(true), id), true);
+  store.remove(deletedKey(id), true);
+}
+
 const zero = () => ({ ...Object.fromEntries(SUMS.map(k => [k, 0])), errors: Object.fromEntries(ERRORS.map(k => [k, 0])), bestCombo: 0, bestStars: 0, best: null });
 const emptyOwner = () => ({ counters: {}, days: [], practice: { runs: 0, seconds: 0 } });
 const int = v => (Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
@@ -24,14 +35,15 @@ export const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getM
 const dayNumber = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5; // UTC: a DST change never skips or doubles a day
 
 export function newStats() { return { since: null, deviceId: uuid(), owners: {} }; }
-export function loadStats() {
+export function loadStats(strict = false) {
+  const stored = store.get(KEY, strict);
   try {
-    const s = JSON.parse(store.get(KEY));
+    const s = JSON.parse(stored);
     if (s && typeof s === 'object' && s.owners && typeof s.owners === 'object' && typeof s.deviceId === 'string') return s;
   } catch { /* missing or damaged: start again */ }
   return newStats();
 }
-export function saveStats(stats) { store.set(KEY, JSON.stringify(stats)); }
+export function saveStats(stats, strict = false) { store.set(KEY, JSON.stringify(stats), strict); }
 
 const ownerOf = (stats, id) => (stats.owners[id || NONE] ??= emptyOwner());
 const bucketOf = (o, key) => (o.counters[key] ??= zero());
@@ -143,7 +155,14 @@ export function chartTallies(chart) {
 }
 
 // Convenience for flow.js: read, add to the current owner, write back (the key is read and written whole, last tab wins).
-export function recordRun(run) { saveStats(endRun(loadStats(), current, run)); }
+export function recordRun(run) {
+  const stats = loadStats();
+  if (current !== NONE && statsOwnerDeleted(current)) {
+    forgetOwner(stats, current);
+    setStatsOwner(null);
+  }
+  saveStats(endRun(stats, current, run));
+}
 
 // The run in progress that counts: armed when a run begins (false for the excluded ones), closed once by whichever
 // ending path comes first, so a restart after a finish, or a second call, never counts twice.

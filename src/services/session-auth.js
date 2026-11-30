@@ -1,5 +1,7 @@
-// The player's Supabase session: the one place web code touches supabase-js `auth`. In the app the native shell will own the
-// session (docs/app/native-shell.md, contract 1: a client in `accessToken` mode has no `auth` at all) and answer these same
+import { nativeSessionAuth } from './native-session-auth.js';
+
+// The player's Supabase session: the one place web code touches supabase-js `auth`. With the adapter active the native shell owns the
+// session (docs/app/native-shell.md, contract 1: a client in `accessToken` mode has no `auth` at all) and answers these same
 // calls, so leaderboard.js, leaderboard-code.js and Pop's ranking.js never change. Sessions come out as snapshots; the other
 // actions return what supabase-js returns ({ data, error }), so the callers keep their own error handling.
 // The account at one instant, as a plain value the native shell can answer too: { userId, token, anonymous, email (only
@@ -7,7 +9,7 @@
 // snapshot, so a switch in between never sends one account's request with another's token.
 const account = s => s ? { userId: s.user?.id ?? null, token: s.access_token ?? null, anonymous: s.user?.is_anonymous === true,
   email: (s.user?.email_confirmed_at && s.user.email) || '' } : null;
-export const sessionAuth = c => ({
+export const sessionAuth = c => c.mulassaSessionPlugin ? nativeSessionAuth(c.mulassaSessionPlugin) : ({
   // lenient: a session the SDK reports it could not read counts as none (Pop and the guest cleanup always read it so);
   // a rejected read still throws for every caller
   async snapshot({ lenient = false } = {}) {

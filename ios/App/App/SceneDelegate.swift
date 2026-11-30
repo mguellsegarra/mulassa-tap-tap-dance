@@ -1,5 +1,8 @@
 import UIKit
 import Capacitor
+import CapacitorUpdaterPlugin
+import MulassaSession
+import WebKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -14,6 +17,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (window?.rootViewController as? LauncherController)?.refreshGameSession()
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
@@ -26,13 +33,47 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // The games' bridge, kept warm by the launcher, with the app's own plugins registered on it.
 class MulassaBridgeViewController: CAPBridgeViewController {
     static let rest = "/app/rest.html"
+    private(set) var hasFrameRestrictedBridge = false
+    let session = GameSession()
+    let mulassa = MulassaPlugin()
     var onExit: (() -> Void)?
     var mayUpdate: ((String) -> Bool)? // the launcher lets a downloaded bundle (its id) in only when no game is opening (app/rest.html)
     var onRested: (() -> Void)?
 
+    // Capgo's watchdog sets the bridge path itself, then asks this web view to load the game again.
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        let web = GameWebView(frame: frame, configuration: configuration)
+        web.host = self
+        return web
+    }
+
+    @discardableResult
+    func protectSessionBundles(beforeMigration: Bool = false) throws -> Bool {
+        guard let bridge else { throw SessionOwner.Failure.unavailable }
+        guard beforeMigration || (try? SessionOwner.hasStoredOwnership()) != false else { return false }
+        let builtin = WebBundle.builtin
+        let compatible = { (root: URL) in (WebBundle.adapter(at: root) ?? 0) >= 1 }
+        guard SessionBundles.needsReset(defaults: .standard, serving: bridge.config.appLocation, builtin: builtin,
+                                        downloaded: WebBundle.downloaded, compatible: compatible) else { return false }
+        guard compatible(builtin), let updater = bridge.plugin(withName: "CapacitorUpdater") as? CapacitorUpdaterPlugin
+        else { throw SessionOwner.Failure.unavailable }
+        updater.implementation.reset(isInternal: true)
+        _ = updater.implementation.setPreviewFallbackBundle(fallback: nil)
+        bridge.setServerBasePath(builtin.path)
+        return true
+    }
+
     override open func capacitorDidLoad() {
+        // CAPPluginCall has already lost WKFrameInfo. Restrict the active bridge at message receipt.
+        if let webView, let original = webView.navigationDelegate as? WebViewDelegationHandler,
+           let origin = bridge?.config.serverURL {
+            let scripts = webView.configuration.userContentController
+            scripts.removeScriptMessageHandler(forName: "bridge")
+            scripts.add(GameBridgeMessages(original: original, origin: origin, host: self), name: "bridge")
+            hasFrameRestrictedBridge = true
+        }
         bridge?.registerPluginInstance(PowerPlugin())
-        bridge?.registerPluginInstance(MulassaPlugin())
+        bridge?.registerPluginInstance(mulassa)
     }
 
     // It starts on the resting page, which only checks for live updates (the launcher loads each game into it), and without
@@ -54,13 +95,74 @@ class MulassaBridgeViewController: CAPBridgeViewController {
     }
 }
 
+private final class GameWebView: WKWebView {
+    weak var host: MulassaBridgeViewController?
+
+    override func load(_ request: URLRequest) -> WKNavigation? {
+        guard let host, (try? host.protectSessionBundles()) != nil else { return nil }
+        return super.load(request)
+    }
+
+    override func reload() -> WKNavigation? {
+        guard let host, (try? host.protectSessionBundles()) != nil else { return nil }
+        return super.reload()
+    }
+}
+
+private final class GameBridgeMessages: NSObject, WKScriptMessageHandler {
+    private weak var original: WebViewDelegationHandler?
+    private let origin: URL
+    private weak var host: MulassaBridgeViewController?
+    init(original: WebViewDelegationHandler, origin: URL, host: MulassaBridgeViewController) {
+        self.original = original
+        self.origin = origin
+        self.host = host
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if GameSession.enabled {
+            let frame = message.frameInfo
+            guard frame.isMainFrame, let url = frame.request.url, url.scheme == origin.scheme,
+                  url.host == origin.host, url.port == origin.port else { return }
+        }
+        if let call = message.body as? [String: Any], call["pluginId"] as? String == "CapacitorUpdater",
+           call["methodName"] as? String == "notifyAppReady" {
+            guard let host, let reset = try? host.protectSessionBundles() else { return }
+            if reset {
+                host.webView?.reload()
+                return // readiness belongs to the replacement document
+            }
+        }
+        original?.userContentController(controller, didReceive: message)
+    }
+}
+
 // The launcher's side of the bridge: a game's way out (plassa/native.js exitGame) returns to it.
 @objc(MulassaPlugin)
 public class MulassaPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "MulassaPlugin"
     public let jsName = "Mulassa"
-    public let pluginMethods: [CAPPluginMethod] = ["exitToLauncher", "mayUpdate", "rested", "liveServer"].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
+    public let pluginMethods: [CAPPluginMethod] = ["exitToLauncher", "mayUpdate", "rested", "liveServer", "bootstrap", "sessionToken", "ensureSession", "signOut", "ackGone", "openAccount"].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     private var host: MulassaBridgeViewController? { bridge?.viewController as? MulassaBridgeViewController }
+
+    @objc func bootstrap(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let session = host?.session else { call.reject("unavailable", "unavailable"); return }
+            do { call.resolve(try await session.bootstrap()) }
+            catch { call.reject("unavailable", "unavailable") }
+        }
+    }
+    private func invoke(_ name: String, _ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let session = host?.session else { call.reject("unavailable", "unavailable"); return }
+            await session.perform(name, call: call)
+        }
+    }
+    @objc func sessionToken(_ call: CAPPluginCall) { invoke("sessionToken", call) }
+    @objc func ensureSession(_ call: CAPPluginCall) { invoke("ensureSession", call) }
+    @objc func ackGone(_ call: CAPPluginCall) { invoke("ackGone", call) }
+    @objc func signOut(_ call: CAPPluginCall) { invoke("signOut", call) }
+    @objc func openAccount(_ call: CAPPluginCall) { invoke("openAccount", call) }
 
     @objc func exitToLauncher(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.host?.onExit?() }

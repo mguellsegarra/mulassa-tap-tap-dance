@@ -2,6 +2,7 @@ package cat.mulassa.games.launcher
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.foundation.layout.Box
@@ -20,11 +21,10 @@ import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
-import com.getcapacitor.Plugin
-import com.getcapacitor.PluginCall
-import com.getcapacitor.PluginMethod
 import com.getcapacitor.WebViewListener
-import com.getcapacitor.annotation.CapacitorPlugin
+import androidx.lifecycle.lifecycleScope
+import cat.mulassa.games.session.Snapshot
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
@@ -35,6 +35,20 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.activity.enableEdgeToEdge
 
+internal fun configureGameBridge(json: JSONObject, path: String, webViewMajor: Int) {
+    json.optJSONObject("server")?.put("appStartPath", path) ?: json.put("server", JSONObject().put("appStartPath", path))
+    // Capacitor's JS bridge logs entire plugin results, including sessionToken in debug builds.
+    val android = json.optJSONObject("android") ?: JSONObject().also { json.put("android", it) }
+    android.put("loggingBehavior", "none")
+    val plugins = json.optJSONObject("plugins") ?: JSONObject().also { json.put("plugins", it) }
+    (plugins.optJSONObject("SplashScreen") ?: JSONObject().also { plugins.put("SplashScreen", it) }).put("launchShowDuration", 0)
+    // Ronda 34: on a WebView that reads the window's insets itself (140+, with the pages' viewport-fit=cover), Capacitor's
+    // SystemBars padded the decor view until the page had loaded and then dropped the padding: the page and the iris over
+    // it jumped by the bars' height. Untouched insets from the first frame instead; older WebViews keep the padding.
+    // the plugin's own hint that the pages are viewport-fit=cover: no padding from the first frame, its keyboard handling kept
+    if (webViewMajor >= 140) (plugins.optJSONObject("SystemBars") ?: JSONObject().also { plugins.put("SystemBars", it) }).put("initialViewportFitValueHint", "cover")
+}
+
 // The game's side of the bridge activity (MainActivity.java delegates to it): which page it opens, the iris kept over the
 // page while it loads, and the way back to the launcher.
 class GameSession(private val activity: BridgeActivity) {
@@ -43,23 +57,17 @@ class GameSession(private val activity: BridgeActivity) {
     private var origin = Offset.Zero
     private var loaded by mutableStateOf(0) // pages finished loading, counted
     private var cover: ComposeView? = null
+    private var preparingAccount by mutableStateOf(false)
 
     // The bridge's configuration: the app's own, starting at the game's page (a live update reloads the page it was on:
     // keepUrlPathAfterReload in capacitor.config.json) and without the web splash: the iris covers the start.
     fun config(intent: Intent, saved: Bundle?): CapConfig {
         read(saved ?: intent.extras)
         val json = JSONObject(activity.assets.open("capacitor.config.json").use { it.readBytes().decodeToString() })
-        json.optJSONObject("server")?.put("appStartPath", path) ?: json.put("server", JSONObject().put("appStartPath", path))
-        val plugins = json.optJSONObject("plugins") ?: JSONObject().also { json.put("plugins", it) }
-        (plugins.optJSONObject("SplashScreen") ?: JSONObject().also { plugins.put("SplashScreen", it) }).put("launchShowDuration", 0)
-        // Ronda 34: on a WebView that reads the window's insets itself (140+, with the pages' viewport-fit=cover), Capacitor's
-        // SystemBars padded the decor view until the page had loaded and then dropped the padding: the page and the iris over
-        // it jumped by the bars' height. Untouched insets from the first frame instead; older WebViews keep the padding.
-        // the plugin's own hint that the pages are viewport-fit=cover: no padding from the first frame, its keyboard handling kept
-        if (webViewMajor() >= 140) (plugins.optJSONObject("SystemBars") ?: JSONObject().also { plugins.put("SystemBars", it) }).put("initialViewportFitValueHint", "cover")
+        configureGameBridge(json, path, webViewMajor())
         val dir = File(activity.noBackupFilesDir, "bridge").apply { mkdirs() }
         File(dir, "capacitor.config.json").writeText(json.toString())
-        return CapConfig.loadFromFile(activity, dir.path)
+        return CapConfig.loadFromFile(activity, dir.path).also { check(!it.isLoggingEnabled) }
     }
 
     private fun webViewMajor() = WebViewCompat.getCurrentWebViewPackage(activity)?.versionName?.substringBefore('.')?.toIntOrNull() ?: 0
@@ -85,11 +93,68 @@ class GameSession(private val activity: BridgeActivity) {
         origin = Offset(extras?.getFloat(X) ?: 0f, extras?.getFloat(Y) ?: 0f)
     }
 
-    fun attach() {
+    internal var account: GameAccount? = null
+        private set
+
+    private val launch = GameAccountLaunch(
+        ownsSession = { NativeSessions.ownsSession(activity) },
+        abort = ::abortLaunch,
+        releaseCover = { preparingAccount = false })
+
+    fun load(config: CapConfig, start: Runnable) {
+        val web = activity.findViewById<View>(com.getcapacitor.android.R.id.webview) as? GameWebView
+        launch.start(
+            enabled = { NativeSessions.enabled(activity) },
+            supported = { web != null && supportsAccountBridge(
+                WebViewFeature::isFeatureSupported, config.isUsingLegacyBridge,
+                "${config.androidScheme}://${config.hostname}", config.serverUrl, config.allowNavigation.orEmpty().toList()) },
+            selectBundle = { NativeSessions.launchBundle(activity) },
+            startWeb = {
+                start.run()
+                tellShell()
+                attach()
+            },
+            startHeld = { bundle -> startHeld(requireNotNull(web), start, bundle) })
+    }
+
+    private fun startHeld(web: GameWebView, start: Runnable, bundle: WebBundle) {
+        // Create Capacitor during onCreate so its plugins can register activity-result launchers.
+        // Hold its first navigation until this very bridge has selected the session owner.
+        preparingAccount = true
+        web.holdNavigation()
+        start.run()
+        attach()
+
+        val bridge = activity.bridge
+        val plugin = bridge.getPlugin("Mulassa")?.instance as? MulassaPlugin
+        activity.lifecycleScope.launch {
+            launch.finish(
+                isolated = { plugin != null && bridge.webView === web && !web.hasLegacyBridge &&
+                    bridge.allowedOriginRules == setOf(GAME_ORIGIN) },
+                prepareNative = {
+                    val active = NativeSessions.prepare(activity, bundle)
+                    requireNotNull(plugin).startAccount(active.owner.accountState())
+                    account = active
+                },
+                prepareWeb = ::tellShell,
+                resume = web::resumeNavigation)
+        }
+    }
+
+    private fun abortLaunch(failure: Exception) {
+        // Other preparation failures may carry private data from the account or its server.
+        val reason = when (failure) {
+            is AccountBridgeUnavailable, is LegacyStorageTimeout -> failure.message
+            else -> "Session preparation failed"
+        }
+        android.util.Log.w("MulassaSession", "$reason. Returning to launcher.")
+        exitToLauncher()
+    }
+
+    private fun attach() {
         // Capacitor's SystemBars shows every bar as it loads (its `hidden` config, false, posted to the main thread): hidden
         // again right after it, before the first frame, or the status bar blinked over the iris
         activity.window.decorView.post { hideStatusBar() }
-        tellShell()
         activity.bridge?.addWebViewListener(object : WebViewListener() {
             override fun onPageLoaded(webView: WebView?) { loaded++ }
         })
@@ -105,7 +170,7 @@ class GameSession(private val activity: BridgeActivity) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         AppLanguage.load(activity)
         val url = android.net.Uri.parse(activity.bridge.appUrl)
-        WebViewCompat.addDocumentStartJavaScript(web, LauncherShell.script(activity), setOf("${url.scheme}://${url.authority}"))
+        WebViewCompat.addDocumentStartJavaScript(web, LauncherShell.script(activity, false, null), setOf("${url.scheme}://${url.authority}"))
     }
 
     fun save(out: Bundle) {
@@ -122,7 +187,7 @@ class GameSession(private val activity: BridgeActivity) {
         @Suppress("DEPRECATION") activity.overridePendingTransition(0, 0)
     }
 
-    // The iris, fully open, over the page until it has loaded (at most 3 s), so the web view's start never shows.
+    // Keep the iris over account preparation, then give the page up to 3 s to load.
     private fun showCover() {
         val (bundle, games) = WebBundle.games(activity, WebBundle.active(activity))
         val game = games.firstOrNull { it.id == id } ?: return
@@ -137,6 +202,7 @@ class GameSession(private val activity: BridgeActivity) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) { IrisView(state, Offset(at[0].toFloat(), at[1].toFloat())) }
             LaunchedEffect(Unit) {
                 state.hop = true
+                snapshotFlow { preparingAccount }.first { !it }
                 withTimeoutOrNull(3000) { snapshotFlow { loaded }.first { it > from }; delay(200) }
                 fade.animateTo(0f, tween(250))
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -158,32 +224,21 @@ class GameSession(private val activity: BridgeActivity) {
 // covers. Before the page's scripts (GameSession.tellShell) or, on a WebView without document-start scripts, through the bridge.
 object LauncherShell {
     private val COVERS = listOf("language", "music")
-    fun data(ctx: android.content.Context): JSObject {
+    internal fun data(ctx: android.content.Context, active: Boolean, snapshot: Snapshot?): JSObject {
         val prefs = ctx.getSharedPreferences("launcher", android.content.Context.MODE_PRIVATE)
         AppLanguage.load(ctx)
         return JSObject().put("language", AppLanguage.code).put("music", prefs.getBoolean("music", true))
             .put("sound", prefs.getBoolean("sound", true)).put("vibration", prefs.getBoolean("vibration", true))
-            .put("covers", JSArray(COVERS))
+            .put("covers", JSArray(if (active) COVERS + "account" else COVERS)).apply {
+                if (active) {
+                    put("sessionVersion", 1)
+                    put("session", snapshot?.let { JSONObject(it.publicJson().toString()) } ?: JSONObject.NULL)
+                }
+            }
     }
-    fun script(ctx: android.content.Context): String {
-        val d = data(ctx)
+    internal fun script(ctx: android.content.Context, active: Boolean, snapshot: Snapshot?): String {
+        val d = data(ctx, active, snapshot)
         return AppLanguage.script() + "try{localStorage.setItem('menu-music','${if (d.getBool("music") == true) "on" else "off"}')}catch(e){}" +
             "window.__mulassaShell=$d;"
-    }
-}
-
-// The launcher's side of the bridge: a game's way out (plassa/native.js exitGame) returns to it; the snapshot again for a
-// WebView that ran no document-start script (plassa/native.js applyShell).
-@CapacitorPlugin(name = "Mulassa")
-class MulassaPlugin : Plugin() {
-    interface Host { fun exitToLauncher() }
-
-    @PluginMethod
-    fun bootstrap(call: PluginCall) = call.resolve(LauncherShell.data(context))
-
-    @PluginMethod
-    fun exitToLauncher(call: PluginCall) {
-        activity.runOnUiThread { (activity as? Host)?.exitToLauncher() }
-        call.resolve()
     }
 }

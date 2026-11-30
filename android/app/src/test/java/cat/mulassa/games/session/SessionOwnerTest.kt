@@ -1,5 +1,7 @@
 package cat.mulassa.games.session
 
+import cat.mulassa.games.launcher.AccountEvents
+import kotlinx.serialization.json.jsonPrimitive
 import io.github.jan.supabase.auth.OtpType
 import io.ktor.client.engine.mock.*
 import io.ktor.client.request.*
@@ -123,6 +125,47 @@ class SessionOwnerTest {
         assertEquals(3, next.generation)
         owner().ackGone("a")
         assertTrue(owner().pendingGone().isEmpty())
+    }
+
+    @Test fun goneSurvivesBootstrapAndDeliveryUntilThePageAcknowledgesThatUser() = runBlocking {
+        val o = owner()
+        o.markGone("a")
+        o.markGone("b")
+        val page = AccountEvents(null, 0)
+        val received = mutableListOf<String>()
+        suspend fun deliver(listening: Boolean) {
+            page.deliver(o.accountState(), listening, {}) { event, _ ->
+                assertEquals("gone", event.getValue("type").jsonPrimitive.content)
+                received += event.getValue("userId").jsonPrimitive.content
+            }
+        }
+        deliver(false)
+        assertTrue(received.isEmpty())
+        repeat(2) { deliver(true) }
+        assertEquals(listOf("a", "b", "a", "b"), received)
+        assertEquals(listOf("a", "b"), owner().accountState().gone)
+        o.ackGone("a")
+        received.clear()
+        deliver(true)
+        assertEquals(listOf("b"), received)
+        assertEquals(listOf("b"), owner().accountState().gone)
+    }
+
+    @Test fun delayedPlayerRejectionOnlyClearsTheMatchingIdentityAndGeneration() = runBlocking {
+        seed()
+        val o = owner()
+        val initial = requireNotNull(o.snapshot())
+        assertFalse(o.markGone("other", initial.generation))
+        assertFalse(o.markGone(initial.userId, initial.generation - 1))
+        assertEquals(initial.userId, o.snapshot()?.userId)
+        assertEquals(initial.generation, o.generation())
+        assertTrue(o.pendingGone().isEmpty())
+
+        assertTrue(o.markGone(initial.userId, initial.generation))
+        assertNull(o.snapshot())
+        assertEquals(initial.generation + 1, o.generation())
+        assertEquals(listOf(initial.userId), owner().pendingGone())
+        assertTrue(paths.isEmpty())
     }
 
     @Test fun verifyOnlyBumpsOnUserSwitch() = runBlocking {

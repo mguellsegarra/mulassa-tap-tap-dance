@@ -225,6 +225,11 @@ private fun share(ctx: Context) =
 // Debug builds only, not player copy: the live-update site (LiveUpdate.server), checked again on the launcher's next start.
 @Composable
 private fun LiveServer(ctx: Context) {
+    var enabled by remember { androidx.compose.runtime.mutableStateOf(NativeSessions.enabled(ctx)) }
+    ToggleRow(PHONE, Palette.yellow, "native-session", enabled, first = true) {
+        NativeSessions.setEnabled(ctx, it)
+        enabled = it
+    }
     var url by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(LiveUpdate.server(ctx)) }
     Column(Modifier.card().padding(horizontal = M, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label("Servidor d'actualitzacions (debug)", Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f))

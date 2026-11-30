@@ -72,7 +72,7 @@ await svc.deleteProfile();
 assert.equal(doc.owners.prova, undefined, 'forgotten'); assert.equal(statsNoticeSeen('prova', notes(mem)), false); assert.equal(sync.owner, null); assert.equal(getStatsOwner(), 'none');
 assert(doc.owners.none, 'what was played without a profile stays under none');
 await svc.createProfile('Novell'); await new Promise(r => setTimeout(r, 100)); // the account event also asks the mock server whether the profile exists
-assert.equal(sync.owner, 'prova'); assert.equal(Object.keys(doc.owners.prova.counters).length, 1, 'a new profile starts from zero plus what was played unowned');
+assert.equal(sync.owner, await svc.ownerId()); assert.notEqual(sync.owner, 'prova'); assert.equal(Object.keys(doc.owners[sync.owner].counters).length, 1, 'a new profile starts from zero plus what was played unowned');
 assert.equal(sync.noticeNeeded(), true, 'a new profile shows the notice again');
 
 // the server says the profile is gone: forgotten; the account vanished: forgotten through the service event

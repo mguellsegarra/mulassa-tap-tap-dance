@@ -151,7 +151,7 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   await assert.rejects(svc.verifyCode('a@b.cat','123456','email',{leave:'guest'}),{code:'code'}); assert.equal(invoked.length,0,'a wrong code deletes nothing');
   verifyError=null; await svc.verifyCode('a@b.cat','123456','email',{leave:'guest'});
   assert.deepEqual(invoked,[['delete-player',{body:{},headers:{Authorization:'Bearer old'}}]],'the guest’s token, not the new session’s');
-  assert.deepEqual(events,[{type:'gone',userId:'guest'},{type:'changed'}]);
+  assert.deepEqual(events,[{type:'changed',signedInUserId:'other'},{type:'gone',userId:'guest'}]);
   invoked.length=0;
   guest(); await svc.verifyCode('a@b.cat','123456','email'); assert.equal(invoked.length,0,'no question answered (recover): nothing deleted');
   guest(); session={user:{id:'guest-b',is_anonymous:true},access_token:'b'}; await svc.verifyCode('a@b.cat','123456','email',{leave:'guest'});
@@ -160,23 +160,26 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   assert.equal(invoked.length,0,'another tab confirmed that guest meanwhile: it stays (its address brings it back)');
   guest(); await svc.verifyCode('a@b.cat','123456','email_change',{leave:'guest'}); assert.equal(invoked.length,0,'an address added to this guest keeps it');
   events.length=0; deleted=false; guest(); await svc.verifyCode('a@b.cat','123456','email',{leave:'guest'});
-  assert.deepEqual(events,[{type:'changed'}],'a failed deletion still switches; the guest keeps its statistics');
+  assert.deepEqual(events,[{type:'changed',signedInUserId:'other'}],'a failed deletion still switches; the guest keeps its statistics');
 }
 { let out=0; const c7={auth:{signOut:async a=>{out=a;return {error:null};}}};
   const svc=createLeaderboardService({configured:true,publishingEnabled:false,captchaRequired:true,getClient:async()=>c7});
   assert.deepEqual(await svc.signOut(),{signedOut:true}); assert.deepEqual(out,{scope:'local'},'this browser only; also with publishing off');
 }
-// 202610180001: the account behind a still-valid token was purged (its 7 days ran out): the write is refused as no
-// player, and this browser leaves that session so the next try signs in to a new profile; other refusals keep it
-{ let session={access_token:'test-only'}, outs=0, refuse='leaderboard_auth_required';
-  const c8={auth:{getSession:async()=>({data:{session}}),signOut:async()=>{outs++;session=null;return {error:null};}},
+// A purged account's still-valid bearer is refused on both publishing paths. The SDK refresh owns web session cleanup.
+{ const session={access_token:'test-only',user:{id:'purged'}};
+  let refuse='leaderboard_auth_required';
+  const c8={auth:{getSession:async()=>({data:{session}})},
     rpc:async()=>({data:null,error:{message:refuse,code:'28000'},status:400})};
   const svc=createLeaderboardService({configured:true,publishingEnabled:true,captchaRequired:false,getClient:async()=>c8});
+  const events=[];
+  svc.onAccount(e=>events.push(e));
   const run={version:LEADERBOARD_VERSION,difficulty:0,counts:{perfect:EXPECTED_JUDGMENTS[0],good:0,miss:0},score:1000,maxCombo:EXPECTED_JUDGMENTS[0]};
-  await assert.rejects(svc.publish(run,'Novell'),{code:'session'}); assert(outs===1 && session===null,'purged: the session goes');
-  session={access_token:'test-only'}; await assert.rejects(svc.createProfile('Novell'),{code:'session'}); assert.equal(outs,2,'«Crea» too');
-  session={access_token:'test-only'}; refuse='leaderboard_rate_limit';
-  await assert.rejects(svc.publish(run,'Novell'),{code:'rate_limit'}); assert(outs===2 && session,'any other refusal keeps it');
+  await assert.rejects(svc.publish(run,'Novell'),{code:'session'});
+  await assert.rejects(svc.createProfile('Novell'),{code:'session'});
+  refuse='leaderboard_rate_limit';
+  await assert.rejects(svc.publish(run,'Novell'),{code:'rate_limit'});
+  assert.deepEqual(events,[{type:'gone',userId:'purged'},{type:'gone',userId:'purged'}]);
 }
 
 // 202610200001..4 — guests, seasons, statistics, history: the RPCs the client calls and what it sends and reads back
@@ -232,10 +235,10 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
     await assert.rejects(svc.syncStats({ owner: 'u-1', device: 'd', buckets: {}, days: [] }), e => e.code === code && !/\bP0001\b/.test(e.message), message);
   }
   failWith = { message: 'leaderboard_auth_profile_missing', code: '28000' }; assert.equal(await svc.myStats(), null, 'no profile yet: no statistics, not an error');
-  // a vanished account: sign out here and tell the stats layer, once; a missing profile only tells it
+  // Both refusals notify the stats layer about the failed account.
   events.length = 0; session = { user: { id: 'u-gone' } }; failWith = { message: 'leaderboard_auth_required', code: '28000' };
   await assert.rejects(svc.syncStats({ owner: 'u-gone', device: 'd', buckets: {}, days: [] }), { code: 'session' });
-  assert.deepEqual(events, [{ type: 'gone', userId: 'u-gone' }]); assert.equal(session, null);
+  assert.deepEqual(events, [{ type: 'gone', userId: 'u-gone' }]); assert.equal(session.user.id, 'u-gone');
   events.length = 0; session = { user: { id: 'u-2' } }; failWith = { message: 'leaderboard_auth_profile_missing', code: '28000' };
   await assert.rejects(svc.syncStats({ owner: 'u-2', device: 'd', buckets: {}, days: [] }), { code: 'gone' }); assert.deepEqual(events, [{ type: 'gone', userId: 'u-2' }]); assert(session, 'the session stays');
   failWith = null; session = null;

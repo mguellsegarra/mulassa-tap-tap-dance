@@ -8,10 +8,10 @@ import { store } from '#plassa/storage.js';
 const PENDING = 'pop-pending'; // the best run made with no name yet (or offline): sent once there is one
 const fail = code => Object.assign(new Error(code), { code });
 
-async function client() {
+async function client(fresh = false) {
   const c = await getClient();
-  const now = await sessionAuth(c).snapshot({ lenient: true });
-  return { c, signed: !!now, uid: now?.userId ?? null, token: now?.token ?? null };
+  const now = await sessionAuth(c).snapshot({ lenient: true, fresh });
+  return { c, generation: now?.generation, signed: !!now, uid: now?.userId ?? null, token: now?.token ?? null };
 }
 async function rpc(c, name, args) {
   const { data, error } = await c.rpc(name, args);
@@ -44,10 +44,11 @@ export async function player(publicId) {
 
 // → { score, best, improved, position }; throws { code }: 'noname', 'released', 'pop_rate_limited', 'pop_seed_used', 'unavailable'…
 export async function publish(run) {
-  const { c, uid, token } = await client();
+  const { c, uid, token, generation } = await client(true);
   const { owner, ...body } = run;
   if (owner && owner !== uid) throw fail('owner'); // kept under another account on this device: never sent under this one
   if (!uid || !token) throw fail('noname');
+  if (generation !== undefined && !(await sessionAuth(c).isCurrent({ userId: uid, generation }))) throw fail('owner');
   claim(body, uid);
   // Pin the checked session: the SDK may read a different account before sending.
   const { data, error } = await c.functions.invoke('pop-score', { body, headers: { Authorization: `Bearer ${token}` } });

@@ -30,6 +30,8 @@
 		A1C0DE020300000000000002 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020300000000000001 /* Logo.swift */; };
 		A1C0DE020400000000000002 /* Iris.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020400000000000001 /* Iris.swift */; };
 		A1C0DE020500000000000002 /* GameHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020500000000000001 /* GameHost.swift */; };
+		A1C0DE02D100000000000002 /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE02D100000000000001 /* GameSession.swift */; };
+		A1C0DE02D200000000000002 /* SessionDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE02D200000000000001 /* SessionDocuments.swift */; };
 		A1C0DE020600000000000002 /* Sky.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE020600000000000001 /* Sky.swift */; };
 		A1C0DE5A0200000000000002 /* SplashArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5A0200000000000001 /* SplashArt.swift */; };
 		A1C0DE5A0100000000000002 /* Splash.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5A0100000000000001 /* Splash.swift */; };
@@ -63,6 +65,8 @@
 		A1C0DE020300000000000001 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
 		A1C0DE020400000000000001 /* Iris.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iris.swift; sourceTree = "<group>"; };
 		A1C0DE020500000000000001 /* GameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHost.swift; sourceTree = "<group>"; };
+		A1C0DE02D100000000000001 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
+		A1C0DE02D200000000000001 /* SessionDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDocuments.swift; sourceTree = "<group>"; };
 		A1C0DE020600000000000001 /* Sky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sky.swift; sourceTree = "<group>"; };
 		A1C0DE5A0200000000000001 /* SplashArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashArt.swift; sourceTree = "<group>"; };
 		A1C0DE5A0100000000000001 /* Splash.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Splash.swift; sourceTree = "<group>"; };
@@ -135,6 +139,8 @@
 				A1C0DE020300000000000001 /* Logo.swift */,
 				A1C0DE020400000000000001 /* Iris.swift */,
 				A1C0DE020500000000000001 /* GameHost.swift */,
+				A1C0DE02D100000000000001 /* GameSession.swift */,
+				A1C0DE02D200000000000001 /* SessionDocuments.swift */,
 				A1C0DE020600000000000001 /* Sky.swift */,
 				A1C0DE5A0200000000000001 /* SplashArt.swift */,
 				A1C0DE5A0100000000000001 /* Splash.swift */,
@@ -258,6 +264,8 @@
 				A1C0DE020300000000000002 /* Logo.swift in Sources */,
 				A1C0DE020400000000000002 /* Iris.swift in Sources */,
 				A1C0DE020500000000000002 /* GameHost.swift in Sources */,
+				A1C0DE02D100000000000002 /* GameSession.swift in Sources */,
+				A1C0DE02D200000000000002 /* SessionDocuments.swift in Sources */,
 				A1C0DE020600000000000002 /* Sky.swift in Sources */,
 				A1C0DE5A0200000000000002 /* SplashArt.swift in Sources */,
 				A1C0DE5A0100000000000002 /* Splash.swift in Sources */,

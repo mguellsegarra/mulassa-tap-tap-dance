@@ -14,6 +14,7 @@ const KNOWN = new Set([...Object.keys(VERSION_RULES), PREVIOUS_VERSION]);
 // fail: the first publication gets no answer (offline), the retry works; every call is logged in `calls` (QA reads it)
 function mockClient({ world, taken, delay, account, now, fail, calls }) {
   const seen = new Set();
+  let guestNumber = 0;
   let session = null, self = null, pending = '', lastStats = -Infinity, baseline = { buckets: {}, days: [] };
   const entries = new Map(), devices = new Map(), days = new Set(), refused = new Set();
   const entryOf = (season, version, run) => entries.set(`${season}|${version}|${run.difficulty}`, { ...run, season, version, units: 5 * run.perfect + 4 * run.good });
@@ -194,7 +195,7 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
     mulassaPersistentStorage: true,
     auth: {
       async getSession() { return { data: { session }, error: null }; },
-      async signInAnonymously() { await wait(); session = { access_token: 'mock', user: { id: 'prova' } }; return { data: { session }, error: null }; },
+      async signInAnonymously() { await wait(); session = { access_token: 'mock', user: { id: `guest-${++guestNumber}` } }; return { data: { session }, error: null }; },
       async signOut() { session = null; forget(); return { error: null }; },
       // the e-mail flow (src/services/leaderboard.js sendCode / verifyCode): Supabase Auth's answers, no mail
       async updateUser({ email }) { await wait(); if (email === OTHER_MAIL) return authNo('email_exists', 422); pending = email; return { data: {}, error: null }; },

@@ -29,6 +29,7 @@ struct Game: Decodable, Identifiable, Equatable {
 
 private struct CatalogueFile: Decodable {
     let schema: Int
+    let sessionAdapter: Int?
     let minBridge: Int
     let games: [Game]
 }
@@ -46,11 +47,17 @@ enum WebBundle {
     }
 
     // The bundle's own catalogue, or nil when it is unreadable or needs a newer bridge (contract 6): such a bundle is never switched to.
+    static func adapter(at dir: URL) -> Int? { file(at: dir)?.sessionAdapter }
+
     static func catalogue(at dir: URL) -> [Game]? {
+        file(at: dir)?.games.filter { $0.soon || isEntryPath($0.path) }
+    }
+
+    private static func file(at dir: URL) -> CatalogueFile? {
         guard let data = try? Data(contentsOf: dir.appendingPathComponent("catalogue.json")),
               let file = try? JSONDecoder().decode(CatalogueFile.self, from: data),
               file.schema == 1, file.minBridge <= bridgeVersion else { return nil }
-        return file.games.filter { $0.soon || isEntryPath($0.path) }
+        return file
     }
 
     // A game opens only at a page inside the bundle: never another origin or a path that climbs out of it.

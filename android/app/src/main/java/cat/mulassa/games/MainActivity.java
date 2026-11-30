@@ -18,7 +18,11 @@ public class MainActivity extends BridgeActivity implements MulassaPlugin.Host {
         config = game.config(getIntent(), savedInstanceState);
         game.window();
         super.onCreate(savedInstanceState);
-        game.attach();
+    }
+
+    @Override
+    protected void load() {
+        game.load(config, () -> super.load());
     }
 
     // the launcher's language (Catalan unless chosen), so the cover over the loading page reads as the launcher's iris did
@@ -30,6 +34,9 @@ public class MainActivity extends BridgeActivity implements MulassaPlugin.Host {
         super.onSaveInstanceState(outState);
         game.save(outState);
     }
+
+    @Override
+    public GameSession getGameSession() { return game; }
 
     @Override
     public void exitToLauncher() { game.exitToLauncher(); }

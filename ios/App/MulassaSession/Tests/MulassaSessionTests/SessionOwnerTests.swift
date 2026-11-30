@@ -1,5 +1,6 @@
 import Auth
 import Foundation
+import JavaScriptCore
 import Testing
 import MulassaSession
 
@@ -538,5 +539,110 @@ private extension Data {
             data.append(buffer, count: size)
         }
         self = data
+    }
+}
+
+extension SessionOwnerTests {
+    @Test func gameGateAndPublicSessionFields() async throws {
+        #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: false) == .web)
+        #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: true) == .unavailable)
+        #expect(SessionGate.decide(enabled: true, adapter: nil, frameRestricted: true, ownsSession: false) == .web)
+        #expect(SessionGate.decide(enabled: true, adapter: 0, frameRestricted: true, ownsSession: true) == .resetBundle)
+        #expect(SessionGate.decide(enabled: true, adapter: 2, frameRestricted: true, ownsSession: true) == .migrate)
+        let subject = try await signedIn()
+        let state = try await subject.gameState()
+        let fields = try #require(state.session).gameFields
+        #expect(Set(fields.keys) == Set(["userId", "anonymous", "email", "generation"]))
+        #expect(fields["generation"] as? Int == state.generation)
+        #expect(fields["userId"] as? String == first)
+        #expect(JSONSerialization.isValidJSONObject(fields))
+    }
+
+    @Test func missingPlayerIsBoundToIdentityAndPersistsUntilAcknowledged() async throws {
+        let store = FakeStore()
+        let subject = try await signedIn(store)
+        let initial = try await subject.gameState()
+        try await subject.markGone(userId: second, generation: initial.generation)
+        try await subject.markGone(userId: first, generation: initial.generation - 1)
+        let unchanged = try await subject.gameState()
+        #expect(unchanged.session == initial.session && unchanged.gone.isEmpty)
+        try await subject.markGone(userId: first, generation: initial.generation)
+        let restored = try owner(store)
+        let after = try await restored.gameState()
+        #expect(after.session == nil && after.generation == initial.generation + 1)
+        #expect(after.fields["gone"] as? [String] == [first])
+        try await restored.ackGone(userId: second)
+        #expect(try await restored.gameState().fields["gone"] as? [String] == [first])
+        try await restored.ackGone(userId: first)
+        #expect(try await owner(store).gameState().gone.isEmpty)
+    }
+
+    @Test func emptyMigrationSurvivesRestart() async throws {
+        let store = FakeStore()
+        try await owner(store).finishEmptyMigration()
+        let restored = try owner(store)
+        #expect(try await restored.migrationDone)
+        #expect(try await restored.snapshot() == nil)
+    }
+}
+
+@Test func signOutPreservesStatsAndDeletionNamesTheLostOwner() {
+    let logout = AccountEvent.fields(deleted: nil, current: nil, previous: first, generation: 2)
+    #expect(logout["type"] as? String == "changed")
+    #expect(logout["userId"] is NSNull)
+    #expect(logout["prevUserId"] as? String == first)
+    let gone = AccountEvent.fields(deleted: first, current: second, previous: first, generation: 3)
+    #expect(gone["type"] as? String == "gone")
+    #expect(gone["userId"] as? String == first)
+}
+
+@Test func checksEveryCapgoReloadTargetIncludingTheServedDirectory() {
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let root = URL(fileURLWithPath: "/bundles")
+    let embedded = root.appendingPathComponent("builtin")
+    let current = root.appendingPathComponent("active")
+    func needsReset(serving: URL) -> Bool {
+        SessionBundles.needsReset(defaults: defaults, serving: serving, builtin: embedded,
+                                  downloaded: { root.appendingPathComponent($0) },
+                                  compatible: { ["active", "builtin"].contains($0.lastPathComponent) })
+    }
+    #expect(!needsReset(serving: current))
+    for key in ["pastVersion", "nextVersion", "previewFallbackVersion", "serverBasePath"] {
+        defaults.set(key == "serverBasePath" ? "/bundles/old" : "old", forKey: key)
+        #expect(needsReset(serving: current))
+        defaults.removeObject(forKey: key)
+    }
+    #expect(needsReset(serving: root.appendingPathComponent("old")))
+}
+
+@Test func restingBootstrapPreservesLauncherPreferences() {
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    #expect(GameShell.data(language: "ca", defaults: defaults, account: [:])["music"] as? Bool == true)
+    defaults.set(false, forKey: "launcher-music")
+    let shell = GameShell.data(language: "es", defaults: defaults, account: [:])
+    #expect(shell["language"] as? String == "es")
+    #expect(shell["music"] as? Bool == false)
+}
+
+@Test func migrationRequiresAFrameRestrictedBridge() {
+    #expect(SessionGate.decide(enabled: true, adapter: 1, frameRestricted: false, ownsSession: false) == .web)
+    #expect(SessionGate.decide(enabled: true, adapter: 1, frameRestricted: false, ownsSession: true) == .unavailable)
+}
+
+@Test func nativeSessionDisablesBothCapacitorResultLoggers() throws {
+    let js = try #require(JSContext())
+    for active in [false, true] {
+        let shell = GameShell.data(language: "ca", defaults: .standard, account: active ? ["sessionVersion": 1] : [:])
+        js.evaluateScript("var window = this; window.Capacitor = { isLoggingEnabled: true }")
+        var nativeLogging = true
+        let script = GameShell.loggingScript(shell: shell, configured: true, nativeLogging: &nativeLogging)
+        js.evaluateScript(script)
+        #expect(js.exception == nil)
+        #expect(nativeLogging == !active)
+        #expect(js.evaluateScript("window.Capacitor.isLoggingEnabled").toBool() == !active)
     }
 }

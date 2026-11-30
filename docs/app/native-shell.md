@@ -52,6 +52,21 @@ the same outcomes: only an explicit GoTrue refresh rejection clears a session; o
 joins; a result for another generation or user is discarded; any sign-in closes the migration in the same write;
 an unreadable record starts empty and flags `unrecoverable`; sign-out is local first and never waits on the network.
 
+Bridge and migration, built behind a two-way gate and OFF (phase 3, 30 Nov 2026): active only in debug builds with the
+`native-session` switch, when the active AND embedded bundles' `catalogue.json` declare `sessionAdapter: 1` and the game
+WebView has main-frame, origin-checked messaging (Android: WEB_MESSAGE_LISTENER and DOCUMENT_START_SCRIPT). Then the
+shell snapshot adds `sessionVersion`, `session` (no token) and covers `account`; the web builds supabase-js with
+`accessToken` from `Mulassa.sessionToken` (`src/services/native-session-auth.js`). Plugin: `bootstrap()` (current
+snapshot, `gone: [userId]`), `sessionToken({ fresh })`, `ensureSession({ reason })` (native Turnstile sheet over the
+bundle's self-contained `app/captcha.html`, site key from `app-config.json`), `signOut()` and
+`signOut({ userId, generation, gone: true })` (compare and mark), `ackGone({ userId })` after stats-sync persisted the
+deletion, `openAccount` (a stub until the native account sheets). Event `account`: changed for any sign-in/out/switch,
+gone only for a deleted or rejected account, re-sent until acknowledged. Migration runs before the first game, after the
+bridge is verified, from a binary-defined document on the games' origin: stages, refreshes once, commits, then removes
+`mulassa-leaderboard-session` only if unchanged. Checked on a Simlock iOS simulator and Android emulator against a local
+fake GoTrue: migrated session kept across a relaunch with no new refresh. Not yet checked: a real Turnstile challenge
+and a live Capgo rollback.
+
 ### 2. One native session owner
 One process-level owner (supabase-swift / supabase-kt), serialized refresh, atomic secure persistence (Keychain /
 encrypted store); a refresh that finishes after a sign-out or account switch is discarded. `token()` returns `null`

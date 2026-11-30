@@ -46,7 +46,7 @@ export function buildCatalogue() {
     };
   });
   games.sort((a, b) => (b.id === 'tap') - (a.id === 'tap')); // the app opens on its flagship; the web menu keeps its own order
-  return { schema: CATALOGUE_SCHEMA, minBridge: MIN_BRIDGE, games };
+  return { schema: CATALOGUE_SCHEMA, minBridge: MIN_BRIDGE, sessionAdapter: 1, games };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

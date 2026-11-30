@@ -57,6 +57,9 @@ dependencies {
     implementation "io.github.jan-tennert.supabase:auth-kt:3.6.0"
     implementation "io.ktor:ktor-client-okhttp:3.4.3"
     testImplementation "io.ktor:ktor-client-mock:3.4.3"
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0"
+    testImplementation "org.mockito:mockito-core:5.24.0"
+    testImplementation "org.json:json:20250517" // Exercise the Capacitor config with real JSON on the JVM.
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

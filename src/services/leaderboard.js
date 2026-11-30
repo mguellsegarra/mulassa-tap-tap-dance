@@ -20,14 +20,21 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
   let writing = false;
   const listeners = new Set();
   // 'changed': this browser's profile (or its absence) may be another one now; 'gone': the server no longer has userId's account
-  const emit = event => { for (const f of listeners) try { f(event); } catch { /* a listener never breaks the call */ } };
+  const emit = (event, ackGone) => { for (const f of listeners) try { f(event, ackGone); } catch { /* a listener never breaks the call */ } };
   let watching = false;
   async function client() {
     if (!configured) throw fail('disabled');
     const c = await getClient();
     // Another tab (or an expiry) may switch this browser's session at any time: supabase-js tells every tab. Deferred: a
     // listener that calls back into auth inside this callback would deadlock the SDK.
-    if (!watching) watching = sessionAuth(c).watch(event => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(() => emit({ type: 'changed' }), 0); });
+    if (!watching) watching = sessionAuth(c).watch((event, ackGone) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setTimeout(() => emit({ type: 'changed' }), 0);
+      else if (event?.type === 'changed' || event?.type === 'gone') emit(event, ackGone);
+    });
+    if (c.mulassaSessionPlugin) {
+      try { await watching; }
+      catch (error) { watching = false; throw error; }
+    }
     return c;
   }
   async function write(action) {
@@ -40,27 +47,36 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
   async function session(c, captchaToken) {
     const now = await sessionAuth(c).snapshot();
     if (now) return now;
-    if (captchaRequired && !captchaToken) throw fail('captcha');
-    if (!(await sessionAuth(c).signInAnonymously(captchaToken))) throw fail('session');
+    if (captchaRequired && !captchaToken && !c.mulassaSessionPlugin) throw fail('captcha');
+    const guest = await sessionAuth(c).signInAnonymously(captchaToken);
+    if (!guest) throw fail('session');
+    return guest;
   }
   // an existing session only (reads and the stats sync never create a player)
   const signedIn = c => sessionAuth(c).snapshot();
-  async function rpc(c, name, args) {
-    const { data, error, status } = await c.rpc(name, args);
+  async function rpc(c, name, args, token) {
+    const request = c.rpc(name, args);
+    if (token) request.setHeader?.('Authorization', 'Bearer ' + token);
+    const { data, error, status } = await request;
     if (error) { if (error.status === undefined) try { error.status = status; } catch { /* frozen: no status */ } throw error; }
     return data;
   }
   const withBadges = badgeReads(rpc);
-  // A call as the signed-in player. «No such player» (the account is gone: purged as inactive, or deleted elsewhere) while its
-  // token still reads valid for up to an hour: this browser leaves it, so the next try signs in to a new profile.
-  async function player(c, name, args) {
-    try { return await rpc(c, name, args); } catch (error) {
+  // A deleted account's token may still be valid. Attribute the refusal to the account that sent the request.
+  async function player(c, name, args, before) {
+    const auth = sessionAuth(c);
+    before ??= await auth.snapshot();
+    try { return await rpc(c, name, args, before?.token); } catch (error) {
       const text = String(error?.message ?? '');
       if (text.includes('leaderboard_auth')) {
-        let userId = null;
-        try { userId = (await sessionAuth(c).snapshot())?.userId ?? null; } catch { /* the id is only for the stats layer */ }
-        if (text.includes('leaderboard_auth_required')) try { await sessionAuth(c).signOut(); } catch { /* the retry reports it */ }
-        if (userId) emit({ type: 'gone', userId });
+        if (!before?.userId) throw fail('session');
+        if (auth.reportGone) {
+          await auth.reportGone(before);
+          throw fail('session'); // only native can confirm the deletion to stats-sync
+        }
+        if ((await auth.snapshot())?.userId !== before.userId) throw fail('session');
+        // Web signOut() re-reads the session, which another tab may have replaced. Let the SDK expire it on refresh.
+        emit({ type: 'gone', userId: before.userId });
       }
       throw error;
     }
@@ -128,7 +144,11 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
       } catch (error) { throw translated(error); }
     },
     // The token the Bústia's Worker checks with Supabase Auth; an existing session only.
-    async accessToken() { try { return (await signedIn(await client()))?.token ?? ''; } catch { return ''; } },
+    async accessToken() {
+      let c;
+      try { c = await client(); return (await signedIn(c))?.token ?? ''; }
+      catch (error) { if (c?.mulassaSessionPlugin || error?.code === 'unavailable') throw error; return ''; }
+    },
     async figureHearts() {
       try { return ((await rpc(await client(), 'get_figure_hearts')) ?? []).map(r => ({ figure: r.figure_id, hearts: Number(r.hearts), mine: r.mine === true })); }
       catch (error) { throw translated(error); }
@@ -139,7 +159,10 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
     },
     // The session's user id: the owner of this device's stats (src/services/stats-sync.js). Never shown, never sent anywhere else.
     async ownerId() {
-      try { return (await signedIn(await client()))?.userId ?? null; } catch (error) { throw translated(error); }
+      try {
+        const auth = sessionAuth(await client());
+        return auth.ownerId ? await auth.ownerId(emit) : (await auth.snapshot())?.userId ?? null;
+      } catch (error) { throw translated(error); }
     },
     // Publish a result. The server publishes under the stored name and ignores the alias of an existing profile that is not
     // released: renaming is createProfile's (update_alias). The alias counts for a first publication or a released profile.
@@ -148,10 +171,10 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
       const normalized = normalizeAlias(alias);
       if (!normalized || !validResult(result)) throw fail('invalid');
       const row = await write(async c => {
-        await session(c, captchaToken);
+        const before = await session(c, captchaToken);
         const data = await player(c, 'submit_result', { p_version: result.version, p_difficulty: result.difficulty,
           p_perfect: result.counts.perfect, p_good: result.counts.good, p_miss: result.counts.miss,
-          p_score: result.score, p_max_combo: result.maxCombo, p_alias: normalized });
+          p_score: result.score, p_max_combo: result.maxCombo, p_alias: normalized }, before);
         return data[0];
       });
       emit({ type: 'changed' });
@@ -163,7 +186,7 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
     async createProfile(alias, { captchaToken } = {}) {
       const normalized = normalizeAlias(alias);
       if (!normalized) throw fail('invalid');
-      const stored = await write(async c => { await session(c, captchaToken); return player(c, 'update_alias', { p_alias: normalized }); });
+      const stored = await write(async c => player(c, 'update_alias', { p_alias: normalized }, await session(c, captchaToken)));
       emit({ type: 'changed' });
       return stored;
     },
@@ -215,7 +238,7 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
         const deleted = await c.functions.invoke('delete-player', { body: {}, headers: { Authorization: `Bearer ${now.token}` } });
         if (deleted.error || !deleted.data?.deleted) throw deleted.error ?? fail('unavailable');
         // leave it only if it is still this browser's: another tab may have switched to another profile meanwhile
-        const after = await sessionAuth(c).snapshot().catch(() => null);
+        const after = c.mulassaSessionPlugin ? await signedIn(c) : await signedIn(c).catch(() => null);
         if (!after || after.userId === userId) await sessionAuth(c).signOut();
       } catch (error) { throw translated(error); }
       finally { writing = false; }

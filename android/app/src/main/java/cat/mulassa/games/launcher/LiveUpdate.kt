@@ -69,7 +69,22 @@ object LiveUpdate {
     }
 
     // Makes the downloaded bundle the one the next bridge (and the launcher's catalogue) reads. Main thread, no game open.
+    // Capgo's readiness watchdog can reload its previous successful bundle inside an already open game.
+    // Its fallback defaults to builtin when absent. Drop incompatible pending switches for the same reason.
+    internal fun guardRollback(ctx: Context) {
+        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        for (slot in listOf("pastVersion", "nextVersion", "previewFallbackVersion")) {
+            val id = prefs.getString(slot, null) ?: continue
+            if (id == "builtin") continue
+            val bundle = WebBundle(File(File(ctx.filesDir, "versions"), id))
+            if (NativeSessions.adapter(ctx, bundle) < 1) check(prefs.edit().remove(slot).commit())
+        }
+    }
+
+    fun resetToEmbedded(ctx: Context) = updater(ctx).reset(true)
+
     fun use(ctx: Context, id: String, build: String): Boolean {
+        if (NativeSessions.preparing) return false
         val ok = updater(ctx).set(id) == true
         if (ok) ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(TRIED, build).apply()
         return ok

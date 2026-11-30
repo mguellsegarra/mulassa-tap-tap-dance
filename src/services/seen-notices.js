@@ -37,7 +37,7 @@ export function createSeenNotices({ service, kv = store } = {}) {
       server.get(owner)?.add(id);
       Promise.resolve().then(() => svc.markNoticeSeen?.(id, owner)).catch(() => {});
     },
-    forget(owner, id) { kv.remove?.(noticeSeenKey(owner, id)); server.delete(owner); },
+    forget(owner, id, strict = false) { kv.remove?.(noticeSeenKey(owner, id), strict); server.delete(owner); },
   };
   return api;
 }

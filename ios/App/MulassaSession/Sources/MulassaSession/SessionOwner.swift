@@ -131,6 +131,26 @@ public actor SessionOwner {
         record = next
     }
 
+    public static func hasStoredOwnership() throws -> Bool {
+        let store = SecureStore()
+        if try store.retrieve(key: "legacy-staged") != nil { return true }
+        guard let data = try store.retrieve(key: "record") else { return false }
+        guard let record = try? JSONDecoder().decode(Record.self, from: data) else { return true }
+        return record.migrationDone || record.session != nil
+    }
+
+    public func gameState() throws -> GameAccountState {
+        try GameAccountState(session: snapshot(), generation: record.generation, gone: record.gone)
+    }
+
+    public var migrationDone: Bool { get throws { try load(); return record.migrationDone } }
+
+    public func finishEmptyMigration() throws {
+        try load()
+        guard !record.migrationDone else { return }
+        try commit { $0.migrationDone = true }
+    }
+
     public var generation: Int { get throws { try load(); return record.generation } }
 
     private func snapshot(of session: Session) -> Snapshot {
@@ -277,8 +297,20 @@ public actor SessionOwner {
         }
     }
 
+    @discardableResult
+    public func markGone(userId: String, generation: Int) throws -> Bool {
+        try load()
+        guard record.generation == generation, record.session?.user.id.uuidString.lowercased() == userId else { return false }
+        try markGone(userId: userId)
+        return true
+    }
+
     public func pendingGone() throws -> [String] { try load(); return record.gone }
-    public func ackGone(userId: String) throws { try commit { $0.gone.removeAll { $0 == userId } } }
+    public func ackGone(userId: String) throws {
+        try load()
+        guard record.gone.contains(userId) else { return }
+        try commit { $0.gone.removeAll { $0 == userId } }
+    }
 
     public func importLegacy(accessToken: String, refreshToken: String) async throws -> Snapshot? {
         try await importLegacy(Legacy(accessToken: accessToken, refreshToken: refreshToken))

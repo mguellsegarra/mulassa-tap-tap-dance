@@ -61,6 +61,8 @@ export async function preparePages(directory, song) {
       || name === 'version.json' // vite.config.js buildStamp: the woken app's update check
       || name === 'catalogue.json' // the app launcher's games (tools/app/catalogue.mjs), in the live bundle the app downloads from here
       || name === 'app/rest.html' // the app's resting page behind the launcher (live-rest.js), part of that same bundle
+      || name === 'app/captcha.html' // the app's native captcha sheet loads it from the bundle (docs/app/native-shell.md)
+      || name === 'app-config.json' // the public Supabase URL and keys the app's native session reads from its bundle
       || name === 'uaf-logo.jpg' // /projecte/'s credits: the Unió Anelles de la Flama logo
       || name === 'share/bou-tradicional-valls.jpg' // the Bou's share photo, once it is released
       || ['robots.txt', 'sitemap.xml', 'llms.txt', 'index.md', 'projecte/index.html', 'projecte/index.md'].includes(name); // tools/deploy/seo-pages.mjs + public/

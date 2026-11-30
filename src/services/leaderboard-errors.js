@@ -69,6 +69,7 @@ export function translated(error) {
   if (text.includes('leaderboard_owner_mismatch')) return f('session'); // the session changed under the request: not this owner's
   if (text.includes('leaderboard_auth_profile_missing')) return f('gone'); // before the generic auth check below
   if (text.includes('leaderboard_auth') || error?.status === 401 || /^(session_|refresh_token_|bad_jwt$|PGRST30[123]$)/.test(code)) return f('session');
+  if (code === 'unavailable') return f('unavailable');
   if (code === 'otp_expired') return f('code'); // a wrong or old code (GoTrue says the same for both)
   if (code === 'otp_disabled' || code === 'user_not_found') return f('noprofile'); // sign-in by code never creates a profile
   if (code === 'email_address_invalid' || code === 'validation_failed') return f('email');

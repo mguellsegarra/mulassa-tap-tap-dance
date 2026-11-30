@@ -45,6 +45,7 @@
     <string name="services_board_code">Il codice non è corretto o è scaduto. Richiedine uno nuovo.</string>
     <string name="services_board_email">Controlla l’indirizzo email.</string>
     <string name="services_board_rate_limit">Aspetta qualche secondo prima di riprovare.</string>
+    <string name="services_board_captcha_failed">Cloudflare non ha confermato la verifica. Riprova.</string>
     <string name="services_board_server">La classifica non funziona per un nostro errore. Riprova più tardi.</string>
     <string name="services_board_session">La sessione è scaduta. Riprova.</string>
     <string name="services_board_taken">Questo soprannome è già in uso. Provane un altro.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Operazione non riuscita. Riprova.</string>
     <string name="ui_profile_guest">Ospite</string>
     <string name="ui_profile_lead_codeSent">Ti abbiamo inviato un codice di 6 cifre a %1$s. Controlla anche lo spam.</string>
+    <string name="ui_profile_hint_email">Inserisci un indirizzo email come nome@esempio.it.</string>
+    <string name="ui_profile_lead_codeMaybe">Se %1$s è associato a un profilo, riceverai lì un codice di 6 cifre. Controlla anche lo spam.</string>
+    <string name="ui_profile_btn_resend">Invia di nuovo il codice</string>
+    <string name="ui_profile_btn_resendIn">Invia di nuovo tra %1$d s</string>
+    <string name="ui_profile_note_resent">Controlla di nuovo se hai ricevuto il codice.</string>
+    <string name="ui_profile_btn_changeMail">Cambia indirizzo email</string>
     <string name="ui_profile_signout_yes">Sì, esci dal profilo</string>
     <string name="ui_profile_title_create">Crea il profilo</string>
     <string name="ui_profile_title_link">Conferma l’email</string>

@@ -45,6 +45,7 @@
     <string name="services_board_code">Codul este greșit sau a expirat. Cere unul nou.</string>
     <string name="services_board_email">Verifică adresa de e-mail.</string>
     <string name="services_board_rate_limit">Așteaptă câteva secunde înainte să încerci din nou.</string>
+    <string name="services_board_captcha_failed">Cloudflare nu a confirmat verificarea. Încearcă din nou.</string>
     <string name="services_board_server">Clasamentul a eșuat din cauza unei erori de la noi. Încearcă mai târziu.</string>
     <string name="services_board_session">Sesiunea a expirat. Încearcă din nou.</string>
     <string name="services_board_taken">Această poreclă este deja folosită. Încearcă alta.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Nu s-a putut acum. Încearcă din nou.</string>
     <string name="ui_profile_guest">Oaspete</string>
     <string name="ui_profile_lead_codeSent">Ți-am trimis un cod de 6 cifre la %1$s. Verifică și dosarul spam.</string>
+    <string name="ui_profile_hint_email">Introdu o adresă de e-mail, de exemplu nume@exemplu.ro.</string>
+    <string name="ui_profile_lead_codeMaybe">Dacă adresa %1$s este asociată unui profil, vei primi acolo un cod de 6 cifre. Verifică și dosarul spam.</string>
+    <string name="ui_profile_btn_resend">Retrimite codul</string>
+    <string name="ui_profile_btn_resendIn">Retrimite peste %1$d s</string>
+    <string name="ui_profile_note_resent">Verifică din nou dacă ai primit codul.</string>
+    <string name="ui_profile_btn_changeMail">Schimbă adresa de e-mail</string>
     <string name="ui_profile_signout_yes">Da, deconectează-mă</string>
     <string name="ui_profile_title_create">Creează profilul</string>
     <string name="ui_profile_title_link">Confirmă e-mailul</string>

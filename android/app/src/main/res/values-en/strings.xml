@@ -52,6 +52,7 @@
     <string name="services_board_code">The code is incorrect or has expired. Request a new one.</string>
     <string name="services_board_email">Check your email address.</string>
     <string name="services_board_rate_limit">Wait a few seconds before trying again.</string>
+    <string name="services_board_captcha_failed">Cloudflare didn’t confirm verification. Try again.</string>
     <string name="services_board_server">The leaderboard failed because of an error on our side. Try again later.</string>
     <string name="services_board_session">Your session has expired. Try again.</string>
     <string name="services_board_taken">That nickname is taken. Try another.</string>
@@ -66,6 +67,12 @@
     <string name="ui_profile_failed">Couldn’t do that right now. Try again.</string>
     <string name="ui_profile_guest">Guest</string>
     <string name="ui_profile_lead_codeSent">We’ve sent a 6-digit code to %1$s. Check your spam folder too.</string>
+    <string name="ui_profile_hint_email">Enter an email address, for example name@example.com.</string>
+    <string name="ui_profile_lead_codeMaybe">If %1$s is linked to a profile, you’ll get a 6-digit code there. Check your spam folder too.</string>
+    <string name="ui_profile_btn_resend">Resend code</string>
+    <string name="ui_profile_btn_resendIn">Resend in %1$d s</string>
+    <string name="ui_profile_note_resent">Check your inbox again for the code.</string>
+    <string name="ui_profile_btn_changeMail">Change email address</string>
     <string name="ui_profile_signout_yes">Yes, sign out</string>
     <string name="ui_profile_title_create">Create profile</string>
     <string name="ui_profile_title_link">Confirm email</string>

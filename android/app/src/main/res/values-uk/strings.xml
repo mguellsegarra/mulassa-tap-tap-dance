@@ -45,6 +45,7 @@
     <string name="services_board_code">Код неправильний або вже недійсний. Запроси новий.</string>
     <string name="services_board_email">Перевір адресу електронної пошти.</string>
     <string name="services_board_rate_limit">Зачекай кілька секунд і спробуй ще раз.</string>
+    <string name="services_board_captcha_failed">Cloudflare не підтвердив перевірку. Спробуй ще раз.</string>
     <string name="services_board_server">Таблиця результатів не працює через нашу помилку. Спробуй пізніше.</string>
     <string name="services_board_session">Сеанс завершився. Спробуй ще раз.</string>
     <string name="services_board_taken">Цей псевдонім уже зайнятий. Спробуй інший.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Зараз не вдалося. Спробуй ще раз.</string>
     <string name="ui_profile_guest">Гість</string>
     <string name="ui_profile_lead_codeSent">Ми надіслали шестизначний код на %1$s. Перевір також теку зі спамом.</string>
+    <string name="ui_profile_hint_email">Введи адресу електронної пошти, наприклад name@example.ua.</string>
+    <string name="ui_profile_lead_codeMaybe">Якщо з адресою %1$s пов’язано профіль, на цю адресу надійде шестизначний код. Перевір також теку зі спамом.</string>
+    <string name="ui_profile_btn_resend">Надіслати код ще раз</string>
+    <string name="ui_profile_btn_resendIn">Надіслати через %1$d с</string>
+    <string name="ui_profile_note_resent">Перевір ще раз, чи надійшов лист із кодом.</string>
+    <string name="ui_profile_btn_changeMail">Змінити адресу пошти</string>
     <string name="ui_profile_signout_yes">Так, вийти</string>
     <string name="ui_profile_title_create">Створи профіль</string>
     <string name="ui_profile_title_link">Підтвердь пошту</string>

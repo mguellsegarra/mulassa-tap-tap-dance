@@ -42,6 +42,12 @@
     <string name="ui_profile_lead_link">El teu nom, per sempre i amb la marca blava.</string>
     <string name="ui_profile_btn_sendCode">Envia el codi</string>
     <string name="ui_profile_lead_codeSent">T’hem enviat un codi de 6 xifres a %1$s. Mira també la carpeta de correu brossa.</string>
+    <string name="ui_profile_hint_email">Escriu una adreça de correu com ara nom@exemple.cat.</string>
+    <string name="ui_profile_lead_codeMaybe">Si tens un perfil amb l’adreça %1$s, hi rebràs un codi de 6 xifres. Mira també el correu brossa.</string>
+    <string name="ui_profile_btn_resend">Torna a enviar el codi</string>
+    <string name="ui_profile_btn_resendIn">Reenvia’l d’aquí a %1$d s</string>
+    <string name="ui_profile_note_resent">Torna a mirar si t’ha arribat el codi.</string>
+    <string name="ui_profile_btn_changeMail">Canvia l’adreça</string>
     <string name="ui_profile_btn_checkCode">Comprova el codi</string>
     <string name="ui_profile_lead_codeOther">Aquest correu ja és d’un altre perfil. Si hi entres amb el codi que enviarem a %1$s, %2$s i els seus resultats s’esborraran per sempre. Per posar un altre correu, cancel·la.</string>
     <string name="ui_profile_title_recover">Recupera el perfil</string>
@@ -70,6 +76,7 @@
     <string name="services_board_email">Revisa l’adreça de correu.</string>
     <string name="services_board_session">La sessió ha caducat. Torna-ho a provar.</string>
     <string name="services_board_rate_limit">Espera uns segons abans de tornar-ho a provar.</string>
+    <string name="services_board_captcha_failed">Cloudflare no ha confirmat la verificació. Torna-ho a provar.</string>
     <string name="services_board_server">La classificació ha fallat per un error nostre. Torna-ho a provar més tard.</string>
     <string name="services_board_unavailable">No s’ha pogut connectar amb la classificació. Revisa la connexió i torna-ho a provar.</string>
     <string name="launcher_account_create">Crea el teu perfil</string>

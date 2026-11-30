@@ -45,6 +45,7 @@
     <string name="services_board_code">O código está incorreto ou expirou. Pede um novo.</string>
     <string name="services_board_email">Confirma o endereço de e-mail.</string>
     <string name="services_board_rate_limit">Espera uns segundos antes de tentares outra vez.</string>
+    <string name="services_board_captcha_failed">A Cloudflare não confirmou a verificação. Tenta outra vez.</string>
     <string name="services_board_server">A classificação falhou por um erro nosso. Tenta mais tarde.</string>
     <string name="services_board_session">A sessão expirou. Tenta outra vez.</string>
     <string name="services_board_taken">Esta alcunha já tem dono. Tenta outra.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Não foi possível agora. Tenta outra vez.</string>
     <string name="ui_profile_guest">Convidado</string>
     <string name="ui_profile_lead_codeSent">Enviámos um código de 6 dígitos para %1$s. Verifica também a pasta de spam.</string>
+    <string name="ui_profile_hint_email">Introduz um endereço de e-mail como nome@exemplo.pt.</string>
+    <string name="ui_profile_lead_codeMaybe">Se %1$s estiver associado a um perfil, receberás um código de 6 dígitos nesse endereço. Verifica também a pasta de spam.</string>
+    <string name="ui_profile_btn_resend">Reenviar código</string>
+    <string name="ui_profile_btn_resendIn">Reenviar daqui a %1$d s</string>
+    <string name="ui_profile_note_resent">Verifica outra vez se recebeste o código.</string>
+    <string name="ui_profile_btn_changeMail">Alterar endereço de e-mail</string>
     <string name="ui_profile_signout_yes">Sim, terminar a sessão</string>
     <string name="ui_profile_title_create">Cria o teu perfil</string>
     <string name="ui_profile_title_link">Confirma o e-mail</string>

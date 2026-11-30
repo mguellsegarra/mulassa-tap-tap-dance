@@ -45,6 +45,7 @@
     <string name="services_board_code">Kodea okerra da edo iraungi da. Eskatu berria.</string>
     <string name="services_board_email">Begiratu helbide elektronikoa.</string>
     <string name="services_board_rate_limit">Itxaron segundo batzuk berriro saiatu aurretik.</string>
+    <string name="services_board_captcha_failed">Cloudflare zerbitzuak ez du egiaztapena baieztatu. Saiatu berriro.</string>
     <string name="services_board_server">Sailkapenak huts egin du gure akats batengatik. Saiatu geroago.</string>
     <string name="services_board_session">Saioa iraungi da. Saiatu berriro.</string>
     <string name="services_board_taken">Goitizen hori beste norbaitena da. Probatu beste bat.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Orain ezin izan da egin. Saiatu berriro.</string>
     <string name="ui_profile_guest">Gonbidatua</string>
     <string name="ui_profile_lead_codeSent">6 zifrako kodea bidali dizugu helbide honetara: %1$s. Begiratu spam karpeta ere.</string>
+    <string name="ui_profile_hint_email">Idatzi helbide elektroniko bat, adibidez: izena@adibidea.eus.</string>
+    <string name="ui_profile_lead_codeMaybe">%1$s helbidea profil bati lotuta badago, 6 zifrako kodea jasoko duzu bertan. Begiratu spam karpeta ere.</string>
+    <string name="ui_profile_btn_resend">Bidali kodea berriro</string>
+    <string name="ui_profile_btn_resendIn">Bidali berriro %1$d s barru</string>
+    <string name="ui_profile_note_resent">Begiratu berriro kodea iritsi zaizun.</string>
+    <string name="ui_profile_btn_changeMail">Aldatu helbide elektronikoa</string>
     <string name="ui_profile_signout_yes">Bai, itxi saioa</string>
     <string name="ui_profile_title_create">Sortu profila</string>
     <string name="ui_profile_title_link">Baieztatu posta</string>

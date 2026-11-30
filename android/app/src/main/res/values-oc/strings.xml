@@ -45,6 +45,7 @@
     <string name="services_board_code">Eth còdi non ei corrècte o a caducat. Demana-ne un de nau.</string>
     <string name="services_board_email">Revisa era adreça de corrèu.</string>
     <string name="services_board_rate_limit">Demora uns segons abans de tornar-ac a provar.</string>
+    <string name="services_board_captcha_failed">Cloudflare non a confirmat era verificacion. Torna-ac a provar.</string>
     <string name="services_board_server">Era classificacion a falhat per un error nòste. Torna-ac a provar mès tard.</string>
     <string name="services_board_session">Era session a caducat. Torna-ac a provar.</string>
     <string name="services_board_taken">Aguest subernòm ja ei de bèth un. Pròva-ne un aute.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Ara madeish non s’a pogut. Torna-ac a provar.</string>
     <string name="ui_profile_guest">Convidat</string>
     <string name="ui_profile_lead_codeSent">T’auem enviat un còdi de 6 chifres a %1$s. Guarda tanben era carpeta de corrèu lord.</string>
+    <string name="ui_profile_hint_email">Escriu ua adreça de corrèu coma nom@exemple.cat.</string>
+    <string name="ui_profile_lead_codeMaybe">Se i a un perfil damb era adreça %1$s, i receberàs un còdi de 6 chifres. Guarda tanben era carpeta de corrèu lord.</string>
+    <string name="ui_profile_btn_resend">Torna a enviar eth còdi</string>
+    <string name="ui_profile_btn_resendIn">Torna a enviar en %1$d s</string>
+    <string name="ui_profile_note_resent">Torna a guardar s’as recebut eth còdi.</string>
+    <string name="ui_profile_btn_changeMail">Càmbia era adreça</string>
     <string name="ui_profile_signout_yes">Òc, barra era session</string>
     <string name="ui_profile_title_create">Crea eth perfil</string>
     <string name="ui_profile_title_link">Confirma eth corrèu</string>

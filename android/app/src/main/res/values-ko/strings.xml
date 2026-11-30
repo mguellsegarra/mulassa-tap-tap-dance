@@ -45,6 +45,7 @@
     <string name="services_board_code">코드가 틀렸거나 만료됐어요. 새 코드를 요청해요.</string>
     <string name="services_board_email">이메일 주소를 확인해요.</string>
     <string name="services_board_rate_limit">몇 초 뒤에 다시 해봐요.</string>
+    <string name="services_board_captcha_failed">Cloudflare에서 인증을 확인하지 못했어요. 다시 해봐요.</string>
     <string name="services_board_server">저희 쪽 오류로 순위표에 문제가 생겼어요. 나중에 다시 해봐요.</string>
     <string name="services_board_session">세션이 만료됐어요. 다시 해봐요.</string>
     <string name="services_board_taken">이미 쓰는 별명이에요. 다른 별명을 골라요.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">지금은 처리하지 못했어요. 다시 해봐요.</string>
     <string name="ui_profile_guest">게스트</string>
     <string name="ui_profile_lead_codeSent">%1$s로 6자리 코드를 보냈어요. 스팸함도 확인해요.</string>
+    <string name="ui_profile_hint_email">이메일 주소를 입력해 주세요(예: name@example.kr).</string>
+    <string name="ui_profile_lead_codeMaybe">%1$s에 연결된 프로필이 있으면 이 주소로 6자리 코드가 도착해요. 스팸함도 확인해 주세요.</string>
+    <string name="ui_profile_btn_resend">코드 다시 보내기</string>
+    <string name="ui_profile_btn_resendIn">%1$d초 후 다시 보내기</string>
+    <string name="ui_profile_note_resent">코드가 도착했는지 메일함을 다시 확인해 주세요.</string>
+    <string name="ui_profile_btn_changeMail">이메일 주소 변경</string>
     <string name="ui_profile_signout_yes">네, 로그아웃해요</string>
     <string name="ui_profile_title_create">프로필 만들기</string>
     <string name="ui_profile_title_link">이메일 인증</string>

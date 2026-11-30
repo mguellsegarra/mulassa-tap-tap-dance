@@ -45,6 +45,7 @@
     <string name="services_board_code">O código non é correcto ou caducou. Pide un novo.</string>
     <string name="services_board_email">Revisa o enderezo de correo.</string>
     <string name="services_board_rate_limit">Agarda uns segundos antes de tentalo de novo.</string>
+    <string name="services_board_captcha_failed">Cloudflare non confirmou a verificación. Téntao de novo.</string>
     <string name="services_board_server">A clasificación fallou por un erro noso. Téntao máis tarde.</string>
     <string name="services_board_session">A sesión caducou. Téntao de novo.</string>
     <string name="services_board_taken">Este alcume xa ten dono. Proba outro.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Agora mesmo non se puido. Téntao de novo.</string>
     <string name="ui_profile_guest">Convidado</string>
     <string name="ui_profile_lead_codeSent">Enviámosche un código de 6 cifras a %1$s. Mira tamén o cartafol de correo lixo.</string>
+    <string name="ui_profile_hint_email">Escribe un enderezo de correo como nome@exemplo.gal.</string>
+    <string name="ui_profile_lead_codeMaybe">Se hai un perfil co enderezo %1$s, recibirás alí un código de 6 cifras. Mira tamén o cartafol de correo lixo.</string>
+    <string name="ui_profile_btn_resend">Volve enviar o código</string>
+    <string name="ui_profile_btn_resendIn">Volve envialo en %1$d s</string>
+    <string name="ui_profile_note_resent">Mira de novo se che chegou o código.</string>
+    <string name="ui_profile_btn_changeMail">Cambia o enderezo</string>
     <string name="ui_profile_signout_yes">Si, pecha a sesión</string>
     <string name="ui_profile_title_create">Crea o perfil</string>
     <string name="ui_profile_title_link">Confirma o correo</string>

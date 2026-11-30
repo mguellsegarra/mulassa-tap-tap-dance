@@ -45,6 +45,7 @@
     <string name="services_board_code">Der Code ist falsch oder abgelaufen. Fordere einen neuen an.</string>
     <string name="services_board_email">Prüfe die E-Mail-Adresse.</string>
     <string name="services_board_rate_limit">Warte ein paar Sekunden und versuch’s noch mal.</string>
+    <string name="services_board_captcha_failed">Cloudflare hat die Prüfung nicht bestätigt. Versuch’s noch mal.</string>
     <string name="services_board_server">Die Rangliste ist wegen eines Fehlers bei uns ausgefallen. Versuch’s später noch mal.</string>
     <string name="services_board_session">Die Sitzung ist abgelaufen. Versuch’s noch mal.</string>
     <string name="services_board_taken">Dieser Spitzname ist schon vergeben. Versuch einen anderen.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Das hat gerade nicht geklappt. Versuch’s noch mal.</string>
     <string name="ui_profile_guest">Gast</string>
     <string name="ui_profile_lead_codeSent">Ein Code mit 6 Ziffern ist unterwegs an %1$s. Schau auch im Spam nach.</string>
+    <string name="ui_profile_hint_email">Gib eine E-Mail-Adresse ein, zum Beispiel name@beispiel.de.</string>
+    <string name="ui_profile_lead_codeMaybe">Wenn %1$s zu einem Profil gehört, bekommst du dort einen 6-stelligen Code. Schau auch im Spam nach.</string>
+    <string name="ui_profile_btn_resend">Code erneut senden</string>
+    <string name="ui_profile_btn_resendIn">Erneut senden in %1$d s</string>
+    <string name="ui_profile_note_resent">Schau noch einmal nach, ob der Code angekommen ist.</string>
+    <string name="ui_profile_btn_changeMail">E-Mail-Adresse ändern</string>
     <string name="ui_profile_signout_yes">Ja, abmelden</string>
     <string name="ui_profile_title_create">Profil anlegen</string>
     <string name="ui_profile_title_link">E-Mail bestätigen</string>

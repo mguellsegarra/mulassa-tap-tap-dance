@@ -26,7 +26,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
-internal class Unavailable : Exception("Session unavailable")
+internal class Unavailable(val status: Int? = null) : Exception("Session unavailable")
 internal class Storage : Exception("Session write failed")
 internal class Superseded : Exception("Account changed")
 internal class AuthRejected(val status: Int, val code: String? = null) : Exception("Authentication rejected")
@@ -211,7 +211,7 @@ internal class SessionOwner(private val url: String, private val key: String, pr
     catch (e: Storage) { throw e }
     catch (e: Superseded) { throw e }
     catch (e: RestException) {
-        if (e.statusCode !in 400..499) throw Unavailable()
+        if (e.statusCode !in 400..499) throw Unavailable(e.statusCode)
         val body = runCatching { json.parseToJsonElement(e.response.bodyAsText()) as? JsonObject }.getOrNull()
         val code = (body?.get("error_code") as? JsonPrimitive)?.content
             ?: (body?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content

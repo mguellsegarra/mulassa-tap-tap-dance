@@ -45,6 +45,7 @@
     <string name="services_board_code">コードが違うか、有効期限が切れています。新しいコードを送ってね。</string>
     <string name="services_board_email">メールアドレスを確認してね。</string>
     <string name="services_board_rate_limit">数秒待ってからもう一度試してね。</string>
+    <string name="services_board_captcha_failed">Cloudflareの確認が完了しませんでした。もう一度試してね。</string>
     <string name="services_board_server">こちらのエラーでランキングが使えません。あとでもう一度試してね。</string>
     <string name="services_board_session">セッションの期限が切れました。もう一度試してね。</string>
     <string name="services_board_taken">このニックネームは使用済みです。別の名前を試してね。</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">今はできませんでした。もう一度試してね。</string>
     <string name="ui_profile_guest">ゲスト</string>
     <string name="ui_profile_lead_codeSent">%1$sに6桁のコードを送りました。迷惑メールフォルダーも確認してね。</string>
+    <string name="ui_profile_hint_email">メールアドレスを入力してね（例：name@example.jp）。</string>
+    <string name="ui_profile_lead_codeMaybe">%1$sがプロフィールに登録されていれば、このアドレスに6桁のコードが届くよ。迷惑メールフォルダーも確認してね。</string>
+    <string name="ui_profile_btn_resend">コードを再送信</string>
+    <string name="ui_profile_btn_resendIn">あと%1$d秒で再送信</string>
+    <string name="ui_profile_note_resent">コードが届いたか、もう一度確認してね。</string>
+    <string name="ui_profile_btn_changeMail">メールアドレスを変更</string>
     <string name="ui_profile_signout_yes">はい、ログアウト</string>
     <string name="ui_profile_title_create">プロフィールを作成</string>
     <string name="ui_profile_title_link">メールを認証</string>

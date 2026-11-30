@@ -45,6 +45,7 @@
     <string name="services_board_code">Код неверный или устарел. Запроси новый.</string>
     <string name="services_board_email">Проверь адрес почты.</string>
     <string name="services_board_rate_limit">Подожди несколько секунд и попробуй снова.</string>
+    <string name="services_board_captcha_failed">Cloudflare не подтвердил проверку. Попробуй ещё раз.</string>
     <string name="services_board_server">Рейтинг не работает из-за нашей ошибки. Попробуй позже.</string>
     <string name="services_board_session">Сеанс истёк. Попробуй ещё раз.</string>
     <string name="services_board_taken">Этот ник уже занят. Попробуй другой.</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">Сейчас не получилось. Попробуй ещё раз.</string>
     <string name="ui_profile_guest">Гость</string>
     <string name="ui_profile_lead_codeSent">Код из 6 цифр отправлен на %1$s. Проверь также папку «Спам».</string>
+    <string name="ui_profile_hint_email">Введи адрес электронной почты, например name@example.ru.</string>
+    <string name="ui_profile_lead_codeMaybe">Если к адресу %1$s привязан профиль, на этот адрес придёт код из 6 цифр. Проверь также папку «Спам».</string>
+    <string name="ui_profile_btn_resend">Отправить код ещё раз</string>
+    <string name="ui_profile_btn_resendIn">Отправить через %1$d с</string>
+    <string name="ui_profile_note_resent">Проверь ещё раз, пришло ли письмо с кодом.</string>
+    <string name="ui_profile_btn_changeMail">Изменить адрес почты</string>
     <string name="ui_profile_signout_yes">Да, выйти</string>
     <string name="ui_profile_title_create">Создай профиль</string>
     <string name="ui_profile_title_link">Подтверди почту</string>

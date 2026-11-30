@@ -45,6 +45,7 @@
     <string name="services_board_code">验证码不正确或已过期，请重新获取。</string>
     <string name="services_board_email">请检查邮箱地址。</string>
     <string name="services_board_rate_limit">请等几秒再试。</string>
+    <string name="services_board_captcha_failed">Cloudflare未确认验证，请重试。</string>
     <string name="services_board_server">我们这边出了问题，排行榜暂时出错，请稍后重试。</string>
     <string name="services_board_session">登录已过期，请重试。</string>
     <string name="services_board_taken">这个昵称已经有人用了，换一个吧。</string>
@@ -59,6 +60,12 @@
     <string name="ui_profile_failed">暂时操作失败，请重试。</string>
     <string name="ui_profile_guest">访客</string>
     <string name="ui_profile_lead_codeSent">6位验证码已发到%1$s，也看看垃圾邮件文件夹。</string>
+    <string name="ui_profile_hint_email">请输入邮箱地址，例如 name@example.cn。</string>
+    <string name="ui_profile_lead_codeMaybe">如果%1$s已关联档案，你就会在这个邮箱收到6位验证码。也看看垃圾邮件文件夹。</string>
+    <string name="ui_profile_btn_resend">重新发送验证码</string>
+    <string name="ui_profile_btn_resendIn">%1$d秒后可重新发送</string>
+    <string name="ui_profile_note_resent">再看看邮箱里有没有收到验证码。</string>
+    <string name="ui_profile_btn_changeMail">更改邮箱地址</string>
     <string name="ui_profile_signout_yes">退出登录</string>
     <string name="ui_profile_title_create">创建档案</string>
     <string name="ui_profile_title_link">验证邮箱</string>

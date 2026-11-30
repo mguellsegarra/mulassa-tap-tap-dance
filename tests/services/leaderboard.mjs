@@ -249,10 +249,10 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   await assert.rejects(createLeaderboardService({ configured: true, publishingEnabled: false, captchaRequired: false, getClient: async () => c }).syncStats({ device: 'd', buckets: {}, days: [] }), { code: 'disabled' });
 }
 // publishing sends exactly the eight parameters of the production RPC: no p_notice, the raw alias; and tells the stats layer
-{ const log = [], events = []; let session = { user: { id: 'u-9' } };
+{ const log = [], events = [], invoked = []; let session = { access_token: 'jwt-u9', user: { id: 'u-9' } };
   const c = { auth: { getSession: async () => ({ data: { session } }), signOut: async () => { session = null; return { error: null }; }, verifyOtp: async () => ({ error: null }) },
     rpc: async (name, args) => { log.push([name, args]); return { data: name === 'submit_result' ? [{ improved: true, quality: 90, score: 54321 }] : 'Novell' }; },
-    functions: { invoke: async () => ({ data: { deleted: true } }) } };
+    functions: { invoke: async (...a) => { invoked.push(a); return { data: { deleted: true } }; } } };
   const svc = createLeaderboardService({ configured: true, publishingEnabled: true, captchaRequired: false, getClient: async () => c });
   svc.onAccount(e => events.push(e));
   await svc.publish(clean, 'Ànec');
@@ -261,6 +261,12 @@ await assert.rejects(absent.listAll(),{code:'disabled'});
   await svc.createProfile('Novell'); await svc.verifyCode('a@b.cat', '123456', 'email');
   assert.deepEqual(events, [{ type: 'changed' }, { type: 'changed' }, { type: 'changed' }]);
   events.length = 0; await svc.deleteProfile(); assert.deepEqual(events, [{ type: 'gone', userId: 'u-9' }, { type: 'changed' }], 'a deleted profile takes its statistics');
+  assert.deepEqual(invoked, [['delete-player', { body: {}, headers: { Authorization: 'Bearer jwt-u9' } }]], 'the account read, never whatever the SDK holds later');
+  // another tab switched profiles while the deletion was on its way: the server deleted u-9; the other profile stays signed in
+  session = { access_token: 'jwt-u9', user: { id: 'u-9' } }; c.functions.invoke = async () => { session = { access_token: 'jwt-b', user: { id: 'b' } }; return { data: { deleted: true } }; };
+  await svc.deleteProfile(); assert.equal(session?.user.id, 'b', 'only the deleted account is left');
+  session = { user: { id: 'u-9' } }; invoked.length = 0; c.functions.invoke = async (...a) => { invoked.push(a); return { data: { deleted: true } }; };
+  await assert.rejects(svc.deleteProfile(), { code: 'session' }); assert.deepEqual(invoked, [], 'no token, no deletion');
   const failing = createLeaderboardService({ configured: true, publishingEnabled: true, captchaRequired: false, getClient: async () => ({ ...c, rpc: async () => ({ data: null, error: { message: 'leaderboard_rate_limit' } }) }) });
   let heard = 0; failing.onAccount(() => heard++); session = { user: {} };
   await assert.rejects(failing.createProfile('Novell'), { code: 'rate_limit' }); assert.equal(heard, 0, 'a failed write changes nothing');

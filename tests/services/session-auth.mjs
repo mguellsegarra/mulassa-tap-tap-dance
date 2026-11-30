@@ -13,13 +13,18 @@ const offenders = [...files('src'), ...files('packages/plassa/src')]
   .filter(f => !f.endsWith('services/session-auth.js'))
   .filter(f => /\.auth\??\.\w/.test(readFileSync(join(root, f), 'utf8')));
 assert.deepEqual(offenders, [], 'supabase.auth is only touched in services/session-auth.js');
+// nor reads a raw supabase-js session: callers get the adapter's snapshot, which the native shell can answer too
+const rawReaders = [...files('src'), ...files('packages/plassa/src')]
+  .filter(f => !f.endsWith('services/session-auth.js') && !f.includes('/dev/'))
+  .filter(f => /access_token|\.session\??\.user/.test(readFileSync(join(root, f), 'utf8')));
+assert.deepEqual(rawReaders, [], 'raw sessions are read only in services/session-auth.js');
 
 // 2. Each method asks supabase-js exactly what the callers asked before the adapter
 const calls = [];
-const record = name => (...args) => { calls.push([name, ...args]); return { data: name, error: null }; };
+const record = name => (...args) => { calls.push([name, ...args]); return name === 'getSession' ? Promise.resolve({ data: { session: null }, error: null }) : { data: name, error: null }; };
 const auth = Object.fromEntries(['getSession', 'onAuthStateChange', 'signInAnonymously', 'signOut', 'updateUser', 'signInWithOtp', 'verifyOtp', 'getUser'].map(n => [n, record(n)]));
 const s = sessionAuth({ auth });
-assert.deepEqual(s.current(), { data: 'getSession', error: null }, 'the result comes back as supabase-js gives it');
+assert.equal(await s.snapshot(), null, 'no session: no account');
 const listener = () => {};
 assert.equal(s.watch(listener), true);
 s.signInAnonymously('tok');
@@ -39,4 +44,17 @@ assert.deepEqual(calls, [
   ['getUser', 'jwt'],
 ]);
 assert.equal(sessionAuth({}).watch(listener), false, 'a client that cannot tell is asked again next time');
+
+// 3. The snapshot: one plain value per instant, the address only once confirmed, errors thrown (never read as signed out)
+const one = session => sessionAuth({ auth: { getSession: async () => ({ data: { session }, error: null }) } }).snapshot();
+assert.deepEqual(await one({ access_token: 'jwt', user: { id: 'u1', is_anonymous: true, email: 'new@b.cat' } }),
+  { userId: 'u1', token: 'jwt', anonymous: true, email: '' }, 'a pending address is not the profile\'s');
+assert.deepEqual(await one({ access_token: 'jwt', user: { id: 'u2', email: 'a@b.cat', email_confirmed_at: '2026-11-30T10:00:00Z' } }),
+  { userId: 'u2', token: 'jwt', anonymous: false, email: 'a@b.cat' });
+const unread = sessionAuth({ auth: { getSession: async () => ({ data: { session: null }, error: new Error('storage') }) } });
+await assert.rejects(unread.snapshot(), /storage/);
+assert.equal(await unread.snapshot({ lenient: true }), null, 'lenient: an error the SDK reports reads as no session');
+await assert.rejects(sessionAuth({ auth: { getSession: async () => { throw new Error('crash'); } } }).snapshot({ lenient: true }), /crash/, 'a rejected read is never a sign-out');
+assert.deepEqual(await sessionAuth({ auth: { signInAnonymously: async () => ({ data: { session: { access_token: 'g', user: { id: 'g1', is_anonymous: true } } }, error: null }) } }).signInAnonymously('t'),
+  { userId: 'g1', token: 'g', anonymous: true, email: '' }, 'a new guest comes back as a snapshot');
 console.log('session adapter: the only door to supabase auth, same calls as before ok');

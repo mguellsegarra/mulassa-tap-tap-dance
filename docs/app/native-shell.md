@@ -40,6 +40,18 @@ break even the board reads. So, before the app switches clients, every web calle
 `signOut()`. On the web it wraps supabase-js auth as today; in the app it calls the native plugin and the client
 is built with `accessToken: () => adapter.token()`. RPCs and edge functions stay in supabase-js.
 
+Built so far (30 Nov 2026): `src/services/session-auth.js` `snapshot()` → `{ userId, token, anonymous, email }` or null,
+the only reader of a raw session (`tests/services/session-auth.mjs` scans for `access_token` and `.session.user`); every
+edge-function call pins its bearer from one snapshot, and the abandoned-guest cleanup keeps the PREVIOUS guest's token
+(`delete-player` deletes whoever the bearer is). Generation and `publicId` come with the native backend (phase 3).
+
+Native session owner, built and dormant (30 Nov 2026; nothing creates it until phase 3): iOS `ios/App/MulassaSession`
+(supabase-swift 2.55.8 Auth, Keychain, `swift test`), Android `android/.../games/session` (supabase-kt auth-kt 3.6.0, the
+newest that builds on Kotlin 2.2.20 / AGP 8.13 / SDK 36; Keystore AES-GCM, excluded from backup; JUnit). Both follow
+the same outcomes: only an explicit GoTrue refresh rejection clears a session; one refresh in flight that every caller
+joins; a result for another generation or user is discarded; any sign-in closes the migration in the same write;
+an unreadable record starts empty and flags `unrecoverable`; sign-out is local first and never waits on the network.
+
 ### 2. One native session owner
 One process-level owner (supabase-swift / supabase-kt), serialized refresh, atomic secure persistence (Keychain /
 encrypted store); a refresh that finishes after a sign-out or account switch is discarded. `token()` returns `null`

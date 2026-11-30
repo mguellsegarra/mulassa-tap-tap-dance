@@ -16,13 +16,12 @@ export function codeSignIn({ write, emit, captchaRequired }) {
       const mail = cleanEmail(email);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) throw fail('email');
       return write(async c => {
-        const { data, error } = await sessionAuth(c).current();
-        if (error) throw error;
-        if (data.session && !signIn) {
+        const now = await sessionAuth(c).snapshot();
+        if (now && !signIn) {
           const up = await sessionAuth(c).changeEmail(mail);
           if (!up.error) return { type: 'email_change' };
           if (up.error.code !== 'email_exists') throw up.error;
-          return { type: 'exists', guest: data.session.user?.is_anonymous ? data.session.user.id : null }; // the profile it would leave
+          return { type: 'exists', guest: now.anonymous ? now.userId : null }; // the profile it would leave
         }
         if (captchaRequired && !captchaToken) throw fail('captcha');
         const { error: otpError } = await sessionAuth(c).sendSignInCode(mail, captchaToken);
@@ -37,16 +36,16 @@ export function codeSignIn({ write, emit, captchaRequired }) {
       if (token.length !== 6 || !['email', 'email_change'].includes(type)) throw fail('code');
       let left = null;
       const out = await write(async c => {
-        const before = type === 'email' && leave ? (await sessionAuth(c).current()).data?.session : null;
+        const before = type === 'email' && leave ? await sessionAuth(c).snapshot({ lenient: true }) : null;
         const { data, error } = await sessionAuth(c).verifyCode(mail, token, type);
         if (error) throw error;
         // another tab may have switched this browser, or confirmed that guest meanwhile: the server's answer for its own token
         // decides (shortcut: checked just before the call, so a confirmation in the same instant still loses; a server-side
         // guest-only delete would close it)
-        if (before?.access_token && before.user?.id === leave && data?.user?.id !== leave) try {
-          const now = (await sessionAuth(c).userOf(before.access_token)).data?.user;
+        if (before?.token && before.userId === leave && data?.user?.id !== leave) try {
+          const now = (await sessionAuth(c).userOf(before.token)).data?.user;
           if (now?.id === leave && now.is_anonymous) {
-            const d = await c.functions.invoke('delete-player', { body: {}, headers: { Authorization: `Bearer ${before.access_token}` } });
+            const d = await c.functions.invoke('delete-player', { body: {}, headers: { Authorization: `Bearer ${before.token}` } });
             if (!d.error && d.data?.deleted) left = leave;
           }
         } catch { /* it stays as before: idle until purged */ }

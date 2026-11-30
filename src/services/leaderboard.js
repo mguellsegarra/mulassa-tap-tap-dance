@@ -38,21 +38,13 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
     finally { writing = false; }
   }
   async function session(c, captchaToken) {
-    const { data, error } = await sessionAuth(c).current();
-    if (error) throw error;
-    if (data.session) return data.session;
+    const now = await sessionAuth(c).snapshot();
+    if (now) return now;
     if (captchaRequired && !captchaToken) throw fail('captcha');
-    const signed = await sessionAuth(c).signInAnonymously(captchaToken);
-    if (signed.error) throw signed.error;
-    if (!signed.data.session) throw fail('session');
-    return signed.data.session;
+    if (!(await sessionAuth(c).signInAnonymously(captchaToken))) throw fail('session');
   }
   // an existing session only (reads and the stats sync never create a player)
-  async function signedIn(c) {
-    const { data, error } = await sessionAuth(c).current();
-    if (error) throw error;
-    return data.session;
-  }
+  const signedIn = c => sessionAuth(c).snapshot();
   async function rpc(c, name, args) {
     const { data, error, status } = await c.rpc(name, args);
     if (error) { if (error.status === undefined) try { error.status = status; } catch { /* frozen: no status */ } throw error; }
@@ -66,7 +58,7 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
       const text = String(error?.message ?? '');
       if (text.includes('leaderboard_auth')) {
         let userId = null;
-        try { userId = (await sessionAuth(c).current()).data?.session?.user?.id ?? null; } catch { /* the id is only for the stats layer */ }
+        try { userId = (await sessionAuth(c).snapshot())?.userId ?? null; } catch { /* the id is only for the stats layer */ }
         if (text.includes('leaderboard_auth_required')) try { await sessionAuth(c).signOut(); } catch { /* the retry reports it */ }
         if (userId) emit({ type: 'gone', userId });
       }
@@ -131,15 +123,12 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
     },
     async identity() {
       try {
-        const c = await client(), { data, error } = await sessionAuth(c).current();
-        if (error) throw error;
-        // the address only once Supabase Auth confirmed it (a pending change is not the profile's)
-        const user = data.session?.user;
-        return { hasSession: !!data.session, persistent: c.mulassaPersistentStorage !== false, email: (user?.email_confirmed_at && user.email) || '' };
+        const c = await client(), now = await sessionAuth(c).snapshot();
+        return { hasSession: !!now, persistent: c.mulassaPersistentStorage !== false, email: now?.email ?? '' };
       } catch (error) { throw translated(error); }
     },
     // The token the Bústia's Worker checks with Supabase Auth; an existing session only.
-    async accessToken() { try { return (await signedIn(await client()))?.access_token ?? ''; } catch { return ''; } },
+    async accessToken() { try { return (await signedIn(await client()))?.token ?? ''; } catch { return ''; } },
     async figureHearts() {
       try { return ((await rpc(await client(), 'get_figure_hearts')) ?? []).map(r => ({ figure: r.figure_id, hearts: Number(r.hearts), mine: r.mine === true })); }
       catch (error) { throw translated(error); }
@@ -150,7 +139,7 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
     },
     // The session's user id: the owner of this device's stats (src/services/stats-sync.js). Never shown, never sent anywhere else.
     async ownerId() {
-      try { return (await signedIn(await client()))?.user?.id ?? null; } catch (error) { throw translated(error); }
+      try { return (await signedIn(await client()))?.userId ?? null; } catch (error) { throw translated(error); }
     },
     // Publish a result. The server publishes under the stored name and ignores the alias of an existing profile that is not
     // released: renaming is createProfile's (update_alias). The alias counts for a first publication or a released profile.
@@ -219,13 +208,15 @@ export function createLeaderboardService({ configured, publishingEnabled, captch
       writing = true;
       let userId;
       try {
-        const c = await client(), { data, error } = await sessionAuth(c).current();
-        if (error) throw error;
-        if (!data.session) throw fail('session');
-        userId = data.session.user?.id;
-        const deleted = await c.functions.invoke('delete-player', { body: {} });
+        const c = await client(), now = await sessionAuth(c).snapshot();
+        if (!now?.token) throw fail('session');
+        userId = now.userId;
+        // pinned to the account just read: the function deletes whoever the bearer is
+        const deleted = await c.functions.invoke('delete-player', { body: {}, headers: { Authorization: `Bearer ${now.token}` } });
         if (deleted.error || !deleted.data?.deleted) throw deleted.error ?? fail('unavailable');
-        await sessionAuth(c).signOut();
+        // leave it only if it is still this browser's: another tab may have switched to another profile meanwhile
+        const after = await sessionAuth(c).snapshot().catch(() => null);
+        if (!after || after.userId === userId) await sessionAuth(c).signOut();
       } catch (error) { throw translated(error); }
       finally { writing = false; }
       if (userId) emit({ type: 'gone', userId }); // decision 31: its statistics go too

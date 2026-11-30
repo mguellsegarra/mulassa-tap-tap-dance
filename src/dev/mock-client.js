@@ -37,7 +37,7 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
     const kind = world.me ? 'verified' : account;
     if (!kind || kind === 'new') return;
     const verified = kind.startsWith('verified');
-    session = { user: { id: 'prova', ...(verified && { email: MAIL, email_confirmed_at: '2026-10-01T10:00:00Z' }) } };
+    session = { access_token: 'mock', user: { id: 'prova', ...(verified && { email: MAIL, email_confirmed_at: '2026-10-01T10:00:00Z' }) } };
     if (world.me) {
       self = { alias: 'ProvaRetall', publicId: SELF_ID, released: false, verified: true };
       entryOf(world.open, 'mulassa-v3', world.me);
@@ -194,7 +194,7 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
     mulassaPersistentStorage: true,
     auth: {
       async getSession() { return { data: { session }, error: null }; },
-      async signInAnonymously() { await wait(); session = { user: { id: 'prova' } }; return { data: { session }, error: null }; },
+      async signInAnonymously() { await wait(); session = { access_token: 'mock', user: { id: 'prova' } }; return { data: { session }, error: null }; },
       async signOut() { session = null; forget(); return { error: null }; },
       // the e-mail flow (src/services/leaderboard.js sendCode / verifyCode): Supabase Auth's answers, no mail
       async updateUser({ email }) { await wait(); if (email === OTHER_MAIL) return authNo('email_exists', 422); pending = email; return { data: {}, error: null }; },
@@ -203,13 +203,13 @@ function mockClient({ world, taken, delay, account, now, fail, calls }) {
         await wait();
         if (token !== MOCK_CODE) return authNo('otp_expired', 403);
         if (type === 'email_change' && session && email === pending) { // the code confirms the pending address: now it counts
-          pending = ''; session = { user: { id: session.user.id, email, email_confirmed_at: new Date(now()).toISOString() } };
+          pending = ''; session = { access_token: 'mock', user: { id: session.user.id, email, email_confirmed_at: new Date(now()).toISOString() } };
           if (self) self.verified = true;
           return { data: {}, error: null };
         }
         if (type !== 'email' || email !== OTHER_MAIL) return authNo('otp_expired', 403);
         // another profile: this browser switches to it (nothing of the one before is merged)
-        session = { user: { id: 'altre', email, email_confirmed_at: '2026-09-30T09:00:00Z' } };
+        session = { access_token: 'mock', user: { id: 'altre', email, email_confirmed_at: '2026-09-30T09:00:00Z' } };
         forget(); self = { alias: 'Castellera777', publicId: SELF_ID, released: false, verified: true };
         entryOf(world.open, 'mulassa-v3', { difficulty: 2, quality: 94, score: 150000, max_combo: 210, perfect: 0, good: 0, miss: 0 });
         return { data: {}, error: null };

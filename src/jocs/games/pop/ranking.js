@@ -10,8 +10,8 @@ const fail = code => Object.assign(new Error(code), { code });
 
 async function client() {
   const c = await getClient();
-  const { data } = await sessionAuth(c).current();
-  return { c, signed: !!data.session, uid: data.session?.user.id ?? null, token: data.session?.access_token ?? null };
+  const now = await sessionAuth(c).snapshot({ lenient: true });
+  return { c, signed: !!now, uid: now?.userId ?? null, token: now?.token ?? null };
 }
 async function rpc(c, name, args) {
   const { data, error } = await c.rpc(name, args);

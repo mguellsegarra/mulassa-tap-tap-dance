@@ -64,4 +64,23 @@
     <string name="ui_profile_title_link">メールを認証</string>
     <string name="ui_profile_title_recover">プロフィールを復元</string>
     <string name="ui_profile_verified">メール認証済み</string>
+    <string name="launcher_stats_row">自分のプレイデータ</string>
+    <string name="launcher_stats_loading">プレイデータを読み込み中…</string>
+    <string name="launcher_stats_failed">オフラインです。プレイデータはサーバーに保存されています。</string>
+    <string name="launcher_stats_retry">もう一度</string>
+    <string name="launcher_stats_empty">このプロフィールではまだプレイしていません。</string>
+    <string name="launcher_stats_records">自己ベスト</string>
+    <string name="launcher_stats_streak">現在の連続プレイ日数</string>
+    <string name="launcher_stats_bestStreak">最長連続プレイ日数</string>
+    <string name="launcher_stats_time">プレイ時間</string>
+    <string name="launcher_stats_timeHm">%1$s時間%2$d分</string>
+    <string name="launcher_stats_timeM">%d分</string>
+    <string name="launcher_stats_timeLt1">1分未満</string>
+    <string name="launcher_stats_easy">かんたん</string>
+    <string name="launcher_stats_normal">ふつう</string>
+    <string name="launcher_stats_hard">むずかしい</string>
+    <string name="launcher_stats_position">%1$s位</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="other">%d日</item>
+    </plurals>
 </resources>

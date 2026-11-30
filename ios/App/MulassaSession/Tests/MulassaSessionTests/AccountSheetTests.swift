@@ -2,8 +2,8 @@ import Foundation
 import Testing
 import MulassaSession
 
-private let guestID = "aaaaaaaa-0000-0000-0000-000000000001"
-private let otherID = "bbbbbbbb-0000-0000-0000-000000000002"
+let guestID = "aaaaaaaa-0000-0000-0000-000000000001"
+let otherID = "bbbbbbbb-0000-0000-0000-000000000002"
 private let mail = "player@example.invalid"
 
 private func userJSON(_ id: String, guest: Bool) -> String {
@@ -13,14 +13,14 @@ private func userJSON(_ id: String, guest: Bool) -> String {
     """
 }
 
-private func sessionJSON(_ id: String = guestID, guest: Bool = true) -> String {
+func sessionJSON(_ id: String = guestID, guest: Bool = true) -> String {
     """
     {"access_token":"token-\(id)","refresh_token":"refresh-\(id)","token_type":"bearer","expires_in":3600,
      "expires_at":4000000000,"user":\(userJSON(id, guest: guest))}
     """
 }
 
-private struct Reply {
+struct Reply {
     let path: String
     let body: String
     let status: Int
@@ -68,17 +68,21 @@ private func payload(_ request: URLRequest) throws -> [String: Any] {
 }
 
 // All requests, including the SDK's GoTrue requests, end here. Check the order as well as the bearer.
-private actor Transport {
+actor Transport {
     var queue: [Reply]
-    init(_ replies: [Reply]) { queue = replies }
+    let ordered: Bool
+    init(_ replies: [Reply], ordered: Bool) {
+        queue = replies
+        self.ordered = ordered
+    }
 
     func fetch(_ request: URLRequest) async throws -> (Data, URLResponse) {
         let url = try #require(request.url)
-        guard !queue.isEmpty else {
+        guard let index = ordered ? queue.indices.first : queue.firstIndex(where: { $0.path == url.path }) else {
             Issue.record("Unexpected request to \(url.path)")
             throw URLError(.badURL)
         }
-        let next = queue.removeFirst()
+        let next = queue.remove(at: index)
         #expect(url.path == next.path)
         #expect(request.httpMethod == next.method)
         if let player = next.player {
@@ -93,14 +97,14 @@ private actor Transport {
     func assertFinished() { #expect(queue.map(\.path).isEmpty) }
 }
 
-@MainActor private final class Host: AccountHost {
+@MainActor final class Host: AccountHost {
     let transport: Transport
-    let owner: SessionOwner?
+    var owner: SessionOwner?
     var nativeAccountEnabled = true
     lazy var model = AccountModel(session: self)
     private(set) var ensures = 0
-    init(_ replies: [Reply], compatible: Bool = true) {
-        let transport = Transport(replies)
+    init(_ replies: [Reply], compatible: Bool = true, ordered: Bool = true) {
+        let transport = Transport(replies, ordered: ordered)
         self.transport = transport
         owner = compatible ? SessionOwner(supabaseUrl: URL(string: "https://test.invalid")!, publishableKey: "test",
                                       store: FakeStore(), fetch: { try await transport.fetch($0) }) : nil

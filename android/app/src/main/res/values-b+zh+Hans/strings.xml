@@ -64,4 +64,23 @@
     <string name="ui_profile_title_link">验证邮箱</string>
     <string name="ui_profile_title_recover">找回档案</string>
     <string name="ui_profile_verified">邮箱已验证</string>
+    <string name="launcher_stats_row">你的统计</string>
+    <string name="launcher_stats_loading">正在加载统计数据…</string>
+    <string name="launcher_stats_failed">当前处于离线状态。你的统计数据保存在服务器上。</string>
+    <string name="launcher_stats_retry">重试</string>
+    <string name="launcher_stats_empty">你还没有用这个档案玩过游戏。</string>
+    <string name="launcher_stats_records">个人纪录</string>
+    <string name="launcher_stats_streak">当前连续天数</string>
+    <string name="launcher_stats_bestStreak">最长连续天数</string>
+    <string name="launcher_stats_time">游戏时长</string>
+    <string name="launcher_stats_timeHm">%1$s小时%2$d分钟</string>
+    <string name="launcher_stats_timeM">%d分钟</string>
+    <string name="launcher_stats_timeLt1">不到1分钟</string>
+    <string name="launcher_stats_easy">简单</string>
+    <string name="launcher_stats_normal">普通</string>
+    <string name="launcher_stats_hard">困难</string>
+    <string name="launcher_stats_position">第%1$s名</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="other">%d天</item>
+    </plurals>
 </resources>

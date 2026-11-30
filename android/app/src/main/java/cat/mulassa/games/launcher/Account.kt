@@ -10,6 +10,7 @@ import cat.mulassa.games.session.Snapshot
 import io.github.jan.supabase.auth.OtpType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,7 +21,7 @@ import java.net.URL
 // the session; this holds what the sheet shows and runs its flows: create, confirm the e-mail, sign in, sign out, delete.
 internal enum class Page { HOME, DETAIL, CREATE, EMAIL, CODE, EXISTS, SIGNIN, SIGNOUT, DELETE }
 
-internal class PlayerProfile(val alias: String, val verified: Boolean, val badgeId: String?)
+internal class PlayerProfile(val alias: String, val verified: Boolean, val badgeId: String?, val publicId: String?)
 
 private class Refused(val status: Int, val body: String) : Exception("Server refused")
 private class Invalid(val text: Int) : Exception()
@@ -37,6 +38,9 @@ internal class AccountModel(private val activity: Activity,
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf<Int?>(null)
     var email by mutableStateOf("")
+    // F5: the profile screen's numbers, read from the server each time it opens
+    var stats by mutableStateOf<PlayerStats?>(null); private set
+    var load by mutableStateOf(Load.LOADING); private set
     // what a game's openAccount answers: the flow it asked for reached its end
     var completed = false; private set
     private var codeType = OtpType.Email.EMAIL_CHANGE
@@ -68,12 +72,36 @@ internal class AccountModel(private val activity: Activity,
         session = runCatching { a.owner.snapshot() }.getOrNull()
         profile = if (session == null) null else runCatching {
             JSONArray(rpc(a, "my_profile_v2", JSONObject())).optJSONObject(0)?.let {
-                PlayerProfile(it.getString("alias"), it.optBoolean("verified"), it.optString("badge_id").takeIf { b -> b.isNotEmpty() && b != "null" })
+                PlayerProfile(it.getString("alias"), it.optBoolean("verified"), it.optString("badge_id").takeIf { b -> b.isNotEmpty() && b != "null" },
+                    it.optString("public_id").takeIf { id -> id.isNotEmpty() && id != "null" })
             }
         }.getOrNull()
     }
 
-    fun go(to: Page) { error = null; page = to }
+    // my_stats (no profile yet: nothing played), my_pop and Pop's published runs (get_pop_player) side by side; a failure keeps nothing stale
+    suspend fun loadStats() {
+        val a = account ?: return
+        load = Load.LOADING; stats = null // never the last visit's numbers while these load
+        stats = try {
+            kotlinx.coroutines.coroutineScope {
+                val mine = async {
+                    try { JSONArray(rpc(a, "my_stats", JSONObject())).optJSONObject(0) }
+                    catch (e: Refused) { if ("leaderboard_auth_profile_missing" in e.body) null else throw e }
+                }
+                val pop = async { JSONArray(rpc(a, "my_pop", JSONObject())).optJSONObject(0) }
+                // Pop keeps no per-account counter: its run count is on the public card, by this player's own public id
+                val card = async { profile?.publicId?.let { JSONArray(rpc(a, "get_pop_player", JSONObject().put("p_public_id", it))).optJSONObject(0) } }
+                playerStats(mine.await(), pop.await(), card.await())
+            }
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        load = if (stats != null) Load.READY else Load.FAILED
+    }
+
+    fun go(to: Page) {
+        if (to == Page.DETAIL) { stats = null; load = Load.LOADING }
+        error = null
+        page = to
+    }
 
     fun back() = go(when (page) { Page.CODE -> codeFrom; Page.EXISTS -> Page.EMAIL; else -> Page.HOME })
 

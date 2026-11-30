@@ -93,10 +93,11 @@ fun Sheets(model: Launcher, version: String, sky: Sky, open: Boolean, dismiss: (
     LaunchedEffect(Unit) { if (native) { account.start(); ready = true } }
     val page = account.page
     SheetFrame(sky.sheet, stringResource(pageTitle(account)), back = if (page == Page.HOME) null else account::back, dismiss = dismiss) {
-        if (page != Page.HOME) AccountPage(account)
+        if (page != Page.HOME) AccountPage(account, model)
         else {
-            if (showsNativeProfile(native, ready, account.account)) AccountHome(account, ready) else Profile()
-            Records(model); Settings(model, version)
+            // F5: with the native account the records move to the profile screen
+            if (showsNativeProfile(native, ready, account.account)) AccountHome(account, ready) else { Profile(); Records(model) }
+            Settings(model, version)
             // last, as iOS (owner, 30 Nov 2026); shortcut: no ime insets reach the sheet, so the keyboard covers this field while typing; fine for debug
             if (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) LiveServer(ctx)
         }
@@ -197,19 +198,23 @@ private fun Profile() {
     }
 }
 
-// each game's record, «—» until the native records come (as iOS's sheet)
+// each game's record (its value and a smaller line under it), «—» without the native account (as iOS's sheet)
 @Composable
-private fun Records(model: Launcher) {
+internal fun Records(model: Launcher, record: (String) -> Pair<String, String?> = { "—" to null }) {
     val played = model.games.filter { !it.soon }
     if (played.isNotEmpty()) Column(Modifier.fillMaxWidth().card()) {
         played.forEachIndexed { k, game ->
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { if (k > 0) drawRect(Palette.cream.copy(alpha = 0.1f), size = Size(size.width, density)) }
-                .padding(horizontal = M).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                .padding(horizontal = M, vertical = 8.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(game.tint)) {
                     model.images[game.id]?.let { Image(it, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
                 }
                 Box(Modifier.weight(1f)) { Label(game.title, Fonts.baloo, 17.dp, Palette.cream) }
-                Label("—", Fonts.baloo, 17.dp, Palette.yellowHi)
+                val (value, under) = record(game.id)
+                Column(horizontalAlignment = Alignment.End) {
+                    Label(value, Fonts.baloo, 17.dp, Palette.yellowHi)
+                    under?.let { Label(it, Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.6f)) }
+                }
             }
         }
     }

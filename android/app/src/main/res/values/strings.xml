@@ -84,4 +84,24 @@
     <string name="launcher_account_confirmLead">T\'enviarem un codi a aquesta adreça. Quan l\'introdueixis, el teu sobrenom quedarà confirmat.</string>
     <string name="launcher_account_existsLead">Aquest correu ja és d’un altre perfil. Si hi entres amb el codi que enviarem a %1$s, %2$s i els seus resultats s’esborraran per sempre. Per posar un altre correu, tria «Mantén aquest perfil».</string>
     <string name="launcher_account_deleteLead">S’esborraran el sobrenom, els resultats publicats, les estadístiques i el correu. No es pot desfer. Els rècords d’aquest dispositiu es mantenen.</string>
+    <string name="launcher_stats_row">Les teves estadístiques</string>
+    <string name="launcher_stats_loading">Carregant les estadístiques…</string>
+    <string name="launcher_stats_failed">Sense connexió. Les teves estadístiques són al servidor.</string>
+    <string name="launcher_stats_retry">Torna-ho a provar</string>
+    <string name="launcher_stats_empty">Encara no has jugat amb aquest perfil.</string>
+    <string name="launcher_stats_records">Rècords</string>
+    <string name="launcher_stats_streak">Ratxa actual</string>
+    <string name="launcher_stats_bestStreak">Millor ratxa</string>
+    <string name="launcher_stats_time">Temps jugat</string>
+    <string name="launcher_stats_timeHm">%1$s h %2$d min</string>
+    <string name="launcher_stats_timeM">%d min</string>
+    <string name="launcher_stats_timeLt1">menys d’1 min</string>
+    <string name="launcher_stats_easy">Fàcil</string>
+    <string name="launcher_stats_normal">Normal</string>
+    <string name="launcher_stats_hard">Difícil</string>
+    <string name="launcher_stats_position">Posició %1$s</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="one">%d dia</item>
+        <item quantity="other">%d dies</item>
+    </plurals>
 </resources>

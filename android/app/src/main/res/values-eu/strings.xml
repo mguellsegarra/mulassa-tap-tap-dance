@@ -64,4 +64,24 @@
     <string name="ui_profile_title_link">Baieztatu posta</string>
     <string name="ui_profile_title_recover">Berreskuratu profila</string>
     <string name="ui_profile_verified">Posta baieztatuta</string>
+    <string name="launcher_stats_row">Zure estatistikak</string>
+    <string name="launcher_stats_loading">Estatistikak kargatzen…</string>
+    <string name="launcher_stats_failed">Ez dago konexiorik. Zure estatistikak zerbitzarian daude.</string>
+    <string name="launcher_stats_retry">Saiatu berriro</string>
+    <string name="launcher_stats_empty">Oraindik ez duzu profil honekin jokatu.</string>
+    <string name="launcher_stats_records">Errekorrak</string>
+    <string name="launcher_stats_streak">Uneko bolada</string>
+    <string name="launcher_stats_bestStreak">Boladarik luzeena</string>
+    <string name="launcher_stats_time">Jokatutako denbora</string>
+    <string name="launcher_stats_timeHm">%1$s h %2$d min</string>
+    <string name="launcher_stats_timeM">%d min</string>
+    <string name="launcher_stats_timeLt1">&lt; 1 min</string>
+    <string name="launcher_stats_easy">Erraza</string>
+    <string name="launcher_stats_normal">Normala</string>
+    <string name="launcher_stats_hard">Zaila</string>
+    <string name="launcher_stats_position">Postua: %1$s</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="one">%d egun</item>
+        <item quantity="other">%d egun</item>
+    </plurals>
 </resources>

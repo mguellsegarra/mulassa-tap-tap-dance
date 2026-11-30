@@ -3,13 +3,12 @@ import MulassaSession
 
 @MainActor
 final class GameSession: AccountHost {
-    static var enabled: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "native-session")
-        #else
-        false
-        #endif
-    }
+    #if DEBUG
+    static let build = NativeSessionBuild.debug
+    #else
+    static let build = NativeSessionBuild.release(receiptURL: Bundle.main.appStoreReceiptURL)
+    #endif
+    static var enabled: Bool { build.enabled(switchOn: UserDefaults.standard.bool(forKey: "native-session")) }
     var nativeAccountEnabled: Bool { Self.enabled }
 
     private struct Config: Decodable {
@@ -31,6 +30,7 @@ final class GameSession: AccountHost {
     private var user: String?
     private(set) var fields: [String: Any] = [:]
     private weak var host: MulassaBridgeViewController?
+    weak var launcher: Launcher? // the profile screen's game rows over a game
 
     func prepare(host: MulassaBridgeViewController, at directory: URL) async throws -> URL {
         self.host = host
@@ -99,6 +99,9 @@ final class GameSession: AccountHost {
         }
         generation = current
         user = session?.userId
+        if notify, account.loaded, account.session?.generation != session?.generation || account.session?.userId != session?.userId {
+            await account.reload()
+        }
     }
 
     // A session now, or the Turnstile sheet (over `presenter`) and a new guest. Callers joining an ensure in flight share it.
@@ -162,7 +165,7 @@ final class GameSession: AccountHost {
                 try await owner.ackGone(userId: id)
                 call.resolve()
                 return
-            case "openAccount": value = await account.present(call.getString("what") ?? "")
+            case "openAccount": value = await account.present(call.getString("what") ?? "", launcher: launcher)
             default: throw SessionOwner.Failure.unavailable
             }
             try await refresh()

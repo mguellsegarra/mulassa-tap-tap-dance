@@ -64,4 +64,26 @@
     <string name="ui_profile_title_link">Підтвердь пошту</string>
     <string name="ui_profile_title_recover">Віднови профіль</string>
     <string name="ui_profile_verified">Пошту підтверджено</string>
+    <string name="launcher_stats_row">Твоя статистика</string>
+    <string name="launcher_stats_loading">Завантаження статистики…</string>
+    <string name="launcher_stats_failed">Немає з’єднання. Твоя статистика зберігається на сервері.</string>
+    <string name="launcher_stats_retry">Спробувати ще раз</string>
+    <string name="launcher_stats_empty">У цьому профілі ще немає зіграних партій.</string>
+    <string name="launcher_stats_records">Рекорди</string>
+    <string name="launcher_stats_streak">Поточна серія</string>
+    <string name="launcher_stats_bestStreak">Найдовша серія</string>
+    <string name="launcher_stats_time">Час у грі</string>
+    <string name="launcher_stats_timeHm">%1$s год %2$d хв</string>
+    <string name="launcher_stats_timeM">%d хв</string>
+    <string name="launcher_stats_timeLt1">менше ніж 1 хв</string>
+    <string name="launcher_stats_easy">Легко</string>
+    <string name="launcher_stats_normal">Звичайно</string>
+    <string name="launcher_stats_hard">Складно</string>
+    <string name="launcher_stats_position">Місце %1$s</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дні</item>
+        <item quantity="many">%d днів</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
 </resources>

@@ -73,6 +73,12 @@ player (`my_profile_v2`, seal next to a confirmed nickname) and native sheets to
 with its own bearer), recover it with a code, sign out and delete the account; `openAccount` presents them from a game.
 iOS `ios/App/App/Launcher/Account.swift`, Android `launcher/AccountSheet.kt`; copy under `launcher.account.*` (Codex).
 
+«Les teves estadístiques» (phase 5, 30 Nov 2026), opened from the player row and the row under it; the per-game records
+left the Perfil sheet. Partides = Tap runs from `my_stats` (practice excluded) + Pop published runs
+(`get_pop_player(own public_id).runs`; unpublished Pop runs never reach the server); Jocs, days, streaks and Tap time
+from `my_stats`; records from `my_stats` (Tap best) and `my_pop`. iOS `Profile.swift` + `MulassaSession/PlayerStats.swift`,
+Android `launcher/AccountStats.kt`; copy `launcher.stats.*`.
+
 ### 2. One native session owner
 One process-level owner (supabase-swift / supabase-kt), serialized refresh, atomic secure persistence (Keychain /
 encrypted store); a refresh that finishes after a sign-out or account switch is discarded. `token()` returns `null`

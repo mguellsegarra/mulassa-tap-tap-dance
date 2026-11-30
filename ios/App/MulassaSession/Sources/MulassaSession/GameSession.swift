@@ -1,5 +1,19 @@
 import Foundation
 
+public enum NativeSessionBuild {
+    case debug, release(receiptURL: URL?)
+
+    public var mayOfferNativeAuth: Bool {
+        switch self {
+        case .debug: return true
+        // TestFlight uses the sandbox receipt; a missing URL or production receipt keeps Release off.
+        case .release(let url): return url?.lastPathComponent == "sandboxReceipt"
+        }
+    }
+
+    public func enabled(switchOn: Bool) -> Bool { mayOfferNativeAuth && switchOn }
+}
+
 public enum SessionGate {
     case web, migrate, resetBundle, unavailable
 

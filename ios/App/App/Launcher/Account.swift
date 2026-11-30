@@ -13,10 +13,10 @@ extension AccountModel {
         return vc
     }
 
-    func present(_ what: String) async -> [String: Bool] {
+    func present(_ what: String, launcher: Launcher?) async -> [String: Bool] {
         await openAccount(what) {
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-                let sheet = UIHostingController(rootView: AccountGameSheet(model: self, closed: { done.resume() }))
+                let sheet = UIHostingController(rootView: AccountGameSheet(model: self, launcher: launcher, closed: { done.resume() }))
                 Self.top.present(sheet, animated: true)
             }
         }
@@ -46,6 +46,9 @@ struct AccountRows: View {
         Section {
             if let profile = model.profile {
                 NavigationLink(value: AccountRoute.detail) { PlayerRow(profile: profile, size: 56) }
+                NavigationLink(value: AccountRoute.detail) {
+                    HStack(spacing: 12) { Swatch(color: "#f0a51a", symbol: "chart.bar.fill"); Text("launcher.stats.open").font(.balooBold(17)) }
+                }
             } else {
                 NavigationLink(value: AccountRoute.create) {
                     HStack(spacing: 14) {
@@ -103,9 +106,10 @@ struct PlayerRow: View {
 struct AccountDestination: View {
     @ObservedObject var model: AccountModel
     let route: AccountRoute
+    let launcher: Launcher? // the games' names and art for the records
     var body: some View {
         switch route {
-        case .detail: ProfileDetail(model: model)
+        case .detail: ProfileDetail(model: model, launcher: launcher)
         case .create: CreateProfile(model: model)
         case .confirm: EmailCode(model: model, signIn: false)
         case .signIn: EmailCode(model: model, signIn: true)
@@ -120,30 +124,6 @@ struct AccountPart<Legacy: View>: View {
     @ViewBuilder let legacy: () -> Legacy
     var body: some View {
         if model.active { AccountRows(model: model) } else { legacy() }
-    }
-}
-
-// F5 fills it with the statistics; for now the name and its mark only.
-private struct ProfileDetail: View {
-    @ObservedObject var model: AccountModel
-    var body: some View {
-        VStack(spacing: 10) {
-            Avatar(size: 96)
-            if let profile = model.profile {
-                HStack(spacing: 8) {
-                    Text(verbatim: profile.alias).font(.baloo(30)).foregroundStyle(Palette.cream)
-                    if profile.verified {
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 22)).foregroundStyle(Color(UIColor(hex: "#3aa5e8")))
-                    }
-                }
-                Text(profile.verified ? "ui.profile.verified" : "ui.profile.guest").font(.balooBold(17)).foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 32)
-        .background(Color(UIColor.systemGroupedBackground))
-        .navigationTitle(Text("html.accountTitle"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -185,7 +165,7 @@ private struct Note: View {
 }
 
 // As the language prompt's choices: a filled button on a hard darker edge, or a plain card one.
-private struct AccountButton: View {
+struct AccountButton: View {
     enum Kind { case primary, danger, plain }
     let title: LocalizedStringKey
     var kind = Kind.primary
@@ -405,6 +385,7 @@ private struct ConfirmAction: View {
 // The account part over a game (openAccount): only the account rows, the game keeps its own settings.
 struct AccountGameSheet: View {
     @ObservedObject var model: AccountModel
+    let launcher: Launcher?
     let closed: () -> Void
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -412,7 +393,7 @@ struct AccountGameSheet: View {
             List { AccountRows(model: model) }
                 .listStyle(.insetGrouped)
                 .buttonStyle(.plain)
-                .navigationDestination(for: AccountRoute.self) { AccountDestination(model: model, route: $0) }
+                .navigationDestination(for: AccountRoute.self) { AccountDestination(model: model, route: $0, launcher: launcher) }
                 .navigationTitle(Text("html.accountTitle"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

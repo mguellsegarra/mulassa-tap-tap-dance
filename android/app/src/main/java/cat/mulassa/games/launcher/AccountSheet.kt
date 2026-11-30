@@ -45,7 +45,8 @@ import kotlinx.coroutines.launch
 // F4: the Perfil's account rows and the pages pushed inside the same sheet (Account.kt runs the flows).
 
 internal fun pageTitle(a: AccountModel) = when (a.page) {
-    Page.HOME, Page.DETAIL -> R.string.html_accountTitle
+    Page.HOME -> R.string.html_accountTitle
+    Page.DETAIL -> R.string.launcher_stats_row
     Page.CREATE -> R.string.ui_profile_title_create
     Page.EMAIL, Page.EXISTS -> R.string.ui_profile_title_link
     Page.CODE -> a.codeTitle
@@ -73,14 +74,18 @@ internal fun presentAccount(activity: android.app.Activity, game: GameAccount, w
 @Composable
 internal fun AccountHome(a: AccountModel, ready: Boolean) {
     val p = a.profile
-    Row(Modifier.fillMaxWidth().card().squash(2.dp, enabled = ready) { a.go(if (p != null) Page.DETAIL else Page.CREATE) }.padding(M),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Avatar(56.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (ready && p != null) PlayerName(p, 22.dp)
-            else Label(if (ready) stringResource(R.string.launcher_account_create) else "—", Fonts.baloo, 22.dp, Palette.cream)
+    // F5: the statistics row sits in the player's card, under its row (owner, 30 Nov 2026); both open the profile screen
+    Column(Modifier.fillMaxWidth().card()) {
+        Row(Modifier.fillMaxWidth().squash(2.dp, enabled = ready) { a.go(if (p != null) Page.DETAIL else Page.CREATE) }.padding(M),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Avatar(56.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (ready && p != null) PlayerName(p, 22.dp)
+                else Label(if (ready) stringResource(R.string.launcher_account_create) else "—", Fonts.baloo, 22.dp, Palette.cream)
+            }
+            if (ready) Chevron()
         }
-        if (ready) Chevron()
+        if (ready && p != null) SettingsRow(CHART, hex("#9b6bd6"), stringResource(R.string.launcher_stats_row), onClick = { a.go(Page.DETAIL) }) { Chevron() }
     }
     if (!ready) return
     val s = a.session
@@ -120,12 +125,12 @@ private fun Check(size: Dp) = Box(Modifier.size(size).drawBehind {
 })
 
 @Composable
-internal fun AccountPage(a: AccountModel) {
+internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
     val scope = rememberCoroutineScope()
     fun act(block: suspend AccountModel.() -> Unit): () -> Unit = { scope.launch { a.block() } }
     when (a.page) {
         Page.HOME -> Unit
-        Page.DETAIL -> Detail(a.profile)
+        Page.DETAIL -> StatsPage(a, model)
         Page.CREATE -> {
             var alias by rememberSaveable { mutableStateOf("") }
             Lead(R.string.launcher_account_createLead)
@@ -162,9 +167,9 @@ internal fun AccountPage(a: AccountModel) {
     }
 }
 
-// F5 fills it with the statistics (owner, 30 Nov 2026); for now the name and its mark.
+// The profile screen's header: the avatar, the name and its mark.
 @Composable
-private fun Detail(p: PlayerProfile?) = Column(Modifier.fillMaxWidth().card().padding(vertical = 28.dp, horizontal = M),
+internal fun Detail(p: PlayerProfile?) = Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = M),
     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Avatar(88.dp)
     if (p != null) PlayerName(p, 28.dp) else Label("—", Fonts.baloo, 28.dp, Palette.cream)
@@ -191,8 +196,9 @@ private fun Lead(resource: Int, vararg values: String) {
 }
 
 @Composable
-private fun Note(text: String) = BasicText(text, Modifier.fillMaxWidth().padding(horizontal = M),
-    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 14.dp.fixed(), lineHeight = 19.dp.fixed(), color = Palette.cream.copy(alpha = 0.6f)))
+internal fun Note(text: String, center: Boolean = false) = BasicText(text, Modifier.fillMaxWidth().padding(horizontal = M),
+    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 14.dp.fixed(), lineHeight = 19.dp.fixed(), color = Palette.cream.copy(alpha = 0.6f),
+        textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Unspecified))
 
 // A labelled field in a card, as the debug server's.
 @Composable
@@ -216,21 +222,22 @@ private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolea
     Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, !a.busy, onClick)
 }
 
-private enum class Style { PRIMARY, DANGER, PLAIN }
+internal enum class Style { PRIMARY, DANGER, PLAIN, OUTLINE }
 
 // As the language prompt's choices: a filled button on a hard darker edge, or a plain card one.
 @Composable
-private fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> Unit) {
+internal fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     val (fill, edge, ink) = when (kind) {
         Style.PRIMARY -> Triple(Palette.yellow, hex("#b98a0c"), Palette.ink)
         Style.DANGER -> Triple(DANGER, hex("#9a2a20"), Palette.cream)
         Style.PLAIN -> Triple(Palette.cream.copy(alpha = 0.08f), null, Palette.cream)
+        Style.OUTLINE -> Triple(Color.Transparent, null, Palette.cream)
     }
     Box(Modifier.fillMaxWidth().padding(top = 4.dp).squash(3.dp, enabled = enabled, onClick = onClick)) {
         if (edge != null) Box(Modifier.matchParentSize().offset(y = 3.dp).background(edge, shape))
         Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(fill, shape)
-            .then(if (edge == null) Modifier.border(1.5.dp, Palette.cream.copy(alpha = 0.14f), shape) else Modifier),
+            .then(if (edge == null) Modifier.border(1.5.dp, Palette.cream.copy(alpha = if (kind == Style.OUTLINE) 0.5f else 0.14f), shape) else Modifier),
             contentAlignment = Alignment.Center) {
             Label(text, Fonts.baloo, 19.dp, ink.copy(alpha = if (enabled) 1f else 0.6f), center = true)
         }
@@ -238,6 +245,7 @@ private fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> U
 }
 
 private val DANGER = hex("#e0483a")
+private val CHART = svg("M5 20V12M10 20V6M15 20v-6M20 20V9")
 private val MAIL = svg("M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5")
 private val KEY = svg("M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1 -1.5 1.5H14M9.5 7.5L14 12l-4.5 4.5M14 12H3.5")
 private val EXIT = svg("M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15.5 7.5L20 12l-4.5 4.5M20 12H9")

@@ -71,4 +71,24 @@
     <string name="ui_profile_title_link">Confirm email</string>
     <string name="ui_profile_title_recover">Recover profile</string>
     <string name="ui_profile_verified">Email confirmed</string>
+    <string name="launcher_stats_row">Your stats</string>
+    <string name="launcher_stats_loading">Loading your stats…</string>
+    <string name="launcher_stats_failed">You’re offline. Your stats are saved on the server.</string>
+    <string name="launcher_stats_retry">Try again</string>
+    <string name="launcher_stats_empty">You haven’t played with this profile yet.</string>
+    <string name="launcher_stats_records">Personal bests</string>
+    <string name="launcher_stats_streak">Current streak</string>
+    <string name="launcher_stats_bestStreak">Best streak</string>
+    <string name="launcher_stats_time">Time played</string>
+    <string name="launcher_stats_timeHm">%1$s h %2$d min</string>
+    <string name="launcher_stats_timeM">%d min</string>
+    <string name="launcher_stats_timeLt1">under 1 min</string>
+    <string name="launcher_stats_easy">Easy</string>
+    <string name="launcher_stats_normal">Normal</string>
+    <string name="launcher_stats_hard">Hard</string>
+    <string name="launcher_stats_position">Position %1$s</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

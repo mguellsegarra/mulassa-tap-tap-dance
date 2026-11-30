@@ -64,4 +64,23 @@
     <string name="ui_profile_title_link">이메일 인증</string>
     <string name="ui_profile_title_recover">프로필 복구</string>
     <string name="ui_profile_verified">이메일 인증 완료</string>
+    <string name="launcher_stats_row">내 통계</string>
+    <string name="launcher_stats_loading">통계 불러오는 중…</string>
+    <string name="launcher_stats_failed">오프라인이에요. 내 통계는 서버에 저장돼 있어요.</string>
+    <string name="launcher_stats_retry">다시 시도</string>
+    <string name="launcher_stats_empty">이 프로필로 플레이한 기록이 아직 없어요.</string>
+    <string name="launcher_stats_records">최고 기록</string>
+    <string name="launcher_stats_streak">현재 연속 플레이</string>
+    <string name="launcher_stats_bestStreak">최장 연속 플레이</string>
+    <string name="launcher_stats_time">플레이 시간</string>
+    <string name="launcher_stats_timeHm">%1$s시간 %2$d분</string>
+    <string name="launcher_stats_timeM">%d분</string>
+    <string name="launcher_stats_timeLt1">1분 미만</string>
+    <string name="launcher_stats_easy">쉬움</string>
+    <string name="launcher_stats_normal">보통</string>
+    <string name="launcher_stats_hard">어려움</string>
+    <string name="launcher_stats_position">%1$s위</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="other">%d일</item>
+    </plurals>
 </resources>

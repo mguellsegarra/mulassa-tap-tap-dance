@@ -11,7 +11,7 @@ import Foundation
 public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signOut, delete }
 
 @MainActor public final class AccountModel: ObservableObject {
-    public struct Profile: Equatable { public let alias: String; public let verified: Bool }
+    public struct Profile: Equatable { public let alias: String; public let verified: Bool; public var publicId: String? = nil }
     public enum Failure: Error { case taken, blocked, code, noProfile, email, offline, failed, cancelled }
     public enum EmailStep { case confirm, signIn, switchGuest(SessionOwner.Snapshot?) }
     public enum ConfirmResult { case sent, exists(SessionOwner.Snapshot?) }
@@ -21,28 +21,49 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     @Published public private(set) var profile: Profile?
     @Published public private(set) var loaded = false
     @Published public var path: [AccountRoute] = []
+    @Published public internal(set) var statsLoad = StatsLoad.loading
+    private var reloadNumber = 0
     private var completed = false
-    private unowned let game: any AccountHost
+    unowned let game: any AccountHost
     public var prepare: () async -> Void = {}
 
     public init(session: any AccountHost) { game = session }
 
     public func reload() async {
+        reloadNumber += 1
+        let number = reloadNumber
         if game.nativeAccountEnabled { await prepare() }
+        guard number == reloadNumber else { return }
         let owner = game.nativeAccountEnabled ? game.owner : nil
         active = owner != nil
-        guard let owner else { session = nil; profile = nil; return }
-        session = try? await owner.snapshot()
-        profile = session == nil ? nil : try? await fetchProfile(owner)
+        let next = try? await owner?.snapshot()
+        guard number == reloadNumber else { return }
+        if next?.generation != session?.generation || next?.userId != session?.userId || next == nil {
+            statsLoad = next == nil ? .done(PlayerStats()) : .loading
+            profile = nil
+        }
+        session = next
+        guard let owner else { return }
+        if let next {
+            let fetched = try? await fetchProfile(owner, for: next)
+            let current = try? await owner.snapshot()
+            guard number == reloadNumber, game.nativeAccountEnabled, game.owner === owner,
+                  current?.userId == next.userId, current?.generation == next.generation else { return }
+            if fetched == nil { statsLoad = .done(PlayerStats()) }
+            else if profile == nil || profile?.publicId != fetched?.publicId { statsLoad = .loading }
+            profile = fetched
+        }
         loaded = true
     }
 
-    private func fetchProfile(_ owner: SessionOwner) async throws -> Profile? {
-        let data = try await owner.accountRequest("rest/v1/rpc/my_profile_v2", as: owner.accountSnapshot())
+    private func fetchProfile(_ owner: SessionOwner, for expected: SessionOwner.Snapshot) async throws -> Profile? {
+        let player = try await owner.accountSnapshot()
+        guard player.userId == expected.userId, player.generation == expected.generation else { throw Failure.cancelled }
+        let data = try await owner.accountRequest("rest/v1/rpc/my_profile_v2", as: player)
         let json = try? JSONSerialization.jsonObject(with: data)
         let row = (json as? [[String: Any]])?.first ?? json as? [String: Any]
         guard let row, let alias = row["alias"] as? String, !alias.isEmpty else { return nil }
-        return Profile(alias: alias, verified: row["verified"] as? Bool ?? false)
+        return Profile(alias: alias, verified: row["verified"] as? Bool ?? false, publicId: row["public_id"] as? String)
     }
 
     private func owned<T>(_ work: (SessionOwner) async throws -> T) async throws -> T {

@@ -37,6 +37,7 @@ final class LauncherController: UIHostingController<LauncherRoot> {
             if let selected = try? await bridgeVC.session.prepare(host: bridgeVC, at: root), selected != root { model.load(root: selected) }
         }
         model.account = account
+        bridgeVC.session.launcher = model
     }
 
     @MainActor required dynamic init?(coder: NSCoder) { fatalError("built in code") }

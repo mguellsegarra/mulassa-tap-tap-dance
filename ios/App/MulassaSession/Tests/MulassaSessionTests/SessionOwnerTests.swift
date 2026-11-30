@@ -543,6 +543,22 @@ private extension Data {
 }
 
 extension SessionOwnerTests {
+    @Test func nativeAuthBuildEligibility() {
+        let testFlight = NativeSessionBuild.release(receiptURL: URL(fileURLWithPath: "/StoreKit/sandboxReceipt"))
+        #expect(NativeSessionBuild.debug.mayOfferNativeAuth)
+        #expect(testFlight.mayOfferNativeAuth)
+        #expect(testFlight.enabled(switchOn: true))
+        #expect(!testFlight.enabled(switchOn: false))
+
+        for receipt in [URL(fileURLWithPath: "/StoreKit/receipt"), nil] {
+            let release = NativeSessionBuild.release(receiptURL: receipt)
+            #expect(!release.mayOfferNativeAuth)
+            let enabled = release.enabled(switchOn: true)
+            #expect(SessionGate.decide(enabled: enabled, adapter: 1, frameRestricted: true, ownsSession: false) == .web)
+            #expect(SessionGate.decide(enabled: enabled, adapter: 1, frameRestricted: true, ownsSession: true) == .unavailable)
+        }
+    }
+
     @Test func gameGateAndPublicSessionFields() async throws {
         #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: false) == .web)
         #expect(SessionGate.decide(enabled: false, adapter: 1, frameRestricted: true, ownsSession: true) == .unavailable)

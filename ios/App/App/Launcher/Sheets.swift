@@ -36,10 +36,10 @@ struct AccountSheet: View {
     @AppStorage("launcher-sound") private var sound = true
     @AppStorage("launcher-music") private var music = true
     @AppStorage("launcher-haptics") private var haptics = true
-    @AppStorage("mulassa-live-server") private var liveServer = "" // MulassaPlugin.server, debug builds only
     #if DEBUG
-    @AppStorage("native-session") private var nativeSession = false
+    @AppStorage("mulassa-live-server") private var liveServer = "" // MulassaPlugin.server, debug builds only
     #endif
+    @AppStorage("native-session") private var nativeSession = false
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -47,21 +47,8 @@ struct AccountSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if let account = model.account { AccountPart(model: account) { player } } else { player }
-                let played = model.games.filter { !$0.soon }
-                if !played.isEmpty {
-                    Section { // each game's record, «—» until the native records come
-                        ForEach(played) { game in
-                            HStack(spacing: 12) {
-                                Color(game.tint).overlay { if let image = model.images[game.id] { Image(uiImage: image).resizable().scaledToFill() } }
-                                    .frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 8)).accessibilityHidden(true)
-                                Text(verbatim: game.title).font(.balooBold(17)).frame(maxWidth: .infinity, alignment: .leading)
-                                Text(verbatim: "—").font(.baloo(17)).foregroundStyle(Palette.yellowHi)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
+                // with native auth, the records move to the profile screen (Profile.swift)
+                if let account = model.account { AccountPart(model: account) { player; records } } else { player; records }
                 Section {
                     toggle("So", "#f0a51a", "speaker.wave.1.fill", $sound)
                     toggle("music", "#e45aa8", "music.note", $music)
@@ -78,13 +65,20 @@ struct AccountSheet: View {
                     Button { requestReview() } label: { row("launcher.settings.rateApp", "#f5c518", "star") { Chevron() } }
                     ShareLink(item: shareURL) { row("launcher.settings.shareApp", "#ff7ac8", "square.and.arrow.up") { Chevron() } }
                 }
-                #if DEBUG
-                Section { // not player copy: the live-update site (MulassaPlugin.liveServer), read when the launcher next rests
-                    Toggle(isOn: $nativeSession) { Text(verbatim: "native-session") }
-                    TextField(text: $liveServer, prompt: Text(verbatim: "el del bundle (version.json)")) { EmptyView() }
-                        .font(.balooBold(17)).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                } header: { Text(verbatim: "Servidor d'actualitzacions (debug)") }
-                #endif
+                if GameSession.build.mayOfferNativeAuth {
+                    Section {
+                        Toggle(isOn: $nativeSession) { Text(verbatim: "native-session") }
+                            .onChange(of: nativeSession) { Task { await model.account?.reload() } }
+                        #if DEBUG
+                        TextField(text: $liveServer, prompt: Text(verbatim: "el del bundle (version.json)")) { EmptyView() }
+                            .font(.balooBold(17)).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        #endif
+                    } header: {
+                        #if DEBUG
+                        Text(verbatim: "Servidor d'actualitzacions (debug)")
+                        #endif
+                    }
+                }
                 Section {
                     // shortcut: Ajuda and Privadesa have no native page yet; the rows name where they will go, with no arrow
                     Text("Ajuda").font(.balooBold(17))
@@ -97,12 +91,9 @@ struct AccountSheet: View {
             .listStyle(.insetGrouped)
             .buttonStyle(.plain)
             .navigationDestination(for: AccountRoute.self) { route in
-                if let account = model.account { AccountDestination(model: account, route: route) }
+                if let account = model.account { AccountDestination(model: account, route: route, launcher: model) }
             }
             .task { await model.account?.reload() }
-            #if DEBUG
-            .onChange(of: nativeSession) { Task { await model.account?.reload() } }
-            #endif
             .navigationTitle(Text("html.accountTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -119,6 +110,18 @@ struct AccountSheet: View {
         .tint(Palette.yellowHi)
     }
 
+    // each game's record, «—» until the native records come
+    @ViewBuilder private var records: some View {
+        let played = model.games.filter { !$0.soon }
+        if !played.isEmpty {
+            Section {
+                ForEach(played) { game in
+                    GameRow(game: game, image: model.images[game.id]) { Text(verbatim: "—").font(.baloo(17)).foregroundStyle(Palette.yellowHi) }
+                }
+            }
+        }
+    }
+
     // the player and its counters as before native auth: no session or records natively (reportBest, native-shell.md), «—»
     private var player: some View {
         Section {
@@ -128,7 +131,7 @@ struct AccountSheet: View {
                     }
                     .padding(.vertical, 4)
                     HStack(spacing: 0) {
-                        ForEach(["launcher.profile.runs", "Jocs", "Dies jugats"], id: \.self) { label in
+                        ForEach(["launcher.profile.runs", "launcher.stats.games", "launcher.stats.daysPlayed"], id: \.self) { label in
                             VStack(spacing: 2) {
                                 Text(verbatim: "—").font(.baloo(24)).foregroundStyle(Palette.yellowHi)
                                 Text(LocalizedStringKey(label)).font(.balooBold(13)).foregroundStyle(.secondary)
@@ -161,6 +164,22 @@ struct AccountSheet: View {
     private var language: String {
         let code = Bundle.main.preferredLocalizations.first ?? "ca", locale = Locale(identifier: code)
         return locale.localizedString(forIdentifier: code)?.capitalized(with: locale) ?? code
+    }
+}
+
+// A game and its record, here and in the profile screen (Profile.swift)
+struct GameRow<Trailing: View>: View {
+    let game: Game
+    let image: UIImage?
+    @ViewBuilder let trailing: () -> Trailing
+    var body: some View {
+        HStack(spacing: 12) {
+            Color(game.tint).overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
+                .frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 8)).accessibilityHidden(true)
+            Text(verbatim: game.title).font(.balooBold(17)).frame(maxWidth: .infinity, alignment: .leading)
+            trailing()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

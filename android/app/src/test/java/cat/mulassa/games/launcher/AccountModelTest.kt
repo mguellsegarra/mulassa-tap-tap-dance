@@ -37,6 +37,10 @@ class AccountModelTest {
     private var guestStillAnonymous = true
     private var deleteAccepted = true
     private var onDelete: () -> Unit = {}
+    private val publicId = "player-public-id"
+    private var tapStats = "[]"
+    private var popBest = "[]"
+    private var popCard = "[]"
     private var serverRunning = true
 
     private fun user(id: String, anonymous: Boolean) = JSONObject().put("id", id)
@@ -72,8 +76,11 @@ class AccountModelTest {
                         "{}"
                     }
                     "/rest/v1/rpc/my_profile_v2" -> alias?.let {
-                        org.json.JSONArray().put(JSONObject().put("alias", it).put("verified", false))
+                        org.json.JSONArray().put(JSONObject().put("alias", it).put("verified", false).put("public_id", publicId))
                     } ?: "[]"
+                    "/rest/v1/rpc/my_stats" -> tapStats
+                    "/rest/v1/rpc/my_pop" -> popBest
+                    "/rest/v1/rpc/get_pop_player" -> if (body.optString("p_public_id") == publicId) popCard else "[]"
                     "/functions/v1/delete-player" -> { onDelete(); JSONObject().put("deleted", deleteAccepted) }
                     else -> { status = 404; "{}" }
                 }
@@ -103,6 +110,43 @@ class AccountModelTest {
         assertFalse(sheet.completed)
         assertEquals(listOf("/auth/v1/user", "/auth/v1/otp"), calls.map { it.path })
         assertEquals(mail, calls.last().body.getString("email"))
+    }
+
+    @Test fun statsCombineOwnPublishedRunsAndRecords() = runBlocking {
+        namedGuest()
+        tapStats = """[{"buckets":{
+            "drac/1/0":{"runs":7,"completed":3,"seconds":300,"best":{"score":610}},
+            "mulassa/3/2":{"runs":4,"completed":2,"seconds":185,"best":{"score":810}},
+            "practice":{"runs":99,"seconds":900,"best":{"score":9999}}},
+            "days_played":8,"current_streak":2,"longest_streak":6}]"""
+        popBest = """[{"score":3456,"position":12}]"""
+        popCard = """[{"runs":9,"best":4567,"position":13,"seconds":88}]"""
+        sheet.loadStats()
+        assertEquals(Load.READY, sheet.load)
+        val stats = requireNotNull(sheet.stats)
+        assertEquals(20, stats.runs)
+        assertEquals(2, stats.games)
+        assertEquals(485L, stats.seconds)
+        assertEquals(listOf(8, 2, 6), listOf(stats.days, stats.streak, stats.bestStreak))
+        assertEquals(810 to 2, stats.tapBest to stats.tapLevel)
+        assertEquals(3456 to 12L, stats.popScore to stats.popPosition)
+        assertEquals(setOf("my_stats", "my_pop", "get_pop_player"), calls.map { it.path.substringAfterLast('/') }.toSet())
+        assertTrue(calls.all { it.bearer == "Bearer token-$guest" })
+    }
+
+    @Test fun reopeningAndOfflineDiscardThePreviousStats() = runBlocking {
+        namedGuest()
+        sheet.loadStats()
+        assertEquals(Load.READY, sheet.load)
+        assertEquals(0, sheet.stats?.games)
+        sheet.go(Page.DETAIL)
+        assertEquals(Load.LOADING, sheet.load)
+        assertNull(sheet.stats)
+        server.close()
+        serverRunning = false
+        sheet.loadStats()
+        assertEquals(Load.FAILED, sheet.load)
+        assertNull(sheet.stats)
     }
 
     @Test fun createEnsuresSessionBeforeSavingNormalizedAlias() = runBlocking {

@@ -64,4 +64,24 @@
     <string name="ui_profile_title_link">Conferma l’email</string>
     <string name="ui_profile_title_recover">Recupera il profilo</string>
     <string name="ui_profile_verified">Email confermata</string>
+    <string name="launcher_stats_row">Le tue statistiche</string>
+    <string name="launcher_stats_loading">Caricamento delle statistiche…</string>
+    <string name="launcher_stats_failed">Sei offline. Le tue statistiche sono salvate sul server.</string>
+    <string name="launcher_stats_retry">Riprova</string>
+    <string name="launcher_stats_empty">Non hai ancora giocato con questo profilo.</string>
+    <string name="launcher_stats_records">Record</string>
+    <string name="launcher_stats_streak">Serie attuale</string>
+    <string name="launcher_stats_bestStreak">Serie migliore</string>
+    <string name="launcher_stats_time">Tempo di gioco</string>
+    <string name="launcher_stats_timeHm">%1$s h %2$d min</string>
+    <string name="launcher_stats_timeM">%d min</string>
+    <string name="launcher_stats_timeLt1">meno di 1 min</string>
+    <string name="launcher_stats_easy">Facile</string>
+    <string name="launcher_stats_normal">Normale</string>
+    <string name="launcher_stats_hard">Difficile</string>
+    <string name="launcher_stats_position">Posizione %1$s</string>
+    <plurals name="launcher_stats_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
 </resources>

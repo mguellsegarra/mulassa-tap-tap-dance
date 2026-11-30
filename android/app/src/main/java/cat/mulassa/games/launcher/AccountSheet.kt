@@ -150,8 +150,8 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
             Lead(if (a.page == Page.EMAIL) R.string.launcher_account_confirmLead else R.string.launcher_account_recoverLead)
             Field(stringResource(R.string.html_profileMailLabel), a.email, stringResource(R.string.html_common_emailPlaceholder),
                 KeyboardType.Email, enabled = !a.busy, submit = send, change = a::editEmail)
-            if (a.emailHint) Note(stringResource(R.string.ui_profile_hint_email))
-            Note(stringResource(R.string.html_rich_profileNote))
+            if (a.emailHint) Note(stringResource(R.string.ui_profile_hint_email), center = true)
+            Note(stringResource(R.string.html_rich_profileNote), center = true)
             Act(a, R.string.ui_profile_btn_sendCode, send, enabled = a.validEmail)
         }
         Page.CODE -> {
@@ -174,7 +174,7 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
                 code = it.filter { digit -> digit in '0'..'9' }.take(6)
                 a.error = null
             }
-            if (a.resent) Note(stringResource(R.string.ui_profile_note_resent))
+            if (a.resent) Note(stringResource(R.string.ui_profile_note_resent), center = true)
             Act(a, R.string.ui_profile_btn_checkCode, check, enabled = code.length == 6)
             Button(if (seconds > 0) stringResource(R.string.ui_profile_btn_resendIn, seconds) else stringResource(R.string.ui_profile_btn_resend),
                 Style.PLAIN, !a.busy && seconds == 0L, act { sendCode() })
@@ -223,7 +223,8 @@ private fun Lead(resource: Int, vararg values: String) {
         append(format.substring(start))
     }
     BasicText(text, Modifier.fillMaxWidth().padding(horizontal = M),
-    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), lineHeight = 23.dp.fixed(), color = Palette.cream.copy(alpha = 0.85f)))
+    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), lineHeight = 23.dp.fixed(), color = Palette.cream.copy(alpha = 0.85f),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center)) // centred as the title and the buttons, as on the web
 }
 
 @Composable
@@ -251,7 +252,7 @@ private fun Field(label: String, value: String, placeholder: String?, type: Keyb
 private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolean = false, enabled: Boolean = true) {
     a.error?.let {
         BasicText(stringResource(it, 3, 16), Modifier.fillMaxWidth().padding(horizontal = M),
-            style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 15.dp.fixed(), lineHeight = 20.dp.fixed(), color = hex("#ff9d8a")))
+            style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 15.dp.fixed(), lineHeight = 20.dp.fixed(), color = hex("#ff9d8a"), textAlign = androidx.compose.ui.text.style.TextAlign.Center))
     }
     Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, enabled) { if (!a.busy) onClick() } // busy keeps its colour: «Un moment…» says it
 }

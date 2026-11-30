@@ -136,6 +136,7 @@ private struct Step<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 lead.font(.balooBold(17)).lineSpacing(3).foregroundStyle(Palette.cream.opacity(0.85)).padding(.horizontal, 16)
+                    .multilineTextAlignment(.center).frame(maxWidth: .infinity) // centred as the title and the buttons, as on the web
                 content()
             }
             .padding(16)
@@ -153,6 +154,7 @@ private struct Problem: View {
     var body: some View {
         if let message = note ?? (error == .cancelled ? nil : error?.message) {
             Text(message).font(.balooBold(15)).foregroundStyle(Color(UIColor(hex: "#ff9d8a"))).padding(.horizontal, 16)
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
     }
 }
@@ -161,6 +163,7 @@ private struct Note: View {
     let text: LocalizedStringKey
     var body: some View {
         Text(text).font(.balooBold(14)).foregroundStyle(Palette.cream.opacity(0.6)).padding(.horizontal, 16)
+            .multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 }
 

@@ -28,13 +28,14 @@ final class FakeStore: AuthLocalStorage, @unchecked Sendable {
 
 private final class GoTrue: URLProtocol, @unchecked Sendable {
     static var reply: (URLRequest) async throws -> (Int, Data) = { _ in throw URLError(.badURL) }
+    static var headers: [String: String]? // as GoTrue's own, when a test needs them
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         Task {
             do {
                 let (status, bytes) = try await Self.reply(request)
-                let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+                let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: Self.headers)!
                 client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
                 client?.urlProtocol(self, didLoad: bytes)
                 client?.urlProtocolDidFinishLoading(self)
@@ -412,6 +413,16 @@ struct SessionOwnerTests {
         try await subject.markGone(userId: second)
         #expect(try await subject.pendingGone() == [second])
         #expect(try await subject.snapshot()?.generation == 1)
+    }
+
+    // GoTrue's answer for an address with no profile, as it sends it to supabase-swift's 2024-01-01 API version
+    @Test func unknownAddressIsNotFound() async throws {
+        GoTrue.headers = ["X-Supabase-Api-Version": "2024-01-01"]
+        defer { GoTrue.headers = nil }
+        GoTrue.reply = { _ in (422, Data(#"{"code":"otp_disabled","message":"Signups not allowed for otp"}"#.utf8)) }
+        await #expect(throws: SessionOwner.Failure.notFound) {
+            try await owner().sendSignInCode(email: "ningu@example.invalid", captchaToken: "captcha")
+        }
     }
 
     @Test func sendSignInCodeDoesNotCreateUser() async throws {

@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.util.Calendar
 import kotlin.math.PI
+import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
@@ -72,9 +73,9 @@ private class Key(val h: Float, top: String, mid: String, bottom: String, stars:
 private val SKY = listOf( // hour, top, middle, bottom, stars, clouds
     Key(0f, "#0a1430", "#16244f", "#27386d", 1f, 0f), Key(5f, "#0d1838", "#1d2c5c", "#33427a", 0.9f, 0f),
     Key(6.5f, "#3a4a8c", "#c98aa6", "#ffc9a0", 0.25f, 0.35f), Key(8.5f, "#6fb2ea", "#a9d6f3", "#f3e6d6", 0f, 0.8f),
-    Key(13f, "#4a9be4", "#86c6f1", "#d6eefb", 0f, 1f), Key(17f, "#5a9fdc", "#a9c9e6", "#f5dcc0", 0f, 0.85f),
-    Key(19f, "#4b4c99", "#d77a8c", "#ffb878", 0.1f, 0.45f), Key(20.5f, "#1f2558", "#5b3f78", "#a8607a", 0.6f, 0.1f),
-    Key(22f, "#0c1634", "#1a2853", "#2c3c70", 1f, 0f), Key(24f, "#0a1430", "#16244f", "#27386d", 1f, 0f),
+    Key(13f, "#4a9be4", "#86c6f1", "#d6eefb", 0f, 1f), Key(15.5f, "#5a9fdc", "#a9c9e6", "#f5dcc0", 0f, 0.85f),
+    Key(17f, "#4b4c99", "#d77a8c", "#ffb878", 0.1f, 0.45f), Key(18f, "#1f2558", "#5b3f78", "#a8607a", 0.6f, 0.1f),
+    Key(19f, "#0c1634", "#1a2853", "#2c3c70", 1f, 0f), Key(24f, "#0a1430", "#16244f", "#27386d", 1f, 0f),
 )
 
 fun skyAt(hour: Float): Sky {
@@ -87,12 +88,35 @@ fun skyAt(hour: Float): Sky {
 
 private fun now(): Float = Calendar.getInstance().run { get(Calendar.HOUR_OF_DAY) + get(Calendar.MINUTE) / 60f }
 
+// The keys' hours are a winter day's; the owner wants the sky to follow the sun over Valls. Each inner key sits on the
+// day's real event (night ends, sunrise, 2 h later, solar noon, 2 h before sunset, sunset, civil dusk, night), and the
+// clock hour between two events is mapped linearly between their keys.
+fun clock(h: Float, sun: List<Double>): Float {
+    val xs = listOf(0.0) + sun + 24.0; val ys = SKY.map { it.h }
+    if (xs.zipWithNext().any { (a, b) -> a >= b }) return h // a time zone far from Valls
+    val k = xs.indexOfFirst { it > h }.let { if (it < 0) xs.size - 1 else it }; val a = maxOf(k - 1, 0)
+    return (ys[a] + (ys[k] - ys[a]) * (h - xs[a]) / (xs[k] - xs[a])).toFloat()
+}
+
+// NOAA's approximation (a minute or two off) for Valls, in the device's local time with its summer time.
+fun vallsSun(c: Calendar = Calendar.getInstance()): List<Double> {
+    val g = 2 * PI / 365 * (c.get(Calendar.DAY_OF_YEAR) - 1)
+    val eq = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+    val dec = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) -
+        0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+    val lat = 41.2864 * PI / 180; val zone = c.timeZone.getOffset(c.timeInMillis) / 3600000.0
+    val noon = (720 - 4 * 1.2497 - eq) / 60 + zone
+    fun half(alt: Double) = acos((sin(alt * PI / 180) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec))) * 12 / PI
+    val rise = half(-0.833); val civil = half(-6.0); val dark = half(-18.0)
+    return listOf(noon - dark, noon - rise, noon - rise + 2, noon, noon + rise - 2, noon + rise, noon + civil, noon + dark)
+}
+
 // `hour` fixes the sky (a debug build's preview extra); otherwise it follows the clock.
 @Composable
 fun rememberSky(hour: Float?): Sky {
-    var sky by remember { mutableStateOf(skyAt(hour ?: now())) }
-    LaunchedEffect(hour) {
-        while (true) { sky = skyAt(hour ?: now()); delay(5 * 60 * 1000L) }
+    var sky by remember { mutableStateOf(skyAt(clock(hour ?: now(), vallsSun()))) }
+    LaunchedEffect(hour) { // a debug `hour` previews that hour of today
+        while (true) { sky = skyAt(clock(hour ?: now(), vallsSun())); delay(5 * 60 * 1000L) }
     }
     return sky
 }
@@ -105,21 +129,21 @@ fun rememberSky(hour: Float?): Sky {
 @Composable
 fun BoxScope.Town(sky: Sky) {
     val place = Modifier.align(Alignment.BottomCenter).requiredWidth(LocalConfiguration.current.screenWidthDp.dp * 1.2f).graphicsLayer {
-        translationX = (Tilt.x * Tilt.TOWN[0]).dp.toPx(); translationY = (Tilt.y * Tilt.TOWN[1]).dp.toPx() + 10.dp.toPx()
+        translationX = (Tilt.x * Tilt.TOWN[0]).dp.toPx(); translationY = (Tilt.y * Tilt.TOWN[1]).dp.toPx() + 5.dp.toPx()
     }
     Image(painterResource(R.drawable.valls), null, place, contentScale = ContentScale.FillWidth, alpha = 0.75f * (1f - sky.stars),
         colorFilter = ColorFilter.tint(townLight(sky.hour), BlendMode.Modulate))
     Image(painterResource(R.drawable.valls_nit), null, place, contentScale = ContentScale.FillWidth, alpha = 0.8f * sky.stars)
 }
 
-// The hour's light on the day drawing: a cool blue in the morning, the midday sun's pale yellow, a warmer early
-// afternoon, and from three o'clock towards a mauve silhouette against the sunset.
+// The hour's light on the day drawing: a soft peach in the morning, the midday sun's pale yellow, a warmer early
+// afternoon, and from half past two towards a dusky rose silhouette against the sunset.
 private fun townLight(h: Float): Color {
     val sun = hex("#fff0c2"); val late = hex("#ffdcae")
     return when {
-        h < 13f -> hex("#c4d8ff").mix(sun, ((h - 6.5f) / 6.5f).coerceIn(0f, 1f))
-        h < 15f -> sun.mix(late, (h - 13f) / 2f)
-        else -> late.mix(hex("#8f78ad"), ((h - 15f) / 4f).coerceAtMost(1f))
+        h < 13f -> hex("#ffe3c4").mix(sun, ((h - 6.5f) / 6.5f).coerceIn(0f, 1f))
+        h < 14.5f -> sun.mix(late, (h - 13f) / 1.5f)
+        else -> late.mix(hex("#c98f86"), ((h - 14.5f) / 2.5f).coerceAtMost(1f))
     }
 }
 

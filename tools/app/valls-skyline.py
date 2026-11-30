@@ -21,6 +21,7 @@ import math, pathlib, random, subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 W, H, GROUND = 2700, 880, 838          # 2700 px = 1,35 amplades de pantalla @2x; terra a 42 px del peu
 CX = W / 2                             # el campanar de Sant Joan, al centre
+PAD = W // 2                           # ronda 43: el poble a la meitat; es dibuixa el doble d'ample (teulades als costats) i es redueix a la meitat
 
 
 # ---------- geometria (metres, y cap amunt) ----------
@@ -416,12 +417,12 @@ def serra():
 
 
 def model():
-    # ronda 41b: l'ordre invertit que ha demanat el propietari (el Carme a l'esquerra, la Biblioteca a la dreta);
-    # cada edifici conserva el seu costat real (la torre a la dreta de la facana), no es un mirall
-    return [serra(), cases("cases-n", 0, 716, 3), cases("cases-s", 2392, W, 5),
-            cases("cases-a", 716, 880, 11),
-            carme(884), sant_antoni(1100), nau(), campanar(),
-            ajuntament(1796), monument(2052), biblioteca(2112)]
+    # ronda 41b: l'ordre invertit que ha demanat el propietari (el Carme a l'esquerra, la Biblioteca a la dreta).
+    # ronda 43: uns 140 px de teulades baixes entre edificis;
+    # les teulades fan tota la tira, darrere de tot
+    return [serra(), cases("cases", -PAD, W + PAD, 3),
+            carme(670), sant_antoni(995), nau(), campanar(),
+            ajuntament(1905), monument(2287), biblioteca(2465)]
 
 
 def flood(im):
@@ -429,9 +430,9 @@ def flood(im):
     amb un bassal de llum a cada tram entre contraforts (que queden foscos), la facana banyada, i als altres
     edificis focus arran de terra, un cada pocs metres, que s'apaguen cap amunt."""
     a = np.asarray(im).astype(np.float32); S = np.zeros(a.shape[:2], np.float32)
-    xs = np.arange(W, dtype=np.float32)[None, :]
+    xs = np.arange(a.shape[1], dtype=np.float32)[None, :] - PAD           # x del model; la columna es x + PAD
     def put(x0, x1, top, fn):
-        x0, x1 = int(x0), int(x1) + 1; y0 = int(GROUND - top)
+        x0, x1 = int(x0) + PAD, int(x1) + 1 + PAD; y0 = int(GROUND - top)
         t = np.clip((GROUND - np.arange(y0, GROUND)) / top, 0, 1)[:, None]
         S[y0:GROUND, x0:x1] = np.maximum(S[y0:GROUND, x0:x1], fn(t, xs[:, x0:x1]))
     m = {b.id: b for b in model()}; px = lambda mt: CX + mt * 8.5
@@ -439,11 +440,11 @@ def flood(im):
         if not b.label or b.id in ("campanar", "nau"): continue
         n = max(2, round((b.x1 - b.x0) / 60)); step = (b.x1 - b.x0) / n
         put(b.x0, b.x1, b.top, lambda t, x, b=b, step=step:
-            0.80 * (1 - t) ** 1.5 * (0.62 + 0.38 * np.cos((x - b.x0 - step / 2) * 2 * np.pi / step)))
+            0.95 * (1 - t) ** 0.8 * (0.70 + 0.30 * np.cos((x - b.x0 - step / 2) * 2 * np.pi / step)))   # ronda 43: lit higher up
     nau = m["nau"]
     put(px(25.5), nau.x1, nau.top, lambda t, x: 0.62 * (1 - 0.45 * t) + 0 * x)                 # facana
     pools = sum(np.exp(-((xs - px(6.0 + i * 3.0)) / (0.95 * 8.5)) ** 2) for i in range(7))
-    put(px(4.5), px(25.5), 20.5 * 8.5, lambda t, x: 0.85 * (1 - t) ** 1.1 * pools[:, int(px(4.5)):int(px(25.5)) + 1])
+    put(px(4.5), px(25.5), 20.5 * 8.5, lambda t, x: 0.85 * (1 - t) ** 1.1 * pools[:, int(px(4.5)) + PAD:int(px(25.5)) + 1 + PAD])
     c = m["campanar"]
     put(c.x0, c.x1, c.top, lambda t, x: 0.80 - 0.12 * t + 0 * x)                                # el campanar, tot ell
     S *= a[..., 3] / 255
@@ -462,7 +463,7 @@ def hexc(c): return "#%02x%02x%02x" % tuple(c)
 
 def css(night):     # hi (reliefs), lit (walls), shade, dark (openings), far (the roofs with no name)
     hi, lit, shade, dark, far = ((150, 166, 214), (118, 136, 190), (84, 102, 158), (40, 52, 100), (62, 80, 134)) if night else \
-                                ((255, 255, 255), (240, 240, 241), (216, 217, 221), (170, 175, 188), (234, 235, 238))
+                                ((250, 243, 232), (230, 216, 197), (204, 186, 163), (158, 138, 116), (222, 208, 189))   # ronda 43: warm cream, dark enough to read
     tone = lambda sel, c: f"{sel}{{fill:{hexc(c)};stroke:{hexc(c)};stroke-width:.7}}"
     s = ".l,.k{fill:none;stroke-linecap:round;stroke-linejoin:round}" + tone(".f", lit) + tone(".f.m-trim", hi)
     s += tone(".f.m-tile,.f.m-roof,.f.m-iron,.f.m-azulejo,.f.m-brick,.f.m-brick2", shade)
@@ -475,9 +476,9 @@ def css(night):     # hi (reliefs), lit (walls), shade, dark (openings), far (th
     return s
 
 def svg(night):
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">', f"<style>{css(night)}</style>"]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W + 2 * PAD}" height="{H}" viewBox="{-PAD} 0 {W + 2 * PAD} {H}">', f"<style>{css(night)}</style>"]
     out += [b.svg() for b in model()]
-    out.append(f'<g id="terra"><rect class="f m-ground" x="-10" y="{GROUND}" width="{W + 20}" height="{H - GROUND + 10}"/></g></svg>')
+    out.append(f'<g id="terra"><rect class="f m-ground" x="{-PAD - 10}" y="{GROUND}" width="{W + 2 * PAD + 20}" height="{H - GROUND + 10}"/></g></svg>')
     return "\n".join(out)
 
 
@@ -491,6 +492,7 @@ def main():
         png = subprocess.run(["rsvg-convert"], input=svg(night).encode(), capture_output=True, check=True).stdout
         im = Image.open(io.BytesIO(png)).convert("RGBA")
         if night: im = flood(im)
+        im = im.resize((W, H // 2), Image.LANCZOS)   # 2700 x 440: the same width on screen, half the height
         for o in outs: im.save(ROOT / o, optimize=True)
 
 

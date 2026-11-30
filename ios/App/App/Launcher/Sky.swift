@@ -8,9 +8,9 @@ struct Sky: Equatable {
     private static let keys: [(Double, String, String, String, Double, Double)] = [
         (0, "#0a1430", "#16244f", "#27386d", 1, 0), (5, "#0d1838", "#1d2c5c", "#33427a", 0.9, 0),
         (6.5, "#3a4a8c", "#c98aa6", "#ffc9a0", 0.25, 0.35), (8.5, "#6fb2ea", "#a9d6f3", "#f3e6d6", 0, 0.8),
-        (13, "#4a9be4", "#86c6f1", "#d6eefb", 0, 1), (17, "#5a9fdc", "#a9c9e6", "#f5dcc0", 0, 0.85),
-        (19, "#4b4c99", "#d77a8c", "#ffb878", 0.1, 0.45), (20.5, "#1f2558", "#5b3f78", "#a8607a", 0.6, 0.1),
-        (22, "#0c1634", "#1a2853", "#2c3c70", 1, 0), (24, "#0a1430", "#16244f", "#27386d", 1, 0)]
+        (13, "#4a9be4", "#86c6f1", "#d6eefb", 0, 1), (15.5, "#5a9fdc", "#a9c9e6", "#f5dcc0", 0, 0.85),
+        (17, "#4b4c99", "#d77a8c", "#ffb878", 0.1, 0.45), (18, "#1f2558", "#5b3f78", "#a8607a", 0.6, 0.1),
+        (19, "#0c1634", "#1a2853", "#2c3c70", 1, 0), (24, "#0a1430", "#16244f", "#27386d", 1, 0)]
 
     let top, middle, bottom: UIColor
     let stars, clouds, hour: Double
@@ -27,11 +27,35 @@ struct Sky: Equatable {
     }
 
     static func now(_ date: Date = .now) -> Sky {
-        #if DEBUG // `-skyHour 22` previews one hour (captures only; never in a release build)
-        if let h = UserDefaults.standard.string(forKey: "skyHour").flatMap(Double.init) { return Sky(hour: h) }
-        #endif
         let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return Sky(hour: Double(c.hour ?? 12) + Double(c.minute ?? 0) / 60)
+        var h = Double(c.hour ?? 12) + Double(c.minute ?? 0) / 60
+        #if DEBUG // `-skyHour 22` previews one hour of today (captures only; never in a release build)
+        if let x = UserDefaults.standard.string(forKey: "skyHour").flatMap(Double.init) { h = x }
+        #endif
+        return Sky(hour: clock(h, sun: vallsSun(date)))
+    }
+
+    // The keys' hours are a winter day's; the owner wants the sky to follow the sun over Valls. Each inner key sits on
+    // the day's real event (night ends, sunrise, 2 h later, solar noon, 2 h before sunset, sunset, civil dusk, night),
+    // and the clock hour between two events is mapped linearly between their keys.
+    static func clock(_ h: Double, sun: [Double]) -> Double {
+        let xs = [0] + sun + [24], ys = keys.map(\.0)
+        guard zip(xs, xs.dropFirst()).allSatisfy({ $0 < $1 }) else { return h } // a time zone far from Valls
+        let k = xs.firstIndex { $0 > h } ?? xs.count - 1, a = max(k - 1, 0)
+        return ys[a] + (ys[k] - ys[a]) * (h - xs[a]) / (xs[k] - xs[a])
+    }
+
+    // NOAA's approximation (a minute or two off) for Valls, in the device's local time with its summer time.
+    static func vallsSun(_ date: Date) -> [Double] {
+        let n = Double(Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1), g = 2 * Double.pi / 365 * (n - 1)
+        let eq = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+        let dec = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g)
+            - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+        let lat = 41.2864 * Double.pi / 180, zone = Double(TimeZone.current.secondsFromGMT(for: date)) / 3600
+        let noon = (720 - 4 * 1.2497 - eq) / 60 + zone
+        func half(_ alt: Double) -> Double { acos((sin(alt * Double.pi / 180) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec))) * 12 / Double.pi }
+        let rise = half(-0.833), civil = half(-6), dark = half(-18)
+        return [noon - dark, noon - rise, noon - rise + 2, noon, noon + rise - 2, noon + rise, noon + civil, noon + dark]
     }
 
     static func == (a: Sky, b: Sky) -> Bool { a.top == b.top && a.middle == b.middle && a.bottom == b.bottom && a.stars == b.stars && a.clouds == b.clouds && a.hour == b.hour }
@@ -60,8 +84,8 @@ private struct Town: View {
     let sky: Sky
     let width: CGFloat
     // a fifth wider than the screen: Sant Joan's tower, at its centre, rises between the two columns of a phone
-    static func size(_ width: CGFloat) -> CGSize { CGSize(width: width * 1.2, height: width * 1.2 * 880 / 2700) }
-    static let sink: CGFloat = 10 // how far it sits under the screen's edge
+    static func size(_ width: CGFloat) -> CGSize { CGSize(width: width * 1.2, height: width * 1.2 * 440 / 2700) }
+    static let sink: CGFloat = 5 // how far it sits under the screen's edge
     var body: some View {
         let size = Self.size(width)
         ZStack {
@@ -74,13 +98,13 @@ private struct Town: View {
         .accessibilityHidden(true)
     }
     // The owner: a backdrop, never as present as the cartridges (75 % by day; 80 % by night, or its floodlights are lost).
-    // The day drawing is near white and takes the hour's light: a cool blue in the morning, the midday sun's pale
-    // yellow, a warmer early afternoon, and from three o'clock towards a mauve silhouette against the sunset.
+    // The day drawing is near white and takes the hour's light: a soft peach in the morning, the midday sun's pale
+    // yellow, a warmer early afternoon, and from half past two towards a dusky rose silhouette against the sunset.
     private var light: UIColor {
         let sun = UIColor(hex: "#fff0c2"), late = UIColor(hex: "#ffdcae"), h = sky.hour
-        if h < 13 { return UIColor(hex: "#c4d8ff").mix(sun, CGFloat(min(max((h - 6.5) / 6.5, 0), 1))) }
-        if h < 15 { return sun.mix(late, CGFloat((h - 13) / 2)) }
-        return late.mix(UIColor(hex: "#8f78ad"), CGFloat(min((h - 15) / 4, 1))) // from mid afternoon: at 17 it already has body
+        if h < 13 { return UIColor(hex: "#ffe3c4").mix(sun, CGFloat(min(max((h - 6.5) / 6.5, 0), 1))) }
+        if h < 14.5 { return sun.mix(late, CGFloat((h - 13) / 1.5)) }
+        return late.mix(UIColor(hex: "#c98f86"), CGFloat(min((h - 14.5) / 2.5, 1))) // rose by 17, when the sky sets
     }
 }
 

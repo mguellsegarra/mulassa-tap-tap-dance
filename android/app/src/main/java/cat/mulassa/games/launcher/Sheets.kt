@@ -37,6 +37,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,10 +81,35 @@ private const val STORE_URL = "https://play.google.com/store/apps/details?id=cat
 // Ronda 31: the account sheet, opened by the home's avatar, as the App Store's on iOS: a platform bottom sheet at full
 // height (Material's scrim; swipe, back and the X dismiss it) with the title and the close button in a fixed header, and
 // one scrolling body: the player, the profile's counters, then the settings. The card is ours inside a clear Material surface.
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Sheets(model: Launcher, version: String, sky: Sky, open: Boolean, dismiss: () -> Unit) {
     if (!open) return
+    val ctx = LocalContext.current
+    val activity = ctx as android.app.Activity
+    // F4: the native account, only with the debug switch and a capable bundle (AccountModel.start); otherwise as before
+    val native = remember { NativeSessions.enabled(ctx) }
+    val account = remember { AccountModel(activity) }
+    var ready by remember { mutableStateOf(!native) }
+    LaunchedEffect(Unit) { if (native) { account.start(); ready = true } }
+    val page = account.page
+    SheetFrame(sky.sheet, stringResource(pageTitle(account)), back = if (page == Page.HOME) null else account::back, dismiss = dismiss) {
+        if (page != Page.HOME) AccountPage(account)
+        else {
+            if (showsNativeProfile(native, ready, account.account)) AccountHome(account, ready) else Profile()
+            Records(model); Settings(model, version)
+            // last, as iOS (owner, 30 Nov 2026); shortcut: no ime insets reach the sheet, so the keyboard covers this field while typing; fine for debug
+            if (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) LiveServer(ctx)
+        }
+    }
+}
+
+// Ronda 31: the account sheet, opened by the home's avatar, as the App Store's on iOS: a platform bottom sheet at full
+// height (Material's scrim; swipe, back and the X dismiss it) with the title and the close button in a fixed header, and
+// one scrolling body. The card is ours inside a clear Material surface. Also a game's account sheet (openAccount).
+// `back`: a page pushed inside the sheet; the header's left button and the system Back return from it.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SheetFrame(color: Color, title: String, back: (() -> Unit)?, dismiss: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     // slides the sheet away first; dropping it at once would cut the animation
@@ -91,7 +118,8 @@ fun Sheets(model: Launcher, version: String, sky: Sky, open: Boolean, dismiss: (
     CompositionLocalProvider(LocalIndication provides ripple()) { ModalBottomSheet(dismiss, sheetState = state, shape = sheetShape,
         containerColor = Color.Transparent, contentColor = Palette.cream, scrimColor = hex("#0a0603").copy(alpha = 0.6f),
         dragHandle = null, contentWindowInsets = { WindowInsets(0) }) {
-        Box(Modifier.fillMaxHeight().background(sky.sheet, sheetShape).windowInsetsPadding(BottomSheetDefaults.windowInsets)) {
+        androidx.activity.compose.BackHandler(back != null) { back?.invoke() }
+        Box(Modifier.fillMaxHeight().background(color, sheetShape).windowInsetsPadding(BottomSheetDefaults.windowInsets)) {
             // As the App Store's sheet: the body scrolls under the header, which shows it blurred and fading out, never cut straight.
             val body = rememberGraphicsLayer()
             var header by remember { mutableIntStateOf(0) }
@@ -99,20 +127,16 @@ fun Sheets(model: Launcher, version: String, sky: Sky, open: Boolean, dismiss: (
             val scroll = rememberScrollState()
             // iOS's hairline under the bar, once the body runs under it
             val line by androidx.compose.animation.core.animateFloatAsState(if (scroll.value > 0) 1f else 0f, label = "line")
-            SheetBody(top, scroll, Modifier.drawWithContent { body.record { this@drawWithContent.drawContent() }; drawLayer(body) }) {
-                // first: the keyboard never reaches the sheet's top (no ime insets reach its window to scroll a lower field above it)
-                if (LocalContext.current.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) LiveServer(LocalContext.current)
-                Profile(model); Settings(model, version)
-            }
-            ScrollEdge(body, sky.sheet, Modifier.fillMaxWidth().height(top))
+            SheetBody(top, scroll, Modifier.drawWithContent { body.record { this@drawWithContent.drawContent() }; drawLayer(body) }) { content() }
+            ScrollEdge(body, color, Modifier.fillMaxWidth().height(top))
             Box(Modifier.fillMaxWidth().onSizeChanged { header = it.height }
                 .drawBehind { drawRect(Palette.cream.copy(alpha = 0.12f * line), Offset(0f, size.height - density), Size(size.width, density)) }) {
                 Column {
                     BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally), color = Palette.cream.copy(alpha = 0.35f))
                     // the title centred between two 44 dp columns, so a long one never runs under the X
                     Row(Modifier.fillMaxWidth().padding(horizontal = M).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.size(44.dp))
-                        Box(Modifier.weight(1f).semantics { heading() }, contentAlignment = Alignment.Center) { Label(stringResource(R.string.html_accountTitle), Fonts.baloo, 22.dp, Palette.cream) }
+                        if (back != null) RoundButton(BACK, stringResource(R.string.launcher_account_back), onClick = back) else Spacer(Modifier.size(44.dp))
+                        Box(Modifier.weight(1f).semantics { heading() }, contentAlignment = Alignment.Center) { Label(title, Fonts.baloo, 22.dp, Palette.cream) }
                         RoundButton(CLOSE, stringResource(R.string.html_attr_close), onClick = close)
                     }
                 }
@@ -155,9 +179,9 @@ fun Avatar(size: Dp) = Box(Modifier.size(size).drawBehind {
     drawPath(Path().apply { moveTo(6.4f * s, 18.4f * s); cubicTo(6.8f * s, 14.6f * s, 17.2f * s, 14.6f * s, 17.6f * s, 18.4f * s); close() }, Palette.cream)
 })
 
-// ---- Perfil. Counters wait for the native session and records (native-shell.md, phases 3-4): a dash until then.
+// ---- Perfil without the native account. Counters wait for the native session and records (native-shell.md, phases 3-4): a dash until then.
 @Composable
-private fun Profile(model: Launcher) {
+private fun Profile() {
     Row(Modifier.fillMaxWidth().card().padding(M), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Avatar(56.dp)
         Label("—", Fonts.baloo, 22.dp, Palette.cream)
@@ -171,7 +195,11 @@ private fun Profile(model: Launcher) {
             }
         }
     }
-    // each game's record, «—» until the native records come (as iOS's sheet)
+}
+
+// each game's record, «—» until the native records come (as iOS's sheet)
+@Composable
+private fun Records(model: Launcher) {
     val played = model.games.filter { !it.soon }
     if (played.isNotEmpty()) Column(Modifier.fillMaxWidth().card()) {
         played.forEachIndexed { k, game ->
@@ -226,14 +254,17 @@ private fun share(ctx: Context) =
 @Composable
 private fun LiveServer(ctx: Context) {
     var enabled by remember { androidx.compose.runtime.mutableStateOf(NativeSessions.enabled(ctx)) }
-    ToggleRow(PHONE, Palette.yellow, "native-session", enabled, first = true) {
-        NativeSessions.setEnabled(ctx, it)
-        enabled = it
-    }
     var url by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(LiveUpdate.server(ctx)) }
-    Column(Modifier.card().padding(horizontal = M, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Label("Servidor d'actualitzacions (debug)", Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f))
-        androidx.compose.foundation.text.BasicTextField(url, { url = it; LiveUpdate.server(ctx, it) }, Modifier.fillMaxWidth(), singleLine = true,
+    // as iOS: the caption above one card, the switch then the field
+    Label("Servidor d'actualitzacions (debug)", Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f), Modifier.padding(horizontal = M))
+    Column(Modifier.card()) {
+        ToggleRow(PHONE, Palette.yellow, "native-session", enabled, first = true) {
+            NativeSessions.setEnabled(ctx, it)
+            enabled = it
+        }
+        androidx.compose.foundation.text.BasicTextField(url, { url = it; LiveUpdate.server(ctx, it) },
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawRect(Palette.cream.copy(alpha = 0.1f), size = Size(size.width, density)) }
+                .padding(horizontal = M, vertical = 15.dp), singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), color = Palette.cream),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.yellowHi),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri, autoCorrectEnabled = false),
@@ -241,14 +272,14 @@ private fun LiveServer(ctx: Context) {
     }
 }
 
-private fun Modifier.card() = drawBehind {
+internal fun Modifier.card() = drawBehind {
     val r = CornerRadius(18 * density); val w = 1.5f * density
     drawRoundRect(Palette.cream.copy(alpha = 0.08f), cornerRadius = r)
     drawRoundRect(Palette.cream.copy(alpha = 0.14f), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(r.x - w / 2), style = Stroke(w))
 }
 
 @Composable
-private fun SettingsRow(icon: Path?, color: Color?, label: String, first: Boolean = false, onClick: (() -> Unit)? = null, checked: Boolean? = null,
+internal fun SettingsRow(icon: Path?, color: Color?, label: String, first: Boolean = false, onClick: (() -> Unit)? = null, checked: Boolean? = null,
                         end: @Composable RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
         .then(when { // a switch says whether it is on (TalkBack), a button only that it acts
@@ -277,14 +308,14 @@ private fun ToggleRow(icon: Path, color: Color, label: String, on: Boolean, firs
     }
 
 @Composable
-private fun Chevron() = Box(Modifier.size(9.dp, 14.dp).drawBehind {
+internal fun Chevron() = Box(Modifier.size(9.dp, 14.dp).drawBehind {
     val s = size.width / 9
     drawPath(Path().apply { moveTo(1.5f * s, 1.5f * s); lineTo(7 * s, 7 * s); lineTo(1.5f * s, 12.5f * s) }, Palette.cream.copy(alpha = 0.5f), style = Stroke(2.2f * density))
 })
 
 // A round header button: cream ring on dark, a hard drop edge, a line icon.
 @Composable
-private fun RoundButton(icon: Path, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun RoundButton(icon: Path, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.size(44.dp).semantics { contentDescription = label }.squash(2.dp, onClick = onClick).drawBehind {
         val r = size.minDimension / 2; val d = density
         drawCircle(Color.Black.copy(alpha = 0.5f), r, center + Offset(0f, 3 * d))
@@ -296,8 +327,9 @@ private fun RoundButton(icon: Path, label: String, modifier: Modifier = Modifier
 }
 
 // ronda-10's icons, on 24×24
-private fun svg(d: String) = PathParser().parsePathString(d).toPath()
+internal fun svg(d: String) = PathParser().parsePathString(d).toPath()
 private val CLOSE = svg("M7 7l10 10M17 7L7 17")
+private val BACK = svg("M14.5 5.5L8 12l6.5 6.5")
 private val SOUND = svg("M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6")
 private val MUSIC = svg("M9 18V5l11-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")
 private val PHONE = svg("M10 3.5h4a2 2 0 0 1 2 2v13a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-13a2 2 0 0 1 2 -2zM4.5 8.5v7M19.5 8.5v7")

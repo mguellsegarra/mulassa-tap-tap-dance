@@ -1,3 +1,4 @@
+import MulassaSession
 import SwiftUI
 import StoreKit
 
@@ -46,25 +47,7 @@ struct AccountSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                // the player; no session or records natively yet (reportBest, native-shell.md): «—» until then
-                Section {
-                    HStack(spacing: 14) {
-                        Avatar(size: 56)
-                        Text(verbatim: "—").font(.baloo(22)).foregroundStyle(Palette.cream)
-                    }
-                    .padding(.vertical, 4)
-                    HStack(spacing: 0) {
-                        ForEach(["launcher.profile.runs", "Jocs", "Dies jugats"], id: \.self) { label in
-                            VStack(spacing: 2) {
-                                Text(verbatim: "—").font(.baloo(24)).foregroundStyle(Palette.yellowHi)
-                                Text(LocalizedStringKey(label)).font(.balooBold(13)).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    .accessibilityElement(children: .combine)
-                }
+                if let account = model.account { AccountPart(model: account) { player } } else { player }
                 let played = model.games.filter { !$0.soon }
                 if !played.isEmpty {
                     Section { // each game's record, «—» until the native records come
@@ -113,6 +96,13 @@ struct AccountSheet: View {
             }
             .listStyle(.insetGrouped)
             .buttonStyle(.plain)
+            .navigationDestination(for: AccountRoute.self) { route in
+                if let account = model.account { AccountDestination(model: account, route: route) }
+            }
+            .task { await model.account?.reload() }
+            #if DEBUG
+            .onChange(of: nativeSession) { Task { await model.account?.reload() } }
+            #endif
             .navigationTitle(Text("html.accountTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -127,6 +117,28 @@ struct AccountSheet: View {
         }
         .preferredColorScheme(.dark) // a sheet does not reliably inherit the root's
         .tint(Palette.yellowHi)
+    }
+
+    // the player and its counters as before native auth: no session or records natively (reportBest, native-shell.md), «—»
+    private var player: some View {
+        Section {
+                    HStack(spacing: 14) {
+                        Avatar(size: 56)
+                        Text(verbatim: "—").font(.baloo(22)).foregroundStyle(Palette.cream)
+                    }
+                    .padding(.vertical, 4)
+                    HStack(spacing: 0) {
+                        ForEach(["launcher.profile.runs", "Jocs", "Dies jugats"], id: \.self) { label in
+                            VStack(spacing: 2) {
+                                Text(verbatim: "—").font(.baloo(24)).foregroundStyle(Palette.yellowHi)
+                                Text(LocalizedStringKey(label)).font(.balooBold(13)).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .accessibilityElement(children: .combine)
+        }
     }
 
     private func row<Trailing: View>(_ label: LocalizedStringKey, _ color: String, _ symbol: String, @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -152,7 +164,7 @@ struct AccountSheet: View {
     }
 }
 
-private struct Swatch: View {
+struct Swatch: View {
     let color: String
     let symbol: String
     var body: some View {

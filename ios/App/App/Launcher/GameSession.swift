@@ -2,7 +2,7 @@ import Capacitor
 import MulassaSession
 
 @MainActor
-final class GameSession {
+final class GameSession: AccountHost {
     static var enabled: Bool {
         #if DEBUG
         UserDefaults.standard.bool(forKey: "native-session")
@@ -10,6 +10,8 @@ final class GameSession {
         false
         #endif
     }
+    var nativeAccountEnabled: Bool { Self.enabled }
+
     private struct Config: Decodable {
         let supabaseUrl: URL
         let publishableKey: String
@@ -20,9 +22,10 @@ final class GameSession {
     }
     private static var processOwner: SessionOwner?
     private static var endpoint: URL?
-    private var owner: SessionOwner?
+    private(set) var owner: SessionOwner?
     private var root: URL?
     private var siteKey = ""
+    private(set) lazy var account = AccountModel(session: self) // the native Perfil (Account.swift)
     private var ensuring: Task<SessionOwner.Snapshot, Error>?
     private var generation = 0
     private var user: String?
@@ -98,8 +101,41 @@ final class GameSession {
         user = session?.userId
     }
 
+    // A session now, or the Turnstile sheet (over `presenter`) and a new guest. Callers joining an ensure in flight share it.
+    func ensure(from presenter: UIViewController) async throws -> SessionOwner.Snapshot {
+        guard let owner, let root else { throw SessionOwner.Failure.unavailable }
+        if let session = try await owner.snapshot() { return session }
+        if let ensuring { return try await ensuring.value }
+        let start = try await owner.generation
+        let task = Task {
+            let token = try await CaptchaSheet().challenge(from: presenter, root: root, key: siteKey)
+            guard Self.enabled, self.owner === owner, presenter.view.window != nil,
+                  try await owner.generation == start else { throw CaptchaSheet.Failure.cancelled }
+            return try await owner.signInAnonymously(captchaToken: token)
+        }
+        ensuring = task
+        defer { ensuring = nil }
+        return try await task.value
+    }
+
+    // A captcha token for an e-mail sign-in code (GoTrue asks one for every OTP sign-in).
+    func captcha(from presenter: UIViewController) async throws -> String {
+        guard let root else { throw SessionOwner.Failure.unavailable }
+        return try await CaptchaSheet().challenge(from: presenter, root: root, key: siteKey)
+    }
+
+    func ensureAccountSession() async throws -> SessionOwner.Snapshot {
+        do { return try await ensure(from: AccountModel.top) }
+        catch is CaptchaSheet.Failure { throw AccountModel.Failure.cancelled }
+    }
+
+    func accountCaptcha() async throws -> String {
+        do { return try await captcha(from: AccountModel.top) }
+        catch is CaptchaSheet.Failure { throw AccountModel.Failure.cancelled }
+    }
+
     func perform(_ name: String, call: CAPPluginCall) async {
-        guard Self.enabled, let owner, let root, let host, host.presentingViewController != nil,
+        guard Self.enabled, let owner, root != nil, let host, host.presentingViewController != nil,
               let page = host.webView?.url, let origin = host.bridge?.config.serverURL, page.scheme == origin.scheme,
               page.host == origin.host, page.port == origin.port, WebBundle.isEntryPath(page.path),
               page.path != MulassaBridgeViewController.rest else { call.reject("unavailable", "unavailable"); return }
@@ -110,20 +146,7 @@ final class GameSession {
                 let token = try await owner.token(fresh: call.getBool("fresh") ?? false)
                 value = ["token": token as Any? ?? NSNull()]
             case "ensureSession":
-                if let session = try await owner.snapshot() { value = session.gameFields }
-                else if let ensuring { value = try await ensuring.value.gameFields }
-                else {
-                    let start = try await owner.generation
-                    let task = Task {
-                        let token = try await CaptchaSheet().challenge(from: host, root: root, key: siteKey)
-                        guard Self.enabled, self.owner === owner, host.presentingViewController != nil,
-                              try await owner.generation == start else { throw CaptchaSheet.Failure.cancelled }
-                        return try await owner.signInAnonymously(captchaToken: token)
-                    }
-                    ensuring = task
-                    defer { ensuring = nil }
-                    value = try await task.value.gameFields
-                }
+                value = try await ensure(from: host).gameFields
             case "signOut":
                 if call.getBool("gone") == true {
                     guard let id = call.getString("userId"), let generation = call.getInt("generation") else {
@@ -139,7 +162,7 @@ final class GameSession {
                 try await owner.ackGone(userId: id)
                 call.resolve()
                 return
-            case "openAccount": value = ["completed": false]
+            case "openAccount": value = await account.present(call.getString("what") ?? "")
             default: throw SessionOwner.Failure.unavailable
             }
             try await refresh()

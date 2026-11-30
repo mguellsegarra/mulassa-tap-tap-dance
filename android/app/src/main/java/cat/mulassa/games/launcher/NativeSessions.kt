@@ -30,7 +30,20 @@ internal fun Snapshot.publicJson() = buildJsonObject {
     put("generation", generation)
 }
 
-internal data class GameAccount(val owner: SessionOwner, val bundle: WebBundle, val siteKey: String)
+internal data class GameAccount(val owner: SessionOwner, val bundle: WebBundle, val siteKey: String,
+                                 val url: String, val key: String)
+
+private val ensureLock = Mutex()
+
+// The session, made on demand behind the native Turnstile sheet: the game's ensureSession and the Perfil's «Crea» share it.
+internal suspend fun GameAccount.ensure(activity: Activity, captcha: suspend (Activity, GameAccount) -> String = ::challenge): Snapshot = ensureLock.withLock {
+    owner.snapshot() ?: run {
+        val generation = owner.generation()
+        val token = captcha(activity, this)
+        check(generation == owner.generation())
+        owner.signInAnonymously(token)
+    }
+}
 
 internal object NativeSessions {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("launcher", Context.MODE_PRIVATE)
@@ -82,7 +95,7 @@ internal object NativeSessions {
             SessionOwner(url, config.getString("publishableKey"), KeystoreSecureStore(ctx.applicationContext))
         }.also { shared = it; project = url }
         migrate(ctx.getSharedPreferences("mulassa-session", Context.MODE_PRIVATE), owner) { LegacyDocument(ctx) }
-        GameAccount(owner, bundle, config.getString("turnstileSiteKey"))
+        GameAccount(owner, bundle, config.getString("turnstileSiteKey"), url, config.getString("publishableKey"))
     }
 
     internal suspend fun migrate(prefs: SharedPreferences, owner: SessionOwner, openDocument: () -> LegacyDocument) {

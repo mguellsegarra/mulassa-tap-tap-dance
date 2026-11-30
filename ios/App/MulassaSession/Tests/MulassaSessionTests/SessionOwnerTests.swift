@@ -4,7 +4,7 @@ import JavaScriptCore
 import Testing
 import MulassaSession
 
-private final class FakeStore: AuthLocalStorage, @unchecked Sendable {
+final class FakeStore: AuthLocalStorage, @unchecked Sendable {
     var items: [String: Data] = [:]
     var unreadableRecord = false
     var lockedKey: String?

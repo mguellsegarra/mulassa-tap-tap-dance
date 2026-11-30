@@ -1,3 +1,4 @@
+import MulassaSession
 import SwiftUI
 
 // Xcode 27's @State macro links LazyState from SwiftUICore, but iOS < 27 ships it in SwiftUI: dyld kills the app at launch.
@@ -12,6 +13,7 @@ typealias ViewState = SwiftUI.State
     @Published private(set) var images: [String: UIImage] = [:]
     @Published private(set) var planes: [String: Planes] = [:] // a game's art in two planes, when its catalogue entry has them
     @Published var arrived = false // the splash is lifting: the cartridges come in
+    var account: AccountModel? // the native Perfil, once the game bridge is there (LauncherController)
     var play: (Game, CGPoint, _ covered: @escaping () -> Void) -> Void = { _, _, _ in } // `covered`: the iris is over the launcher
     private var root: URL?
 

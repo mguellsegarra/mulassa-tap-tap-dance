@@ -29,7 +29,7 @@ import java.io.IOException
 internal class Unavailable : Exception("Session unavailable")
 internal class Storage : Exception("Session write failed")
 internal class Superseded : Exception("Account changed")
-internal class AuthRejected(val status: Int) : Exception("Authentication rejected")
+internal class AuthRejected(val status: Int, val code: String? = null) : Exception("Authentication rejected")
 internal class Snapshot(val userId: String, val token: String, val anonymous: Boolean,
                         val email: String, val generation: Int)
 
@@ -210,7 +210,13 @@ internal class SessionOwner(private val url: String, private val key: String, pr
     // the owner's own outcomes (a rotation the device could not save, an account switch) stay what they are, as on iOS
     catch (e: Storage) { throw e }
     catch (e: Superseded) { throw e }
-    catch (e: RestException) { if (e.statusCode in 400..499) throw AuthRejected(e.statusCode) else throw Unavailable() }
+    catch (e: RestException) {
+        if (e.statusCode !in 400..499) throw Unavailable()
+        val body = runCatching { json.parseToJsonElement(e.response.bodyAsText()) as? JsonObject }.getOrNull()
+        val code = (body?.get("error_code") as? JsonPrimitive)?.content
+            ?: (body?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content
+        throw AuthRejected(e.statusCode, code)
+    }
     catch (_: Exception) { throw Unavailable() }
 
     private suspend fun <T, R> operation(initial: Record, call: suspend () -> T, finish: (Record, T) -> R): R {
@@ -247,6 +253,11 @@ internal class SessionOwner(private val url: String, private val key: String, pr
             }
         }
     }) { _, _ -> Unit }
+
+    suspend fun stillGuest(previous: Snapshot): Boolean = request {
+        val user = withAuth { it.retrieveUser(previous.token) }
+        user.id == previous.userId && user.isAnonymous == true
+    }
 
     suspend fun changeEmail(email: String) {
         val start = generation()

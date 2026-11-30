@@ -12,7 +12,7 @@ private final class RequestStorage: AuthLocalStorage, @unchecked Sendable {
 }
 
 public actor SessionOwner {
-    public enum Failure: Error { case unavailable, storage, rejected, superseded }
+    public enum Failure: Error { case unavailable, storage, rejected, superseded, exists }
     public enum CodeType { case email, emailChange }
 
     public struct Snapshot: Equatable, Sendable {
@@ -52,7 +52,7 @@ public actor SessionOwner {
                 clock: @escaping @Sendable () -> Date = { Date() },
                 fetch: @escaping AuthClient.FetchHandler = { try await URLSession.shared.data(for: $0) }) {
         self.store = store
-        url = supabaseUrl.appendingPathComponent("auth/v1")
+        url = supabaseUrl
         key = publishableKey
         self.clock = clock
         self.fetch = fetch
@@ -91,7 +91,7 @@ public actor SessionOwner {
             storage.store(key: "session", value: try JSONEncoder().encode(session))
         }
         return AuthClient(configuration: .init(
-            url: url, headers: ["apikey": key, "Authorization": "Bearer " + key],
+            url: url.appendingPathComponent("auth/v1"), headers: ["apikey": key, "Authorization": "Bearer " + key],
             flowType: .implicit, storageKey: "session", localStorage: storage,
             fetch: { [fetch] request in
                 let endpoint = request.url?.lastPathComponent
@@ -206,8 +206,8 @@ public actor SessionOwner {
             return result
         } catch {
             guard start == record.generation else { throw Failure.superseded }
-            if case let AuthError.api(_, _, _, response) = error, (400..<500).contains(response.statusCode) {
-                throw Failure.rejected
+            if case let AuthError.api(_, code, _, response) = error, (400..<500).contains(response.statusCode) {
+                throw code == .emailExists ? Failure.exists : Failure.rejected // exists: that address owns another profile
             }
             throw Failure.unavailable
         }
@@ -262,8 +262,9 @@ public actor SessionOwner {
         return snapshot(of: session)
     }
 
-    public func changeEmail(email: String) async throws {
+    public func changeEmail(email: String, generation expected: Int? = nil) async throws {
         let start = try generation
+        guard expected == nil || expected == start else { throw Failure.superseded }
         _ = try await token()
         guard start == record.generation else { throw Failure.superseded }
         guard let session = record.session else { throw Failure.rejected }
@@ -366,5 +367,44 @@ public actor SessionOwner {
         if session == nil { lostRecord = true }
         do { try store.remove(key: "legacy-staged") } catch { throw Failure.storage }
         return try snapshot()
+    }
+}
+
+extension SessionOwner {
+    // Refresh first, but never let a refresh racing a switch lend the next player's credentials to an old action.
+    func accountSnapshot() async throws -> Snapshot {
+        let start = try generation
+        _ = try await token()
+        guard let current = try snapshot(), start == current.generation else { throw Failure.superseded }
+        return current
+    }
+
+    func stillGuest(_ previous: Snapshot) async throws -> Bool {
+        let user = try await client().user(jwt: previous.token)
+        return user.id.uuidString.lowercased() == previous.userId && user.isAnonymous
+    }
+
+    func accountRequest(_ path: String, body: [String: String] = [:], as player: Snapshot) async throws -> Data {
+        var request = URLRequest(url: url.appendingPathComponent(path))
+        request.httpMethod = "POST"
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(player.token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+        let (data, response) = try await fetch(request)
+        guard let status = (response as? HTTPURLResponse)?.statusCode else { throw AccountModel.Failure.offline }
+        guard (200..<300).contains(status) else {
+            let text = String(decoding: data, as: UTF8.self)
+            if text.contains("leaderboard_alias_taken") || text.contains("\"23505\"") { throw AccountModel.Failure.taken }
+            if text.contains("leaderboard_invalid_alias") { throw AccountModel.Failure.blocked }
+            throw AccountModel.Failure.failed
+        }
+        return data
+    }
+
+    func deletePlayer(_ player: Snapshot) async throws {
+        struct Reply: Decodable { let deleted: Bool }
+        let data = try await accountRequest("functions/v1/delete-player", as: player)
+        guard (try? JSONDecoder().decode(Reply.self, from: data))?.deleted == true else { throw AccountModel.Failure.failed }
     }
 }

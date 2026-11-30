@@ -29,6 +29,14 @@ final class LauncherController: UIHostingController<LauncherRoot> {
         // the account sheet's title in Baloo, as everything else (the fonts are registered just above)
         UINavigationBar.appearance().titleTextAttributes = [.font: UIFont(name: "Baloo2-ExtraBold", size: 18) ?? .boldSystemFont(ofSize: 18)]
         model.play = { [weak self] game, from, covered in self?.play(game, from: from, covered: covered) }
+        // the Perfil readies the session owner from the active bundle, as a game's opening does; over a game it is ready already
+        let account = bridgeVC.session.account
+        account.prepare = { [weak self] in
+            guard let self, presentedViewController !== bridgeVC, !busy else { return }
+            let root = bundleRoot
+            if let selected = try? await bridgeVC.session.prepare(host: bridgeVC, at: root), selected != root { model.load(root: selected) }
+        }
+        model.account = account
     }
 
     @MainActor required dynamic init?(coder: NSCoder) { fatalError("built in code") }

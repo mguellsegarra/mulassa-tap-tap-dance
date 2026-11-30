@@ -1,0 +1,244 @@
+package cat.mulassa.games.launcher
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import cat.mulassa.games.R
+import kotlinx.coroutines.launch
+
+// F4: the Perfil's account rows and the pages pushed inside the same sheet (Account.kt runs the flows).
+
+internal fun pageTitle(a: AccountModel) = when (a.page) {
+    Page.HOME, Page.DETAIL -> R.string.html_accountTitle
+    Page.CREATE -> R.string.ui_profile_title_create
+    Page.EMAIL, Page.EXISTS -> R.string.ui_profile_title_link
+    Page.CODE -> a.codeTitle
+    Page.SIGNIN -> R.string.ui_profile_title_recover
+    Page.SIGNOUT -> R.string.ui_profile_btn_signout
+    Page.DELETE -> R.string.ui_profile_btn_delete
+}
+
+// A game's openAccount ({ what }): the same pages in the same sheet over the game; `done` gets whether the flow it asked for ended.
+internal fun presentAccount(activity: android.app.Activity, game: GameAccount, what: String?, done: (Boolean) -> Unit) {
+    val view = androidx.compose.ui.platform.ComposeView(activity)
+    view.setContent {
+        val a = androidx.compose.runtime.remember { AccountModel(activity) }
+        var ready by androidx.compose.runtime.remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { a.start(game, what); ready = true }
+        if (ready) SheetFrame(rememberSky(null).sheet, stringResource(pageTitle(a)), back = if (a.page == Page.HOME) null else a::back, dismiss = {
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            done(a.completed)
+        }) { if (a.page == Page.HOME) AccountHome(a, true) else AccountPage(a) }
+    }
+    activity.addContentView(view, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+}
+
+// The player's row (the detail, or «Crea el teu perfil» without a profile) and what this account can do.
+@Composable
+internal fun AccountHome(a: AccountModel, ready: Boolean) {
+    val p = a.profile
+    Row(Modifier.fillMaxWidth().card().squash(2.dp, enabled = ready) { a.go(if (p != null) Page.DETAIL else Page.CREATE) }.padding(M),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Avatar(56.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (ready && p != null) PlayerName(p, 22.dp)
+            else Label(if (ready) stringResource(R.string.launcher_account_create) else "—", Fonts.baloo, 22.dp, Palette.cream)
+        }
+        if (ready) Chevron()
+    }
+    if (!ready) return
+    val s = a.session
+    Column(Modifier.card()) {
+        var first = true
+        @Composable fun row(icon: Path, color: Color, label: Int, to: Page) {
+            SettingsRow(icon, color, stringResource(label), first, onClick = { a.go(to) }) { Chevron() }
+            first = false
+        }
+        if (p != null && !p.verified) row(MAIL, hex("#3aa5e8"), R.string.ui_profile_title_link, Page.EMAIL)
+        if (p == null) row(KEY, hex("#3fae5a"), R.string.ui_profile_title_recover, Page.SIGNIN)
+        if (s != null && p != null) {
+            row(EXIT, hex("#8a7a6a"), R.string.ui_profile_btn_signout, Page.SIGNOUT)
+            row(TRASH, DANGER, R.string.ui_profile_btn_delete, Page.DELETE)
+        }
+    }
+}
+
+@Composable
+private fun PlayerName(p: PlayerProfile, size: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        BasicText(p.alias, Modifier.weight(1f, fill = false), style = TextStyle(fontFamily = Fonts.baloo,
+            fontSize = size.fixed(), color = Palette.cream))
+        if (p.verified) Check(16.dp)
+    }
+    Label(stringResource(if (p.verified) R.string.ui_profile_verified else R.string.ui_profile_guest),
+        Fonts.balooBold, 15.dp, Palette.cream.copy(alpha = 0.7f))
+}
+
+// The confirmed mark (the badge art waits for F5: a badge shows the check meanwhile).
+@Composable
+private fun Check(size: Dp) = Box(Modifier.size(size).drawBehind {
+    drawCircle(hex("#3aa5e8"))
+    val s = this.size.width / 24
+    drawPath(Path().apply { moveTo(7 * s, 12.5f * s); lineTo(10.5f * s, 16 * s); lineTo(17 * s, 8.5f * s) }, Color.White,
+        style = Stroke(2.6f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+})
+
+@Composable
+internal fun AccountPage(a: AccountModel) {
+    val scope = rememberCoroutineScope()
+    fun act(block: suspend AccountModel.() -> Unit): () -> Unit = { scope.launch { a.block() } }
+    when (a.page) {
+        Page.HOME -> Unit
+        Page.DETAIL -> Detail(a.profile)
+        Page.CREATE -> {
+            var alias by rememberSaveable { mutableStateOf("") }
+            Lead(R.string.launcher_account_createLead)
+            Field(stringResource(R.string.html_profileAliasLabel), alias, stringResource(R.string.html_profileAliasPlaceholder), KeyboardType.Text) { alias = it; a.error = null }
+            Act(a, R.string.ui_profile_btn_createProfile, act { create(alias) })
+        }
+        Page.EMAIL, Page.SIGNIN -> {
+            Lead(if (a.page == Page.EMAIL) R.string.launcher_account_confirmLead else R.string.launcher_account_recoverLead)
+            Field(stringResource(R.string.html_profileMailLabel), a.email, stringResource(R.string.html_common_emailPlaceholder), KeyboardType.Email) { a.email = it; a.error = null }
+            Note(stringResource(R.string.html_rich_profileNote))
+            Act(a, R.string.ui_profile_btn_sendCode, act { sendCode() })
+        }
+        Page.CODE -> {
+            var code by rememberSaveable { mutableStateOf("") }
+            Lead(R.string.ui_profile_lead_codeSent, a.email.trim())
+            Field(stringResource(R.string.html_profileCodeLabel), code, null, KeyboardType.NumberPassword) { code = it.filter(Char::isDigit).take(6); a.error = null }
+            Act(a, R.string.ui_profile_btn_checkCode, act { verify(code) })
+        }
+        Page.EXISTS -> {
+            Lead(R.string.launcher_account_existsLead, a.email.trim(), a.profile?.alias ?: stringResource(R.string.launcher_account_thisPhone))
+            Act(a, R.string.launcher_account_switch, act { switchProfile() }, danger = true)
+            Button(stringResource(R.string.launcher_account_keep), Style.PLAIN, !a.busy) { a.back() }
+        }
+        Page.SIGNOUT -> {
+            val mail = a.session?.email.orEmpty()
+            if (a.session?.anonymous == false && mail.isNotEmpty()) Lead(R.string.launcher_account_signoutLead, mail)
+            else Lead(R.string.launcher_account_signoutGuest)
+            Act(a, R.string.ui_profile_signout_yes, act { signOut() }, danger = true)
+        }
+        Page.DELETE -> {
+            Lead(R.string.launcher_account_deleteLead)
+            Act(a, R.string.ui_profile_delete_yes, act { delete() }, danger = true)
+        }
+    }
+}
+
+// F5 fills it with the statistics (owner, 30 Nov 2026); for now the name and its mark.
+@Composable
+private fun Detail(p: PlayerProfile?) = Column(Modifier.fillMaxWidth().card().padding(vertical = 28.dp, horizontal = M),
+    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Avatar(88.dp)
+    if (p != null) PlayerName(p, 28.dp) else Label("—", Fonts.baloo, 28.dp, Palette.cream)
+}
+
+private val leadArgument = Regex("""%(\d+)[$]s""")
+
+@Composable
+private fun Lead(resource: Int, vararg values: String) {
+    val format = stringResource(resource)
+    val text = buildAnnotatedString {
+        var start = 0
+        for (match in leadArgument.findAll(format)) {
+            append(format.substring(start, match.range.first))
+            withStyle(SpanStyle(color = Palette.yellowHi, fontWeight = FontWeight.Bold)) {
+                append(values[match.groupValues[1].toInt() - 1])
+            }
+            start = match.range.last + 1
+        }
+        append(format.substring(start))
+    }
+    BasicText(text, Modifier.fillMaxWidth().padding(horizontal = M),
+    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 17.dp.fixed(), lineHeight = 23.dp.fixed(), color = Palette.cream.copy(alpha = 0.85f)))
+}
+
+@Composable
+private fun Note(text: String) = BasicText(text, Modifier.fillMaxWidth().padding(horizontal = M),
+    style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 14.dp.fixed(), lineHeight = 19.dp.fixed(), color = Palette.cream.copy(alpha = 0.6f)))
+
+// A labelled field in a card, as the debug server's.
+@Composable
+private fun Field(label: String, value: String, placeholder: String?, type: KeyboardType, change: (String) -> Unit) =
+    Column(Modifier.fillMaxWidth().card().padding(horizontal = M, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Label(label, Fonts.balooBold, 13.dp, Palette.cream.copy(alpha = 0.7f))
+        BasicTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
+            textStyle = TextStyle(fontFamily = Fonts.baloo, fontSize = 20.dp.fixed(), color = Palette.cream),
+            cursorBrush = SolidColor(Palette.yellowHi),
+            keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false),
+            decorationBox = { field -> Box { if (value.isEmpty() && placeholder != null) Label(placeholder, Fonts.baloo, 20.dp, Palette.cream.copy(alpha = 0.3f)); field() } })
+    }
+
+// The page's action, its error just above it; «Un moment…» while it runs.
+@Composable
+private fun Act(a: AccountModel, label: Int, onClick: () -> Unit, danger: Boolean = false) {
+    a.error?.let {
+        BasicText(stringResource(it, 3, 16), Modifier.fillMaxWidth().padding(horizontal = M),
+            style = TextStyle(fontFamily = Fonts.balooBold, fontSize = 15.dp.fixed(), lineHeight = 20.dp.fixed(), color = hex("#ff9d8a")))
+    }
+    Button(stringResource(if (a.busy) R.string.ui_profile_btn_working else label), if (danger) Style.DANGER else Style.PRIMARY, !a.busy, onClick)
+}
+
+private enum class Style { PRIMARY, DANGER, PLAIN }
+
+// As the language prompt's choices: a filled button on a hard darker edge, or a plain card one.
+@Composable
+private fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val (fill, edge, ink) = when (kind) {
+        Style.PRIMARY -> Triple(Palette.yellow, hex("#b98a0c"), Palette.ink)
+        Style.DANGER -> Triple(DANGER, hex("#9a2a20"), Palette.cream)
+        Style.PLAIN -> Triple(Palette.cream.copy(alpha = 0.08f), null, Palette.cream)
+    }
+    Box(Modifier.fillMaxWidth().padding(top = 4.dp).squash(3.dp, enabled = enabled, onClick = onClick)) {
+        if (edge != null) Box(Modifier.matchParentSize().offset(y = 3.dp).background(edge, shape))
+        Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(fill, shape)
+            .then(if (edge == null) Modifier.border(1.5.dp, Palette.cream.copy(alpha = 0.14f), shape) else Modifier),
+            contentAlignment = Alignment.Center) {
+            Label(text, Fonts.baloo, 19.dp, ink.copy(alpha = if (enabled) 1f else 0.6f), center = true)
+        }
+    }
+}
+
+private val DANGER = hex("#e0483a")
+private val MAIL = svg("M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5")
+private val KEY = svg("M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1 -1.5 1.5H14M9.5 7.5L14 12l-4.5 4.5M14 12H3.5")
+private val EXIT = svg("M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15.5 7.5L20 12l-4.5 4.5M20 12H9")
+private val TRASH = svg("M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3")

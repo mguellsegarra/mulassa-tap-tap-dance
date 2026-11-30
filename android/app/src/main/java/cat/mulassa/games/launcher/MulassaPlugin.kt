@@ -25,7 +25,6 @@ class MulassaPlugin : Plugin() {
     interface Host { fun exitToLauncher(); fun getGameSession(): GameSession }
 
     private val game get() = (activity as Host).getGameSession()
-    private val ensureLock = Mutex()
     private lateinit var events: AccountEvents
     private var foreground = true
     private var shellScript: ScriptHandler? = null
@@ -83,15 +82,7 @@ class MulassaPlugin : Plugin() {
 
     @PluginMethod
     fun ensureSession(call: PluginCall) = request(call) {
-        val account = requireNotNull(game.account)
-        val snapshot = ensureLock.withLock {
-            account.owner.snapshot() ?: run {
-                val generation = account.owner.generation()
-                val token = challenge(activity, account)
-                check(generation == account.owner.generation())
-                account.owner.signInAnonymously(token)
-            }
-        }
+        val snapshot = requireNotNull(game.account).ensure(activity)
         syncAccount()
         JSObject(snapshot.publicJson().toString())
     }
@@ -116,7 +107,16 @@ class MulassaPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun openAccount(call: PluginCall) = call.resolve(JSObject().put("completed", false))
+    fun openAccount(call: PluginCall) = openAccountSheet(call, game.account) { account, what, dismiss ->
+        activity.runOnUiThread {
+            presentAccount(activity, account, what) { completed ->
+                activity.lifecycleScope.launch {
+                    try { syncAccount() } catch (e: CancellationException) { throw e } catch (_: Exception) { /* resume retries it */ }
+                    dismiss(completed)
+                }
+            }
+        }
+    }
 
     @PluginMethod
     fun bootstrap(call: PluginCall) = request(call) {
@@ -129,4 +129,10 @@ class MulassaPlugin : Plugin() {
         activity.runOnUiThread { (activity as? Host)?.exitToLauncher() }
         call.resolve()
     }
+}
+
+internal fun openAccountSheet(call: PluginCall, account: GameAccount?,
+                              present: (GameAccount, String?, (Boolean) -> Unit) -> Unit) {
+    fun resolve(completed: Boolean) = call.resolve(JSObject().put("completed", completed))
+    if (account == null) resolve(false) else present(account, call.getString("what"), ::resolve)
 }

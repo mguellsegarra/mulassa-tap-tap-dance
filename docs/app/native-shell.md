@@ -67,6 +67,12 @@ bridge is verified, from a binary-defined document on the games' origin: stages,
 fake GoTrue: migrated session kept across a relaunch with no new refresh. Not yet checked: a real Turnstile challenge
 and a live Capgo rollback.
 
+Native account sheets (phase 4 round, 30 Nov 2026), shown only while native auth is active: the Perfil shows the real
+player (`my_profile_v2`, seal next to a confirmed nickname) and native sheets to create a profile, confirm the email
+(with the «address already has a profile» choice: the previous guest is deleted only after the code switched accounts,
+with its own bearer), recover it with a code, sign out and delete the account; `openAccount` presents them from a game.
+iOS `ios/App/App/Launcher/Account.swift`, Android `launcher/AccountSheet.kt`; copy under `launcher.account.*` (Codex).
+
 ### 2. One native session owner
 One process-level owner (supabase-swift / supabase-kt), serialized refresh, atomic secure persistence (Keychain /
 encrypted store); a refresh that finishes after a sign-out or account switch is discarded. `token()` returns `null`

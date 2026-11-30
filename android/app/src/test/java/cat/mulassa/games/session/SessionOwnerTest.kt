@@ -222,6 +222,18 @@ class SessionOwnerTest {
         assertEquals(listOf("otp", "signup"), paths)
     }
 
+    @Test fun createCodeAllowsCreationAndLeavesNoSession() = runBlocking {
+        val o = owner {
+            val body = it.body.toByteArray().decodeToString()
+            assertTrue(body.contains("\"create_user\":true"))
+            assertTrue(body.contains("\"captcha_token\":\"human\""))
+            respondJson("{}")
+        }
+        o.sendSignInCode("new@example.org", "human", create = true)
+        assertNull(o.snapshot()) // abandoned before the code: no guest
+        assertEquals(listOf("otp"), paths)
+    }
+
     @Test fun changeEmailRefreshesBeforeUpdatingUser() = runBlocking {
         seed()
         clock += 3600

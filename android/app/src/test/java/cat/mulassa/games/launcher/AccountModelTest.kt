@@ -187,6 +187,92 @@ class AccountModelTest {
         assertEquals(Page.CREATE, sheet.page)
     }
 
+    private suspend fun join() {
+        sheet.start(game, null)
+        sheet.startCreate()
+        assertEquals(Page.JOIN, sheet.page)
+        sheet.editEmail(mail)
+        sheet.sendCode()
+        assertEquals(Page.CODE, sheet.page)
+    }
+
+    @Test fun abandoningJoinAfterOtpLeavesNoGuest() = runBlocking {
+        join()
+        sheet.back()
+        sheet.back()
+        assertEquals(Page.HOME, sheet.page)
+        assertEquals("/auth/v1/otp", calls.single().path)
+        val otp = calls.single().body
+        assertTrue(otp.getBoolean("create_user"))
+        assertEquals("solved-1", otp.getJSONObject("gotrue_meta_security").getString("captcha_token"))
+        assertNull(SessionOwner(url, "public-test-key", store).snapshot())
+    }
+
+    @Test fun joinVerifiesEmailThenRetriesNicknameAsTheMember() = runBlocking {
+        join()
+        sheet.verify("123456")
+        assertEquals("email", calls.single { it.path.endsWith("/verify") }.body.getString("type"))
+        assertEquals(Page.CREATE, sheet.page)
+        assertFalse(sheet.completed)
+        for ((reason, message) in mapOf("leaderboard_alias_taken" to R.string.services_board_taken,
+            "leaderboard_invalid_alias" to R.string.services_alias_blocked)) {
+            updateError = reason
+            sheet.create("Drac")
+            assertEquals(message, sheet.error)
+            assertEquals(Page.CREATE, sheet.page)
+            assertEquals(member, owner.snapshot()?.userId)
+        }
+        updateError = null
+        sheet.create("Castellera")
+        assertEquals(List(3) { "Bearer token-$member" }, calls.filter { it.path.endsWith("/update_alias") }.map { it.bearer })
+        assertEquals("Castellera", sheet.profile?.alias)
+        assertTrue(sheet.completed)
+    }
+
+    @Test fun losingTheVerifiedSessionBeforeNamingCannotCreateAGuest() = runBlocking {
+        join()
+        sheet.verify("123456")
+        owner.signOut()
+        calls.clear()
+        sheet.create("Drac")
+        assertEquals(Page.CREATE, sheet.page)
+        assertTrue(calls.all { it.path == "/auth/v1/logout" })
+        assertNull(owner.snapshot())
+    }
+
+    @Test fun joinWithExistingNicknameFinishesAtHome() = runBlocking {
+        alias = "Drac"
+        join()
+        sheet.verify("123456")
+        assertEquals(Page.HOME, sheet.page)
+        assertTrue(sheet.completed)
+        assertEquals("Drac", sheet.profile?.alias)
+    }
+
+    @Test fun joinDeletesOnlyThePreviousUnnamedGuestAfterVerification() = runBlocking {
+        owner.signInAnonymously("initial")
+        join()
+        assertEquals(guest, owner.snapshot()?.userId)
+        assertFalse(calls.any { it.path.endsWith("/delete-player") })
+        sheet.verify("123456")
+        val after = calls.dropWhile { !it.path.endsWith("/verify") }.drop(1)
+        assertEquals(listOf("/auth/v1/user", "/rest/v1/rpc/my_profile_v2", "/functions/v1/delete-player",
+            "/rest/v1/rpc/my_profile_v2"), after.map { it.path })
+        assertEquals(List(3) { "Bearer token-$guest" } + "Bearer token-$member", after.map { it.bearer })
+        assertEquals(listOf(guest), SessionOwner(url, "public-test-key", store).pendingGone())
+        assertEquals(member, owner.snapshot()?.userId)
+    }
+
+    @Test fun joinPreservesAGuestThatAcquiredANickname() = runBlocking {
+        owner.signInAnonymously("initial")
+        join()
+        alias = "Drac"
+        sheet.verify("123456")
+        assertEquals(member, owner.snapshot()?.userId)
+        assertFalse(calls.any { it.path.endsWith("/delete-player") })
+        assertTrue(owner.pendingGone().isEmpty())
+    }
+
     @Test fun confirmUsesEmailChangeAndKeepsIdentity() = runBlocking {
         namedGuest()
         emailError = "validation_failed"

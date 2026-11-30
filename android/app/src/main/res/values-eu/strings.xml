@@ -20,6 +20,9 @@
     <string name="launcher_opening_game">Jokoa irekitzen…</string>
     <string name="jocs_menu_play">Jolastu</string>
     <string name="launcher_account_create">Sortu zure profila</string>
+    <string name="launcher_account_none">Profilik ez</string>
+    <string name="launcher_account_title">Kontua</string>
+    <string name="launcher_account_signUpLead">Idatzi zure helbide elektronikoa. Profila sortzeko kode bat bidaliko dizugu.</string>
     <string name="launcher_account_thisPhone">mugikor honetako profila</string>
     <string name="launcher_account_switch">Sartu beste profil horretan</string>
     <string name="launcher_account_keep">Mantendu profil hau</string>

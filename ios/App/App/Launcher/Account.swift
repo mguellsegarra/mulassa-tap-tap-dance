@@ -38,68 +38,92 @@ extension AccountModel.Failure {
     }
 }
 
-// The rows that replace the player and its counters in the Perfil (Sheets.swift) while native auth is active.
+// F7: the Perfil's account part while native auth is active (Sheets.swift): the player loose on the sheet, one loud next
+// step, then one card. No avatar; the identity is the nickname, its seal and its status.
 struct AccountRows: View {
     @ObservedObject var model: AccountModel
 
     var body: some View {
         Section {
-            if let profile = model.profile {
-                NavigationLink(value: AccountRoute.detail) { PlayerRow(profile: profile, size: 56) }
-                NavigationLink(value: AccountRoute.detail) {
-                    HStack(spacing: 12) { Swatch(color: "#f0a51a", symbol: "chart.bar.fill"); Text("launcher.stats.open").font(.balooBold(17)) }
-                }
-            } else {
-                NavigationLink(value: AccountRoute.create) {
-                    HStack(spacing: 14) {
-                        Avatar(size: 56)
-                        Text("launcher.account.create").font(.baloo(22)).foregroundStyle(Palette.cream)
-                    }
-                    .padding(.vertical, 4)
+            VStack(alignment: .leading, spacing: 16) {
+                Identity(profile: model.profile).padding(.horizontal, identityInset)
+                    .opacity(model.loaded || model.profile != nil ? 1 : 0)
+                if model.loaded, let route = model.nextProfileAction {
+                    AccountButton(title: route == .signUp ? "ui.profile.title.create" : "ui.profile.title.link") { model.path.append(route) }
                 }
             }
         }
-        if model.loaded { Section { actions } }
-    }
-
-    @ViewBuilder private var actions: some View {
-        if model.session == nil || model.profile == nil {
-            link(.signIn, "ui.profile.title.recover", "#3fae5a", "key.fill")
-        }
-        if model.profile != nil, model.session?.anonymous == true {
-            link(.confirm, "ui.profile.btn.link", "#3aa5e8", "envelope.fill")
-        }
-        if model.session != nil, model.profile != nil {
-            link(.signOut, "ui.profile.btn.signout", "#8a7a66", "rectangle.portrait.and.arrow.right")
-            link(.delete, "ui.profile.btn.delete", "#e2483d", "trash.fill")
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+        Section {
+            link(.detail, "launcher.stats.open", "#f0a51a", "chart.bar.fill")
+            if model.profile == nil { link(.signIn, "ui.profile.title.recover", "#3fae5a", "key.fill") }
+            else { link(.account, "launcher.account.title", "#8a7a66", "person.fill") }
         }
     }
 
-    private func link(_ route: AccountRoute, _ label: LocalizedStringKey, _ color: String, _ symbol: String) -> some View {
-        NavigationLink(value: route) {
-            HStack(spacing: 12) { Swatch(color: color, symbol: symbol); Text(label).font(.balooBold(17)) }
-        }
+}
+
+// the rows' content edge in an inset-grouped list: the identity lines up with the swatches under it
+private let identityInset: CGFloat = 20
+
+private func link(_ route: AccountRoute, _ label: LocalizedStringKey, _ color: String, _ symbol: String) -> some View {
+    NavigationLink(value: route) {
+        HStack(spacing: 12) { Swatch(color: color, symbol: symbol); Text(label).font(.balooBold(17)) }
     }
 }
 
-struct PlayerRow: View {
-    let profile: AccountModel.Profile
-    var size: CGFloat
+// The player as the Perfil and «Compte» show it: nickname (+ seal), status under it; «Sense perfil» in its place.
+struct Identity: View {
+    let profile: AccountModel.Profile?
     var body: some View {
-        HStack(spacing: 14) {
-            Avatar(size: size)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 6) {
-                    Text(verbatim: profile.alias).font(.baloo(22)).foregroundStyle(Palette.cream)
+        VStack(alignment: .leading, spacing: 0) {
+            if let profile {
+                HStack(spacing: 8) {
+                    Text(verbatim: profile.alias).font(.baloo(30)).foregroundStyle(Palette.cream).lineLimit(1).minimumScaleFactor(0.6)
                     if profile.verified {
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 17)).foregroundStyle(Color(UIColor(hex: "#3aa5e8")))
+                        Image(systemName: "checkmark.seal.fill").font(.system(size: 20)).foregroundStyle(Color(UIColor(hex: "#3aa5e8")))
                     }
                 }
                 Text(profile.verified ? "ui.profile.verified" : "ui.profile.guest").font(.balooBold(15)).foregroundStyle(.secondary)
+            } else {
+                Text("launcher.account.none").font(.baloo(30)).foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+// «Compte»: the identity again, then signing out and deleting the profile.
+private struct AccountScreen: View {
+    @ObservedObject var model: AccountModel
+    var body: some View {
+        List {
+            Section { Identity(profile: model.profile).padding(.horizontal, identityInset) }
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            Section {
+                link(.signOut, "ui.profile.btn.signout", "#8a7a66", "rectangle.portrait.and.arrow.right")
+                link(.delete, "ui.profile.btn.delete", "#e2483d", "trash.fill")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .contentMargins(.top, 8, for: .scrollContent) // F7: the player right under the title, as the mockup
+        .buttonStyle(.plain)
+        .navigationTitle(Text("launcher.account.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// The account's navigation, on the model's path so a button (not only a row) can push and a flow can go back to the top.
+struct AccountStack<Content: View>: View {
+    @ObservedObject var model: AccountModel
+    let launcher: Launcher?
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        NavigationStack(path: $model.path) {
+            content().navigationDestination(for: AccountRoute.self) { AccountDestination(model: model, route: $0, launcher: launcher) }
+        }
     }
 }
 
@@ -110,9 +134,11 @@ struct AccountDestination: View {
     var body: some View {
         switch route {
         case .detail: ProfileDetail(model: model, launcher: launcher)
+        case .account: AccountScreen(model: model)
         case .create: CreateProfile(model: model)
-        case .confirm: EmailCode(model: model, signIn: false)
-        case .signIn: EmailCode(model: model, signIn: true)
+        case .signUp: EmailCode(model: model, mode: .signUp)
+        case .confirm: EmailCode(model: model, mode: .confirm)
+        case .signIn: EmailCode(model: model, mode: .signIn)
         case .signOut, .delete: ConfirmAction(model: model, delete: route == .delete)
         }
     }
@@ -221,6 +247,7 @@ private func input(_ text: Binding<String>, _ prompt: LocalizedStringKey) -> som
 
 private struct CreateProfile: View {
     @ObservedObject var model: AccountModel
+    var confirmed: SessionOwner.Snapshot? = nil
     @Environment(\.dismiss) private var dismiss
     @ViewState private var alias = ""
     @ViewState private var error: AccountModel.Failure?
@@ -243,7 +270,7 @@ private struct CreateProfile: View {
         local = nil; error = nil; busy = true
         Task {
             defer { busy = false }
-            do { try await model.create(alias: clean); dismiss() }
+            do { try await model.create(alias: clean, confirmed: confirmed); dismiss() }
             catch {
                 if alias == submitted { self.error = error as? AccountModel.Failure ?? .failed }
             }
@@ -251,17 +278,19 @@ private struct CreateProfile: View {
     }
 }
 
-// Confirm this guest's e-mail (email_change), or sign in on a new phone (email). The «exists» choice in between.
+// Confirm this guest's e-mail (email_change), sign in on a new phone (email), or (F6) create a confirmed profile: the
+// address's code makes or enters its user, then the nickname if it has none. The «exists» choice in between.
 private func highlight(_ value: String) -> Text {
     Text(verbatim: value).bold().foregroundColor(Palette.yellowHi)
 }
 
 private struct EmailCode: View {
     @ObservedObject var model: AccountModel
-    let signIn: Bool
+    enum Mode { case confirm, signIn, signUp }
+    let mode: Mode
     @Environment(\.dismiss) private var dismiss
-    private enum Phase { case email, exists, code }
-    @ViewState private var phase = Phase.email
+    private enum Phase { case email, exists, code, nickname }
+    @ViewState private var phase: Phase
     @ViewState private var email = ""
     @ViewState private var code = ""
     @ViewState private var guest: SessionOwner.Snapshot?
@@ -272,12 +301,27 @@ private struct EmailCode: View {
     @ViewState private var error: AccountModel.Failure?
     @ViewState private var busy = false
 
+    init(model: AccountModel, mode: Mode) {
+        self.model = model
+        self.mode = mode
+        // signed in with an address but no nickname yet (left at that step): straight to it
+        _phase = ViewState(initialValue: mode == .signUp && model.needsSignUpNickname ? .nickname : .email)
+    }
+
+    private var title: LocalizedStringKey {
+        switch mode {
+        case .signUp: "ui.profile.title.create"
+        case .signIn: "ui.profile.title.recover"
+        case .confirm: recovering ? "ui.profile.title.recover" : "ui.profile.title.link"
+        }
+    }
+
     var body: some View {
         Group {
             switch phase {
             case .email:
-                Step(title: signIn ? "ui.profile.title.recover" : "ui.profile.title.link",
-                     lead: Text(signIn ? "launcher.account.recoverLead" : "launcher.account.confirmLead")) {
+                Step(title: title, lead: Text(mode == .signIn ? "launcher.account.recoverLead"
+                                              : mode == .signUp ? "launcher.account.signUpLead" : "launcher.account.confirmLead")) {
                     Field(label: "html.profileMailLabel") {
                         input(emailInput, "html.common.emailPlaceholder").keyboardType(.emailAddress).textContentType(.emailAddress)
                             .submitLabel(.send).onSubmit(sendEmail)
@@ -297,8 +341,8 @@ private struct EmailCode: View {
                     AccountButton(title: "launcher.account.keep", kind: .plain, action: changeEmail).disabled(busy)
                 }
             case .code:
-                Step(title: recovering ? "ui.profile.title.recover" : "ui.profile.title.link",
-                     lead: recovering ? Text("ui.profile.lead.codeMaybe \(highlight(email))") : Text("ui.profile.lead.codeSent \(highlight(email))")) {
+                Step(title: title, lead: recovering && mode != .signUp ? Text("ui.profile.lead.codeMaybe \(highlight(email))")
+                                                                       : Text("ui.profile.lead.codeSent \(highlight(email))")) {
                     Field(label: "html.profileCodeLabel") {
                         TextField("html.profileCodeLabel", text: codeInput, prompt: Text("html.profileCodePlaceholder").foregroundStyle(Palette.cream.opacity(0.3)))
                             .keyboardType(.numberPad).textContentType(.oneTimeCode).disabled(busy)
@@ -315,6 +359,8 @@ private struct EmailCode: View {
                     }
                     AccountButton(title: "ui.profile.btn.changeMail", kind: .plain, action: changeEmail).disabled(busy)
                 }
+            case .nickname: // already signed in: leaving here keeps the confirmed address, «Crea el perfil» comes back to this
+                if let player = model.session { CreateProfile(model: model, confirmed: player) }
             }
         }
         .navigationBarBackButtonHidden(busy || phase == .code)
@@ -372,7 +418,12 @@ private struct EmailCode: View {
         guard !busy else { return }
         guard let address else { emailHint = true; return }
         email = address
-        if signIn { return sendSignIn(step: .signIn) }
+        if mode == .signIn { return sendSignIn(step: .signIn) }
+        if mode == .signUp {
+            return run {
+                sent(step: try await model.sendSignUp(email: address))
+            }
+        }
         run {
             let result = try await model.sendConfirm(email: address)
             switch result {
@@ -396,7 +447,7 @@ private struct EmailCode: View {
     }
     private func resend() {
         guard Date.now >= resendAfter else { return }
-        if recovering { sendSignIn(step: step) }
+        if recovering && mode != .signUp { sendSignIn(step: step) }
         else { sendEmail() }
     }
     private func changeEmail() {
@@ -406,7 +457,7 @@ private struct EmailCode: View {
         guard code.count == 6 else { return }
         run {
             try await model.verify(email: email, code: code, step: step)
-            dismiss()
+            if mode == .signUp, model.needsSignUpNickname { phase = .nickname } else { dismiss() }
         }
     }
 }
@@ -414,7 +465,6 @@ private struct EmailCode: View {
 private struct ConfirmAction: View {
     @ObservedObject var model: AccountModel
     let delete: Bool
-    @Environment(\.dismiss) private var dismiss
     @ViewState private var error: AccountModel.Failure?
     @ViewState private var busy = false
     var body: some View {
@@ -436,7 +486,7 @@ private struct ConfirmAction: View {
         error = nil; busy = true
         Task {
             defer { busy = false }
-            do { try await (delete ? model.delete() : model.signOut()); dismiss() }
+            do { try await (delete ? model.delete() : model.signOut()); model.path = [] } // «Compte» has no account left
             catch { self.error = error as? AccountModel.Failure ?? .failed }
         }
     }
@@ -449,11 +499,11 @@ struct AccountGameSheet: View {
     let closed: () -> Void
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack(path: $model.path) {
+        AccountStack(model: model, launcher: launcher) {
             List { AccountRows(model: model) }
                 .listStyle(.insetGrouped)
+                .contentMargins(.top, 8, for: .scrollContent) // F7: the player right under the title, as the mockup
                 .buttonStyle(.plain)
-                .navigationDestination(for: AccountRoute.self) { AccountDestination(model: model, route: $0, launcher: launcher) }
                 .navigationTitle(Text("html.accountTitle"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

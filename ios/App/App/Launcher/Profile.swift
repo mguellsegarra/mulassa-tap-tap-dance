@@ -52,8 +52,7 @@ struct ProfileDetail: View {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
-            Avatar(size: 88)
+        VStack(spacing: 10) { // F7: no avatar in the Perfil
             if let profile = model.profile {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {

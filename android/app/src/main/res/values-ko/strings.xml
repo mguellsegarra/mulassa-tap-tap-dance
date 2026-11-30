@@ -20,6 +20,9 @@
     <string name="launcher_opening_game">게임 여는 중…</string>
     <string name="jocs_menu_play">시작</string>
     <string name="launcher_account_create">내 프로필 만들기</string>
+    <string name="launcher_account_none">프로필 없음</string>
+    <string name="launcher_account_title">계정</string>
+    <string name="launcher_account_signUpLead">이메일 주소를 입력해 주세요. 프로필을 만들 때 필요한 코드를 보내드려요.</string>
     <string name="launcher_account_thisPhone">이 기기의 프로필</string>
     <string name="launcher_account_switch">다른 프로필로 로그인</string>
     <string name="launcher_account_keep">이 프로필 유지</string>

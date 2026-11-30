@@ -55,7 +55,8 @@ import kotlinx.coroutines.launch
 internal fun pageTitle(a: AccountModel) = when (a.page) {
     Page.HOME -> R.string.html_accountTitle
     Page.DETAIL -> R.string.launcher_stats_row
-    Page.CREATE -> R.string.ui_profile_title_create
+    Page.CREATE, Page.JOIN -> R.string.ui_profile_title_create
+    Page.ACCOUNT -> R.string.launcher_account_title
     Page.EMAIL, Page.EXISTS -> R.string.ui_profile_title_link
     Page.CODE -> a.codeTitle
     Page.SIGNIN -> R.string.ui_profile_title_recover
@@ -78,37 +79,28 @@ internal fun presentAccount(activity: android.app.Activity, game: GameAccount, w
     activity.addContentView(view, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
 }
 
-// The player's row (the detail, or «Crea el teu perfil» without a profile) and what this account can do.
+// F7 (owner, 30 Nov 2026): who the player is, loose and not tappable; one loud next step; then the statistics and the account.
 @Composable
 internal fun AccountHome(a: AccountModel, ready: Boolean) {
     val p = a.profile
-    // F5: the statistics row sits in the player's card, under its row (owner, 30 Nov 2026); both open the profile screen
-    Column(Modifier.fillMaxWidth().card()) {
-        Row(Modifier.fillMaxWidth().squash(2.dp, enabled = ready) { a.go(if (p != null) Page.DETAIL else Page.CREATE) }.padding(M),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Avatar(56.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (ready && p != null) PlayerName(p, 22.dp)
-                else Label(if (ready) stringResource(R.string.launcher_account_create) else "—", Fonts.baloo, 22.dp, Palette.cream)
-            }
-            if (ready) Chevron()
-        }
-        if (ready && p != null) SettingsRow(CHART, hex("#9b6bd6"), stringResource(R.string.launcher_stats_row), onClick = { a.go(Page.DETAIL) }) { Chevron() }
-    }
+    Identity(p, ready)
     if (!ready) return
-    val s = a.session
+    if (p == null) Button(stringResource(R.string.ui_profile_title_create), Style.PRIMARY, true, a::startCreate)
+    else if (!p.verified) Button(stringResource(R.string.ui_profile_title_link), Style.PRIMARY, true) { a.go(Page.EMAIL) }
     Column(Modifier.card()) {
-        var first = true
-        @Composable fun row(icon: Path, color: Color, label: Int, to: Page) {
-            SettingsRow(icon, color, stringResource(label), first, onClick = { a.go(to) }) { Chevron() }
-            first = false
-        }
-        if (p != null && !p.verified) row(MAIL, hex("#3aa5e8"), R.string.ui_profile_title_link, Page.EMAIL)
-        if (p == null) row(KEY, hex("#3fae5a"), R.string.ui_profile_title_recover, Page.SIGNIN)
-        if (s != null && p != null) {
-            row(EXIT, hex("#8a7a6a"), R.string.ui_profile_btn_signout, Page.SIGNOUT)
-            row(TRASH, DANGER, R.string.ui_profile_btn_delete, Page.DELETE)
-        }
+        SettingsRow(CHART, hex("#9b6bd6"), stringResource(R.string.launcher_stats_row), first = true, onClick = { a.go(Page.DETAIL) }) { Chevron() }
+        if (p == null) SettingsRow(KEY, hex("#3fae5a"), stringResource(R.string.ui_profile_title_recover), onClick = { a.go(Page.SIGNIN) }) { Chevron() }
+        else SettingsRow(PERSON, hex("#8a7a6a"), stringResource(R.string.launcher_account_title), onClick = { a.go(Page.ACCOUNT) }) { Chevron() }
+    }
+}
+
+// The nickname (with the seal once confirmed) and its status, or «Sense perfil»; aligned with the cards' icons.
+@Composable
+private fun Identity(p: PlayerProfile?, ready: Boolean) = Column(Modifier.fillMaxWidth().padding(horizontal = M), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    when {
+        !ready -> Label("—", Fonts.baloo, 30.dp, Palette.cream)
+        p != null -> PlayerName(p, 30.dp)
+        else -> Label(stringResource(R.string.launcher_account_none), Fonts.baloo, 30.dp, Palette.cream.copy(alpha = 0.55f))
     }
 }
 
@@ -117,7 +109,7 @@ private fun PlayerName(p: PlayerProfile, size: Dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(p.alias, Modifier.weight(1f, fill = false), style = TextStyle(fontFamily = Fonts.baloo,
             fontSize = size.fixed(), color = Palette.cream))
-        if (p.verified) Check(16.dp)
+        if (p.verified) Check(20.dp)
     }
     Label(stringResource(if (p.verified) R.string.ui_profile_verified else R.string.ui_profile_guest),
         Fonts.balooBold, 15.dp, Palette.cream.copy(alpha = 0.7f))
@@ -145,9 +137,13 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
             Field(stringResource(R.string.html_profileAliasLabel), alias, stringResource(R.string.html_profileAliasPlaceholder), KeyboardType.Text) { alias = it; a.error = null }
             Act(a, R.string.ui_profile_btn_createProfile, act { create(alias) })
         }
-        Page.EMAIL, Page.SIGNIN -> {
+        Page.EMAIL, Page.SIGNIN, Page.JOIN -> {
             val send = act { sendCode() }
-            Lead(if (a.page == Page.EMAIL) R.string.launcher_account_confirmLead else R.string.launcher_account_recoverLead)
+            Lead(when (a.page) {
+                Page.EMAIL -> R.string.launcher_account_confirmLead
+                Page.JOIN -> R.string.launcher_account_signUpLead
+                else -> R.string.launcher_account_recoverLead
+            })
             Field(stringResource(R.string.html_profileMailLabel), a.email, stringResource(R.string.html_common_emailPlaceholder),
                 KeyboardType.Email, enabled = !a.busy, submit = send, change = a::editEmail)
             if (a.emailHint) Note(stringResource(R.string.ui_profile_hint_email), center = true)
@@ -185,6 +181,13 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
             Act(a, R.string.launcher_account_switch, act { switchProfile() }, danger = true)
             Button(stringResource(R.string.launcher_account_keep), Style.PLAIN, !a.busy) { a.back() }
         }
+        Page.ACCOUNT -> {
+            Identity(a.profile, true)
+            Column(Modifier.card()) {
+                SettingsRow(EXIT, hex("#8a7a6a"), stringResource(R.string.ui_profile_btn_signout), first = true, onClick = { a.go(Page.SIGNOUT) }) { Chevron() }
+                SettingsRow(TRASH, DANGER, stringResource(R.string.ui_profile_btn_delete), onClick = { a.go(Page.DELETE) }) { Chevron() }
+            }
+        }
         Page.SIGNOUT -> {
             val mail = a.session?.email.orEmpty()
             if (a.session?.anonymous == false && mail.isNotEmpty()) Lead(R.string.launcher_account_signoutLead, mail)
@@ -198,13 +201,9 @@ internal fun AccountPage(a: AccountModel, model: Launcher? = null) {
     }
 }
 
-// The profile screen's header: the avatar, the name and its mark.
+// The profile screen's header: the same identity as the Perfil's (F7: no avatar).
 @Composable
-internal fun Detail(p: PlayerProfile?) = Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = M),
-    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Avatar(88.dp)
-    if (p != null) PlayerName(p, 28.dp) else Label("—", Fonts.baloo, 28.dp, Palette.cream)
-}
+internal fun Detail(p: PlayerProfile?) = Identity(p, true)
 
 private val leadArgument = Regex("""%(\d+)[$]s""")
 
@@ -282,7 +281,7 @@ internal fun Button(text: String, kind: Style, enabled: Boolean, onClick: () -> 
 
 private val DANGER = hex("#e0483a")
 private val CHART = svg("M5 20V12M10 20V6M15 20v-6M20 20V9")
-private val MAIL = svg("M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5")
+private val PERSON = svg("M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M5 20c.5-4 3.3-6 7-6s6.5 2 7 6")
 private val KEY = svg("M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1 -1.5 1.5H14M9.5 7.5L14 12l-4.5 4.5M14 12H3.5")
 private val EXIT = svg("M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15.5 7.5L20 12l-4.5 4.5M20 12H9")
 private val TRASH = svg("M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3")

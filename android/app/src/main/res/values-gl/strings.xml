@@ -20,6 +20,9 @@
     <string name="launcher_opening_game">Abrindo o xogo…</string>
     <string name="jocs_menu_play">Xoga</string>
     <string name="launcher_account_create">Crea o teu perfil</string>
+    <string name="launcher_account_none">Sen perfil</string>
+    <string name="launcher_account_title">Conta</string>
+    <string name="launcher_account_signUpLead">Escribe o teu correo. Enviarémosche un código para crear o perfil.</string>
     <string name="launcher_account_thisPhone">o deste móbil</string>
     <string name="launcher_account_switch">Entra nese perfil</string>
     <string name="launcher_account_keep">Conserva este perfil</string>

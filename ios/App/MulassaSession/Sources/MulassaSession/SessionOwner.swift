@@ -234,9 +234,10 @@ public actor SessionOwner {
         return snapshot(of: session)
     }
 
-    public func sendSignInCode(email: String, captchaToken: String) async throws {
+    // create: the Perfil's email-first profile (F6) makes the user at the code, never before it
+    public func sendSignInCode(email: String, captchaToken: String, create: Bool = false) async throws {
         try await auth {
-            try await client().signInWithOTP(email: email, shouldCreateUser: false, captchaToken: captchaToken)
+            try await client().signInWithOTP(email: email, shouldCreateUser: create, captchaToken: captchaToken)
         }
     }
 

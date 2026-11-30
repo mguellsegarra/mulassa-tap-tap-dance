@@ -20,6 +20,9 @@
     <string name="launcher_opening_game">Игра открывается…</string>
     <string name="jocs_menu_play">Играть</string>
     <string name="launcher_account_create">Создать свой профиль</string>
+    <string name="launcher_account_none">Нет профиля</string>
+    <string name="launcher_account_title">Аккаунт</string>
+    <string name="launcher_account_signUpLead">Введи адрес почты. Мы пришлём код для создания профиля.</string>
     <string name="launcher_account_thisPhone">профиль на этом телефоне</string>
     <string name="launcher_account_switch">Войти в другой профиль</string>
     <string name="launcher_account_keep">Оставить этот профиль</string>

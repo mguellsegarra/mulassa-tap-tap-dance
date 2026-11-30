@@ -44,7 +44,16 @@ struct AccountSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        // with native auth, on the account's path so its buttons push too (Account.swift)
+        Group {
+            if let account = model.account { AccountStack(model: account, launcher: model) { list }.onAppear { account.path = [] } }
+            else { NavigationStack { list } }
+        }
+        .preferredColorScheme(.dark) // a sheet does not reliably inherit the root's
+        .tint(Palette.yellowHi)
+    }
+
+    private var list: some View {
             List {
                 // with native auth, the records move to the profile screen (Profile.swift)
                 if let account = model.account { AccountPart(model: account) { player; records } } else { player; records }
@@ -82,10 +91,8 @@ struct AccountSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .contentMargins(.top, 8, for: .scrollContent) // F7: the player right under the title, as the mockup
             .buttonStyle(.plain)
-            .navigationDestination(for: AccountRoute.self) { route in
-                if let account = model.account { AccountDestination(model: account, route: route, launcher: model) }
-            }
             .task { await model.account?.reload() }
             .navigationTitle(Text("html.accountTitle"))
             .navigationBarTitleDisplayMode(.inline)
@@ -98,9 +105,6 @@ struct AccountSheet: View {
                     }
                 }
             }
-        }
-        .preferredColorScheme(.dark) // a sheet does not reliably inherit the root's
-        .tint(Palette.yellowHi)
     }
 
     // each game's record, «—» until the native records come

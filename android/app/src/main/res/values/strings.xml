@@ -81,6 +81,9 @@
     <string name="services_board_server">La classificació ha fallat per un error nostre. Torna-ho a provar més tard.</string>
     <string name="services_board_unavailable">No s’ha pogut connectar amb la classificació. Revisa la connexió i torna-ho a provar.</string>
     <string name="launcher_account_create">Crea el teu perfil</string>
+    <string name="launcher_account_none">Sense perfil</string>
+    <string name="launcher_account_title">Compte</string>
+    <string name="launcher_account_signUpLead">Escriu el teu correu. T’hi enviarem un codi per crear el perfil.</string>
     <string name="launcher_account_thisPhone">el d\'aquest mòbil</string>
     <string name="launcher_account_switch">Entra a aquell perfil</string>
     <string name="launcher_account_keep">Mantén aquest perfil</string>

@@ -153,9 +153,7 @@ internal class SessionOwner(private val url: String, private val key: String, pr
     } catch (e: CancellationException) { throw e }
     catch (_: Exception) { throw Unavailable() }
 
-    suspend fun token(fresh: Boolean = false) = token(fresh, null)
-
-    private suspend fun token(fresh: Boolean, generation: Int?): String? {
+    suspend fun token(fresh: Boolean = false, generation: Int? = null): String? {
         val job = mutex.withLock {
             val initial = record
             if (generation != null && initial.generation != generation) throw Superseded()
@@ -244,12 +242,13 @@ internal class SessionOwner(private val url: String, private val key: String, pr
         }
     }) { current, session -> accept(current, session, true) }
 
-    suspend fun sendSignInCode(email: String, captchaToken: String) = operation(mutex.withLock { record }, {
+    // `create`: the Perfil's email-first «Crea el perfil» (F6) makes the user when the address has none; the session waits for the code
+    suspend fun sendSignInCode(email: String, captchaToken: String, create: Boolean = false) = operation(mutex.withLock { record }, {
         withAuth { auth ->
             auth.signInWith(OTP) {
                 this.email = email
                 this.captchaToken = captchaToken
-                createUser = false
+                createUser = create
             }
         }
     }) { _, _ -> Unit }

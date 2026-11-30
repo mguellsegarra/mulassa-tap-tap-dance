@@ -53,6 +53,17 @@ struct Reply {
     }
     static let exists = Reply("/auth/v1/user", #"{"msg":"Already registered","code":"email_exists"}"#,
                               status: 422, method: "PUT", player: guestID)
+    static var signUpCode: Self {
+        Reply("/auth/v1/otp") {
+            let body = try payload($0)
+            #expect(body["email"] as? String == mail)
+            #expect(body["create_user"] as? Bool == true)
+            #expect((body["gotrue_meta_security"] as? [String: String])?["captcha_token"] == "captcha")
+        }
+    }
+    static func unnamed(_ id: String) -> Self {
+        Reply("/rest/v1/rpc/my_profile_v2", "[]", player: id)
+    }
     static let otp = Reply("/auth/v1/otp") { request in
         let body = try payload(request)
         #expect(body["email"] as? String == mail)
@@ -149,6 +160,84 @@ actor Transport {
             #expect(host.ensures == 1)
             await host.transport.assertFinished()
         }
+    }
+
+    @Test func abandonSignUpBeforeCode() async throws {
+        let host = Host([.signUpCode])
+        _ = try await host.model.sendSignUp(email: mail)
+        #expect(try await host.owner?.snapshot() == nil)
+        #expect(host.ensures == 0)
+        await host.transport.assertFinished()
+    }
+
+    @Test func signUpNicknameRetriesAsVerifiedPlayer() async throws {
+        let update = "/rest/v1/rpc/update_alias"
+        let host = Host([.signUpCode, .code("email", id: otherID), .unnamed(otherID),
+                         Reply(update, "leaderboard_alias_taken", status: 409, player: otherID),
+                         Reply(update, "leaderboard_invalid_alias", status: 400, player: otherID),
+                         Reply(update, player: otherID) {
+                             let body = try payload($0)
+                             #expect(body["p_alias"] as? String == "Graller")
+                         },
+                         .profile(otherID, verified: true)])
+        let step = try await host.model.sendSignUp(email: mail)
+        #expect(!host.model.needsSignUpNickname)
+        try await host.model.verify(email: mail, code: "123456", step: step)
+        let player = try #require(host.model.session)
+        #expect(!player.anonymous && player.userId == otherID)
+        for failure in [AccountModel.Failure.taken, .blocked] {
+            await #expect(throws: failure) { try await host.model.create(alias: "Graller", confirmed: player) }
+            #expect(host.model.needsSignUpNickname)
+            #expect(try await host.owner?.snapshot() == player)
+        }
+        try await host.model.create(alias: "Graller", confirmed: player)
+        #expect(host.model.profile?.alias == "Graller" && !host.model.needsSignUpNickname)
+        #expect(host.ensures == 0)
+        await host.transport.assertFinished()
+    }
+
+    @Test func existingAddressSkipsNickname() async throws {
+        let host = Host([.signUpCode, .code("email", id: otherID), .profile(otherID, verified: true)])
+        let step = try await host.model.sendSignUp(email: mail)
+        try await host.model.verify(email: mail, code: "123456", step: step)
+        #expect(!host.model.needsSignUpNickname)
+        #expect(host.model.profile?.alias == "Graller")
+        await host.transport.assertFinished()
+    }
+
+    enum GuestAtSwitch: CaseIterable { case unnamed, nowNamed, nowConfirmed, refusedDelete, replaced }
+    @Test(arguments: GuestAtSwitch.allCases) func signUpRetiresOnlyOriginalUnnamedGuest(_ state: GuestAtSwitch) async throws {
+        var replies: [Reply] = [.signup, .unnamed(guestID), .signUpCode]
+        if state == .replaced { replies.append(.signup) } // same ID, newer generation
+        replies.append(.code("email", id: otherID))
+        if state != .replaced {
+            replies.append(state == .nowNamed ? .profile(guestID) : .unnamed(guestID))
+            if state != .nowNamed {
+                replies.append(Reply("/auth/v1/user", userJSON(guestID, guest: state != .nowConfirmed), method: "GET", player: guestID))
+                if state != .nowConfirmed { replies.append(.delete(guestID, confirmed: state != .refusedDelete)) }
+            }
+        }
+        let host = Host(replies + [.profile(otherID, verified: true)])
+        _ = try await host.ensureAccountSession()
+        await host.model.reload()
+        let step = try await host.model.sendSignUp(email: mail)
+        if state == .replaced { _ = try await host.owner?.signInAnonymously(captchaToken: "new") }
+        try await host.model.verify(email: mail, code: "123456", step: step)
+        #expect(host.model.session?.userId == otherID)
+        #expect(try await host.owner?.pendingGone() == (state == .unnamed ? [guestID] : []))
+        await host.transport.assertFinished()
+    }
+
+    @Test func profileNextActionByAccountState() async throws {
+        let host = Host([.signup, .profile(guestID), .code("email_change", id: guestID), .profile(guestID, verified: true)])
+        await host.model.reload()
+        #expect(host.model.nextProfileAction == .signUp)
+        _ = try await host.ensureAccountSession()
+        await host.model.reload()
+        #expect(host.model.nextProfileAction == .confirm)
+        try await host.model.verify(email: mail, code: "123456", step: .confirm)
+        #expect(host.model.nextProfileAction == nil)
+        await host.transport.assertFinished()
     }
 
     @Test func confirmEmail() async throws {

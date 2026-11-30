@@ -20,7 +20,8 @@ import java.net.URL
 
 // F4: the Perfil's native account (docs/app/native-shell.md), only while native auth is active. The session owner (F2) keeps
 // the session; this holds what the sheet shows and runs its flows: create, confirm the e-mail, sign in, sign out, delete.
-internal enum class Page { HOME, DETAIL, CREATE, EMAIL, CODE, EXISTS, SIGNIN, SIGNOUT, DELETE }
+// F7: JOIN is the email-first «Crea el perfil» (F6: email, code, then the nickname on CREATE); ACCOUNT holds sign out and delete
+internal enum class Page { HOME, DETAIL, CREATE, JOIN, EMAIL, CODE, EXISTS, SIGNIN, ACCOUNT, SIGNOUT, DELETE }
 
 internal class PlayerProfile(val alias: String, val verified: Boolean, val badgeId: String?, val publicId: String?)
 
@@ -47,11 +48,16 @@ internal class AccountModel(private val activity: Activity,
     var load by mutableStateOf(Load.LOADING); private set
     // what a game's openAccount answers: the flow it asked for reached its end
     var completed = false; private set
+    private var gameNickname = false
     private var codeType = OtpType.Email.EMAIL_CHANGE
     private var codeFrom = Page.EMAIL // the code page keeps its flow's title
     private var leave: Snapshot? = null // the guest the player agreed to give up for the profile that owns the address
 
-    val codeTitle get() = if (codeFrom == Page.SIGNIN) R.string.ui_profile_title_recover else R.string.ui_profile_title_link
+    val codeTitle get() = when (codeFrom) {
+        Page.SIGNIN -> R.string.ui_profile_title_recover
+        Page.JOIN -> R.string.ui_profile_title_create
+        else -> R.string.ui_profile_title_link
+    }
     val codeLead get() = if (codeFrom == Page.SIGNIN) R.string.ui_profile_lead_codeMaybe else R.string.ui_profile_lead_codeSent
 
     fun editEmail(value: String) {
@@ -81,6 +87,7 @@ internal class AccountModel(private val activity: Activity,
             "link" -> if (profile?.verified == false) Page.EMAIL else Page.HOME
             else -> if (profile == null) Page.CREATE else Page.HOME
         }
+        gameNickname = page == Page.CREATE
     }
 
     suspend fun refresh() {
@@ -98,6 +105,7 @@ internal class AccountModel(private val activity: Activity,
     suspend fun loadStats() {
         val a = account ?: return
         load = Load.LOADING; stats = null // never the last visit's numbers while these load
+        if (session == null) { stats = playerStats(null, null); load = Load.READY; return } // no profile: nothing played yet
         stats = try {
             kotlinx.coroutines.coroutineScope {
                 val mine = async {
@@ -122,7 +130,13 @@ internal class AccountModel(private val activity: Activity,
     }
 
     fun back() {
-        if (!busy) go(when (page) { Page.CODE -> codeFrom; Page.EXISTS -> Page.EMAIL; else -> Page.HOME })
+        if (!busy) go(when (page) { Page.CODE -> codeFrom; Page.EXISTS -> Page.EMAIL; Page.SIGNOUT, Page.DELETE -> Page.ACCOUNT; else -> Page.HOME })
+    }
+
+    // F6: a profile starts with a confirmed address; an address already confirmed here (left at the nickname) goes straight to it
+    fun startCreate() {
+        gameNickname = false
+        go(if (session?.anonymous == false) Page.CREATE else Page.JOIN)
     }
 
     private suspend fun run(verifying: Boolean = false, block: suspend (GameAccount) -> Unit) {
@@ -160,8 +174,10 @@ internal class AccountModel(private val activity: Activity,
     suspend fun create(alias: String) = run { a ->
         val name = normalizedAlias(alias)
         aliasProblem(name)?.let { throw Invalid(it) }
-        a.ensure(activity, captcha)
-        rpc(a, "update_alias", JSONObject().put("p_alias", name))
+        val expected = if (gameNickname) a.ensure(activity, captcha)
+            else session?.takeUnless { it.anonymous } ?: throw Invalid(R.string.services_board_session)
+        val token = a.owner.token(generation = expected.generation) ?: throw Invalid(R.string.services_board_session)
+        call(a, "/rest/v1/rpc/update_alias", token, JSONObject().put("p_alias", name))
         refresh()
         completed = true
         go(Page.HOME)
@@ -175,6 +191,10 @@ internal class AccountModel(private val activity: Activity,
         val mail = email.lowercase()
         if (!resend) leave = null
         if (resend && codeType == OtpType.Email.EMAIL) return@run signInCode(a, mail, codeFrom)
+        if (page == Page.JOIN) {
+            leave = session?.takeIf { it.anonymous && profile == null }
+            return@run signInCode(a, mail, Page.JOIN)
+        }
         val previous = a.owner.snapshot()
         if (!resend && (page == Page.SIGNIN || previous == null)) return@run signInCode(a, mail, Page.SIGNIN)
         try { a.owner.changeEmail(mail) }
@@ -199,7 +219,7 @@ internal class AccountModel(private val activity: Activity,
         }
         catch (e: CancellationException) { throw e }
         catch (_: IllegalStateException) { throw Invalid(R.string.services_board_captcha_failed) }
-        try { a.owner.sendSignInCode(mail, token) }
+        try { a.owner.sendSignInCode(mail, token, create = from == Page.JOIN) }
         catch (e: AuthRejected) {
             if (e.status != 422 || e.code !in setOf("otp_disabled", "user_not_found")) throw e
         }
@@ -222,11 +242,17 @@ internal class AccountModel(private val activity: Activity,
         val now = a.owner.verifyCode(email.lowercase(), code, codeType)
         // the guest given up, deleted with its own bearer (nobody could reach it again); a failure leaves it idle until purged
         if (left != null && now.userId != left.userId) try {
-            if (a.owner.stillGuest(left) && deletePlayer(a, left.token)) a.owner.markGone(left.userId)
+            if (a.owner.stillGuest(left)) {
+                // A failed or stale profile lookup can also have shown the create button.
+                val canDelete = codeFrom != Page.JOIN || JSONArray(call(a, "/rest/v1/rpc/my_profile_v2", left.token, JSONObject())).length() == 0
+                if (canDelete && deletePlayer(a, left.token)) a.owner.markGone(left.userId)
+            }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { /* A failed cleanup cannot undo a verified sign-in. */ }
         leave = null
         refresh()
+        // a new address still needs its nickname; one that already had a profile just signed in
+        if (codeFrom == Page.JOIN && profile == null) return@run go(Page.CREATE)
         completed = true
         go(Page.HOME)
     }

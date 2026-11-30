@@ -5,6 +5,7 @@ import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,7 +31,8 @@ class StatsPageTest {
 
     @After fun close() { controller.pause().stop().destroy() }
 
-    @Test fun bothProfileRowsOpenStats() {
+    // F7: the nickname is not tappable; only the statistics row opens the profile screen
+    @Test fun statisticsRowOpensStats() {
         controller.setup()
         val account = spy(AccountModel(activity))
         doReturn(PlayerProfile("Drac", true, null, "pub")).`when`(account).profile
@@ -40,11 +42,46 @@ class StatsPageTest {
                 if (account.page == Page.HOME) AccountHome(account, true) else AccountPage(account, launcher)
             }
         }
-        for (label in listOf("Drac", activity.getString(R.string.launcher_stats_row))) {
-            ui.onNodeWithText(label).performClick()
-            ui.onNodeWithContentDescription(activity.getString(R.string.launcher_stats_loading)).assertExists()
-            ui.runOnIdle { account.back() }
-        }
+        ui.onNodeWithText("Drac").assertHasNoClickAction()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.HOME, account.page) }
+        ui.onNodeWithText(activity.getString(R.string.launcher_stats_row)).performClick()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.DETAIL, account.page) }
+    }
+
+    @Test fun homeOffersTheNextStepForEachProfileAndKeepsAccountActionsInCompte() {
+        controller.setup()
+        val account = spy(AccountModel(activity))
+        var profile by androidx.compose.runtime.mutableStateOf<PlayerProfile?>(null)
+        doAnswer { profile }.`when`(account).profile
+        activity.setContent { Column { if (account.page == Page.HOME) AccountHome(account, true) else AccountPage(account) } }
+        fun node(id: Int) = ui.onNodeWithText(activity.getString(id))
+        val create = R.string.ui_profile_title_create
+        val link = R.string.ui_profile_title_link
+        val manage = R.string.launcher_account_title
+        val recover = R.string.ui_profile_title_recover
+        node(create).performClick()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.JOIN, account.page); account.back() }
+        node(link).assertDoesNotExist()
+        node(manage).assertDoesNotExist()
+        node(recover).assertExists()
+
+        ui.runOnIdle { profile = PlayerProfile("Drac", false, null, null) }
+        node(link).performClick()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.EMAIL, account.page); account.back() }
+        node(create).assertDoesNotExist()
+        node(recover).assertDoesNotExist()
+        node(manage).assertExists()
+
+        ui.runOnIdle { profile = PlayerProfile("Drac", true, null, null) }
+        node(create).assertDoesNotExist()
+        node(link).assertDoesNotExist()
+        node(R.string.ui_profile_btn_signout).assertDoesNotExist()
+        node(R.string.ui_profile_btn_delete).assertDoesNotExist()
+        node(manage).performClick()
+        node(R.string.ui_profile_btn_signout).performClick()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.SIGNOUT, account.page); account.back() }
+        node(R.string.ui_profile_btn_delete).performClick()
+        ui.runOnIdle { org.junit.Assert.assertEquals(Page.DELETE, account.page) }
     }
 
     @Test fun unavailableBridgeKeepsCountersAndRecordsOnProfile() {

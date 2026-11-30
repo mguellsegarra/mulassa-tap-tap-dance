@@ -27,6 +27,9 @@
     <string name="launcher_category_puzle">Puzzle</string>
     <string name="launcher_category_enginy">Brain teaser</string>
     <string name="launcher_account_create">Create your profile</string>
+    <string name="launcher_account_none">No profile</string>
+    <string name="launcher_account_title">Account</string>
+    <string name="launcher_account_signUpLead">Enter your email address. We’ll send you a code to create your profile.</string>
     <string name="launcher_account_thisPhone">the profile on this phone</string>
     <string name="launcher_account_switch">Sign in to that profile</string>
     <string name="launcher_account_keep">Keep this profile</string>

@@ -7,12 +7,12 @@ import Foundation
     func accountCaptcha() async throws -> String
 }
 
-public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signOut, delete }
+public enum AccountRoute: Hashable { case detail, account, create, signUp, confirm, signIn, signOut, delete }
 
 @MainActor public final class AccountModel: ObservableObject {
     public struct Profile: Equatable { public let alias: String; public let verified: Bool; public var publicId: String? = nil }
     public enum Failure: Error { case taken, blocked, code, rateLimit, captcha, offline, failed, cancelled }
-    public enum EmailStep { case confirm, signIn, switchGuest(SessionOwner.Snapshot?) }
+    public enum EmailStep { case confirm, signIn, signUp(SessionOwner.Snapshot?), switchGuest(SessionOwner.Snapshot?) }
     public enum ConfirmResult { case sent, exists(SessionOwner.Snapshot?) }
 
     @Published public private(set) var active = false
@@ -21,6 +21,12 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     @Published public private(set) var loaded = false
     @Published public var path: [AccountRoute] = []
     @Published public internal(set) var statsLoad = StatsLoad.loading
+    public var nextProfileAction: AccountRoute? {
+        guard let session, let profile else { return .signUp }
+        return session.anonymous && !profile.verified ? .confirm : nil
+    }
+    public var needsSignUpNickname: Bool { session?.anonymous == false && profile == nil }
+
     private var reloadNumber = 0
     private var completed = false
     unowned let game: any AccountHost
@@ -58,10 +64,18 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
     private func fetchProfile(_ owner: SessionOwner, for expected: SessionOwner.Snapshot) async throws -> Profile? {
         let player = try await owner.accountSnapshot()
         guard player.userId == expected.userId, player.generation == expected.generation else { throw Failure.cancelled }
+        return try await readProfile(owner, as: player)
+    }
+
+    private func readProfile(_ owner: SessionOwner, as player: SessionOwner.Snapshot) async throws -> Profile? {
         let data = try await owner.accountRequest("rest/v1/rpc/my_profile_v2", as: player)
-        let json = try? JSONSerialization.jsonObject(with: data)
+        let json = try JSONSerialization.jsonObject(with: data)
         let row = (json as? [[String: Any]])?.first ?? json as? [String: Any]
-        guard let row, let alias = row["alias"] as? String, !alias.isEmpty else { return nil }
+        if let rows = json as? [[String: Any]], rows.isEmpty { return nil }
+        guard let row, let value = row["alias"] else { throw Failure.failed }
+        if value is NSNull { return nil }
+        guard let alias = value as? String else { throw Failure.failed }
+        guard !alias.isEmpty else { return nil }
         return Profile(alias: alias, verified: row["verified"] as? Bool ?? false, publicId: row["public_id"] as? String)
     }
 
@@ -76,9 +90,15 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
         catch { throw Failure.failed }
     }
 
-    public func create(alias: String) async throws {
+    public func create(alias: String, confirmed: SessionOwner.Snapshot? = nil) async throws {
         try await owned { owner in
-            let ensured = try await game.ensureAccountSession()
+            let ensured: SessionOwner.Snapshot
+            if let confirmed {
+                guard !confirmed.anonymous else { throw Failure.cancelled }
+                ensured = confirmed
+            } else {
+                ensured = try await game.ensureAccountSession()
+            }
             let player = try await owner.accountSnapshot()
             guard ensured.generation == player.generation, ensured.userId == player.userId else { throw Failure.failed }
             _ = try await owner.accountRequest("rest/v1/rpc/update_alias", body: ["p_alias": alias], as: player)
@@ -103,6 +123,14 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
         }
     }
 
+    public func sendSignUp(email: String) async throws -> EmailStep {
+        let guest = session?.anonymous == true && profile == nil ? session : nil
+        try await owned { owner in
+            try await owner.sendSignInCode(email: email, captchaToken: try await game.accountCaptcha(), create: true)
+        }
+        return .signUp(guest)
+    }
+
     public func verify(email: String, code: String, step: EmailStep) async throws {
         guard code.utf8.count == 6, code.utf8.allSatisfy({ (48...57).contains($0) }) else { throw Failure.code }
         try await owned { owner in
@@ -111,7 +139,7 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
             switch step {
             case .confirm: type = .emailChange
             case .signIn: type = .email
-            case .switchGuest(let consent):
+            case .switchGuest(let consent), .signUp(let consent):
                 type = .email
                 if let consent, let current = try? await owner.accountSnapshot(), current.anonymous,
                    current.userId == consent.userId, current.generation == consent.generation { previous = current }
@@ -119,9 +147,16 @@ public enum AccountRoute: Hashable { case detail, create, confirm, signIn, signO
             let now: SessionOwner.Snapshot
             do { now = try await owner.verifyCode(email: email, code: code, type: type) }
             catch SessionOwner.Failure.rejected, SessionOwner.Failure.notFound, SessionOwner.Failure.exists { throw Failure.code }
-            if let previous, now.userId != previous.userId, (try? await owner.stillGuest(previous)) == true {
-                try? await owner.deletePlayer(previous)
+            guard let previous, now.userId != previous.userId else { return }
+            // A failed profile load can look like a missing nickname. Only retire a known unnamed guest.
+            do {
+                if case .signUp = step, try await readProfile(owner, as: previous) != nil { return }
+                guard try await owner.stillGuest(previous) else { return }
+                try await owner.deletePlayer(previous)
+            } catch {
+                return // Verification already switched accounts. A failed cleanup must not undo that sign-in.
             }
+            try await owner.markGone(userId: previous.userId)
         }
         completed = true
         await reload()

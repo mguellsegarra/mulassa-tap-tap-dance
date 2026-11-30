@@ -20,6 +20,9 @@
     <string name="launcher_opening_game">Apertura del gioco…</string>
     <string name="jocs_menu_play">Gioca</string>
     <string name="launcher_account_create">Crea il tuo profilo</string>
+    <string name="launcher_account_none">Nessun profilo</string>
+    <string name="launcher_account_title">Account</string>
+    <string name="launcher_account_signUpLead">Inserisci il tuo indirizzo email. Ti invieremo un codice per creare il profilo.</string>
     <string name="launcher_account_thisPhone">il profilo su questo telefono</string>
     <string name="launcher_account_switch">Accedi all’altro profilo</string>
     <string name="launcher_account_keep">Mantieni questo profilo</string>

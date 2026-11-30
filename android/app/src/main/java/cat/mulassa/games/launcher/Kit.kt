@@ -14,8 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -37,21 +38,20 @@ fun Label(text: String, family: FontFamily, size: Dp, color: Color, modifier: Mo
         maxLines = if (center) Int.MAX_VALUE else 1, softWrap = center, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
 }
 
-@Composable
-private fun pressAnim(pressed: Boolean, target: Float, rest: Float) = animateFloatAsState(if (pressed) target else rest,
-    if (pressed) tween(60) else spring(dampingRatio = 0.45f, stiffness = 247f), label = "squash")
-
 // Pressed: it sinks onto its edge and squashes, then springs back (iOS's Squash).
 fun Modifier.squash(depth: Dp = 3.dp, role: Role = Role.Button, enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
 
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val sx by pressAnim(pressed, 1.04f, 1f)
-    val sy by pressAnim(pressed, 0.93f, 1f)
-    val dy by pressAnim(pressed, 1f, 0f)
-    val d = with(LocalDensity.current) { depth.toPx() }
-    graphicsLayer {
-        scaleX = sx; scaleY = sy; translationY = dy * d
-        transformOrigin = TransformOrigin(0.5f, 1f)
+    val amount by animateFloatAsState(if (pressed) 1f else 0f,
+        if (pressed) tween(60) else spring(dampingRatio = 0.45f, stiffness = 247f), label = "squash")
+    // The sheet records its children for the blurred header. Invalidate that drawing on every spring frame.
+    drawWithContent {
+        val progress = amount
+        val dy = progress * depth.toPx()
+        withTransform({
+            translate(top = dy)
+            scale(1f + 0.04f * progress, 1f - 0.07f * progress, Offset(size.width / 2f, size.height))
+        }) { this@drawWithContent.drawContent() }
     }.clickable(source, null, enabled = enabled, role = role, onClick = onClick)
 }

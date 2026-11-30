@@ -440,6 +440,22 @@ struct SessionOwnerTests {
         try await owner().sendSignInCode(email: "test@example.invalid", captchaToken: "captcha")
     }
 
+    // F6: only the Perfil's email-first create asks GoTrue to make the user, and stores no session before the code
+    @Test func sendSignUpCodeCreatesUserWithoutSession() async throws {
+        GoTrue.reply = { request in
+            let stream = try #require(request.httpBodyStream)
+            stream.open()
+            defer { stream.close() }
+            let body = try #require(JSONSerialization.jsonObject(with: Data(reading: stream)) as? [String: Any])
+            #expect(body["create_user"] as? Bool == true)
+            #expect((body["gotrue_meta_security"] as? [String: String])?["captcha_token"] == "captcha")
+            return (200, Data("{}".utf8))
+        }
+        let subject = try owner()
+        try await subject.sendSignInCode(email: "test@example.invalid", captchaToken: "captcha", create: true)
+        #expect(try await subject.snapshot() == nil)
+    }
+
     @Test func lateRejectionAfterSignOut() async throws {
         let subject = try await signedIn()
         let started = Gate(), finish = Gate(), logout = Gate(), offline = Gate()

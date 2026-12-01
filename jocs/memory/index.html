@@ -8,10 +8,12 @@
   <meta name="theme-color" content="#042519">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Mulassa Games">
-  <!-- installed from here it is Mulassa Games (jocs.webmanifest): Memory has no app of its own yet -->
-  <link rel="manifest" href="/jocs.webmanifest">
-  <link rel="apple-touch-icon" href="/jocs-icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Mulassa Memory">
+  <!-- Installing Memory puts a shortcut to this game on the home screen. -->
+  <link rel="manifest" href="/memory.webmanifest">
+  <link rel="apple-touch-icon" href="/memory-icon-180.png">
+  <script id="install-early">/* Chromium's install prompt can come before the bundle: kept for src/ui/install-app.js (as index.html's) */
+  addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
   <title>Mulassa Memory</title><!-- the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.">
   <meta property="og:type" content="website">

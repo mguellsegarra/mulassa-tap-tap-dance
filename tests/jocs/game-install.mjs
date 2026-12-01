@@ -1,4 +1,4 @@
-// Pop and Mulassa Games install as their own apps (their own manifest, icons and start page, never mulassa.cat's), with the
+// The games install as their own apps (their own manifest, icons and start page, never mulassa.cat's), with the
 // install button by the sound one, kept off Pop's splash; and a game's t() picks plural forms by count, as the main game's tr().
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -10,6 +10,7 @@ const read = p => readFileSync(join(root, p), 'utf8');
 const pngSize = p => { const b = readFileSync(join(root, 'public', p)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
 
 const apps = [
+  { page: 'jocs/memory/index.html', manifest: 'memory.webmanifest', start: '/jocs/memory/', button: 'menu-install' },
   { page: 'pop/index.html', manifest: 'pop.webmanifest', start: '/pop/', button: 'menu-install' },
   { page: 'jocs/index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
 ];

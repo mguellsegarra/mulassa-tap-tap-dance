@@ -1,0 +1,24 @@
+{
+  "id": "/jocs/memory/",
+  "name": "Mulassa Memory",
+  "short_name": "Mulassa Memory",
+  "start_url": "/jocs/memory/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#042519",
+  "theme_color": "#042519",
+  "icons": [
+    {
+      "src": "/memory-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/memory-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

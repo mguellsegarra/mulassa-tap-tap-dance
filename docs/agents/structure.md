@@ -289,6 +289,11 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 
 ## Generated files and generators
 
+- `src/brand/` (`logo.js`, `mulassa.svg`, `m.svg`, `mulassa-<game>.svg`) — **generated** by `tools/brand/logo.py` (never hand-edit): the
+  MULASSA logo from Baloo's own outlines; it also rewrites the logo in `index.html`, `jocs/index.html`, `pop/index.html`, the apps'
+  launcher logo (iOS `mulassa_logo.imageset`, Android `drawable/mulassa_logo.xml`) and the README header. Then
+  `tools/brand/icons.py` writes every app icon (iOS, Android, `public/jocs-icon-*.png`) and `tools/social/og/build.py` the
+  link previews. `tests/ui/title-lettering.mjs` fails when a copy is stale.
 - `src/song-mulassa.json` — **generated** (never hand-edit): bpm, beats, sections, finale, end, notes
   `[t, don|ka, level, big, holdEnd]` (`holdEnd`: a time, 0, or one per level), hashed audio URLs.
 - `src/song-bou.json` — **generated** by `node tools/music/build_bou_chart.mjs` from the approved package in

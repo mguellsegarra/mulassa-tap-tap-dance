@@ -8,7 +8,7 @@ for(const v of ['A','B','C','D']){
  page.on('pageerror',e=>console.log('ERROR',v,e.message));
  for(const [w,h] of [[320,568],[375,667],[393,852],[430,932],[1024,768],[1280,800],[1440,700],[1920,1080]]){
  await page.setViewportSize({width:w,height:h});
- await page.goto('http://192.168.1.232:5191/tools/dev/pop-home/codex/home.html?v='+v+'&mute');
+ await page.goto('http://<lan-ip>:5191/tools/dev/pop-home/codex/home.html?v='+v+'&mute');
  await page.waitForSelector('body[data-ready="true"]',{timeout:90000});
  const metrics=await page.evaluate(()=>{const sels=['header','.record','.actions','.back','.panel','.launch','.manual','.challenge'];return {overflow:document.documentElement.scrollHeight>innerHeight||document.documentElement.scrollWidth>innerWidth,boxes:Object.fromEntries(sels.map(s=>{const el=document.querySelector(s);if(!el)return[s,null];const r=el.getBoundingClientRect();return[s,{x:r.x,y:r.y,w:r.width,h:r.height,right:innerWidth-r.right,bottom:innerHeight-r.bottom}]}))}});
  results.push({v,w,h,...metrics});

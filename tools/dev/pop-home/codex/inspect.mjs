@@ -11,7 +11,7 @@ const name=v+'-'+w+'x'+h;imgs.push('<figure><figcaption>'+name+'</figcaption><im
 await page.setContent('<style>body{background:#11152c;color:white;font:16px sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}figure{margin:0}img{width:100%;height:370px;object-fit:contain}</style>'+imgs.join(''));
 await page.screenshot({path:'/tmp/pop-home-codex/'+v+'-overview.png',fullPage:true});
 }
-await page.goto('http://192.168.1.232:5191/tools/dev/pop-home/codex/');
+await page.goto('http://<lan-ip>:5191/tools/dev/pop-home/codex/');
 await page.locator('#phone').waitFor();
 await page.locator('#note').fill('Nota de comprovació');
 await page.reload();await page.waitForFunction(()=>document.querySelector('#note').value==='Nota de comprovació');

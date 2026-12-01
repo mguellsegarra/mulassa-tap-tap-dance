@@ -104,7 +104,8 @@ async function turn(i) {
 async function deal() {
   const level = run.free ? LEVELS.at(-1) : LEVELS[run.i];
   const pairs = (run.free || level.cards || level.figures.length * 2) / 2;
-  const figures = shuffled(level.figures).slice(0, pairs);
+  const figures = run.same ?? shuffled(level.figures).slice(0, pairs); // «Repeteix les mateixes»: the last Sorpresa's, reshuffled by createGame
+  if (run.free) lastFree = figures;
   const next = createGame(figures);
   await board.setLevel(figures, next.cards.length); // rejects if a picture can't load
   game = next; missing = null; // a miss left on the last table (a quit mid-pause) is not this one's
@@ -127,8 +128,8 @@ async function deal() {
   board.deal(game);
 }
 
-async function play(i, free = 0) {
-  const mine = run = { i, free };
+async function play(i, free = 0, same = null) {
+  const mine = run = { i, free, same };
   for (const id of COVERS) $(id).hidden = true;
   const level = LEVELS[i];
   $('next-num').hidden = !!mine.free; // a Sorpresa is no level of the 8
@@ -169,14 +170,21 @@ function levelSheet() {
   ($('next-level').hidden ? $('to-levels') : $('next-level')).focus({ focusVisible: false });
 }
 
-// A Sorpresa done: another one with new figures, at the size chosen here (kept on the device), or the levels
+// A Sorpresa done: the next size up with new figures, the same figures again, the other sizes, or the levels
 const FREE_SIZES = [8, 12, 16];
-const freeCards = () => { const n = +store.get('memory-free-cards'); return FREE_SIZES.includes(n) ? n : 8; };
+let lastFree = null; // the last Sorpresa's figures, for «Repeteix les mateixes»
+const nextSize = n => FREE_SIZES[Math.min(FREE_SIZES.indexOf(n) + 1, FREE_SIZES.length - 1)]; // up a size; 16 stays 16
 function freeSheet() {
+  const n = run.free, up = nextSize(n);
   run = null;
+  $('free-next').dataset.cards = up;
+  $('free-next-text').textContent = up === n ? t('free.again', { n }) : t('free.next', { n: up });
+  $('free-same').dataset.cards = n;
+  FREE_SIZES.filter(x => x !== up).forEach((x, k) => { const b = document.querySelectorAll('.free-size')[k]; b.dataset.cards = x; b.querySelector('b').textContent = x; });
   $('free-menu').hidden = false;
-  $('free-again').focus({ focusVisible: false });
+  $('free-next').focus({ focusVisible: false });
 }
+const playFree = n => { store.set('memory-free-cards', n); play(0, +n); };
 
 const COVERS = ['home', 'levels-menu', 'done-menu', 'free-menu', 'quit-menu'];
 // a screen over the bare table: no cards, no HUD behind it
@@ -209,10 +217,10 @@ $('hud-back').addEventListener('click', leave);
 $('quit-stay').addEventListener('click', () => { $('quit-menu').hidden = true; });
 $('quit-go').addEventListener('click', showLevels);
 // the size is kept for «Una altra»
-for (const b of document.querySelectorAll('.pick-num')) {
-  b.addEventListener('click', () => { store.set('memory-free-cards', b.dataset.cards); play(0, +b.dataset.cards); });
-}
-$('free-again').addEventListener('click', () => play(0, freeCards()));
+// the picker's sizes and the end sheet's: new figures at that size (kept on the device)
+for (const b of document.querySelectorAll('.pick-num')) b.addEventListener('click', () => playFree(b.dataset.cards));
+$('free-next').addEventListener('click', () => playFree($('free-next').dataset.cards));
+$('free-same').addEventListener('click', () => play(0, +$('free-same').dataset.cards, lastFree));
 $('free-levels').addEventListener('click', showLevels);
 // the way back replaces this page (location.replace, the app's launcher: native.js); still a real link for a new tab
 $('back').addEventListener('click', e => {

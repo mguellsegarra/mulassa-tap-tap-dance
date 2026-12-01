@@ -44,7 +44,10 @@
   "free.name": "おたのしみ",
   "free.sub": "毎回ちがう絵柄",
   "free.done": "よくできたね！",
-  "free.again": "もう一回",
+  "free.again": "{n}枚でもう一回",
+  "free.next": "{n}枚で遊ぶ",
+  "free.fresh": "新しい絵柄",
+  "free.same": "同じ絵柄でもう一回",
   "free.unit": "枚",
   "levels.sub": "順番に遊ぼう",
   "hud.back": "ステージ一覧に戻る"

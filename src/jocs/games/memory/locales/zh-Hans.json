@@ -44,7 +44,10 @@
   "free.name": "惊喜",
   "free.sub": "每次都有新面孔",
   "free.done": "真棒！",
-  "free.again": "再来一局",
+  "free.again": "再玩一局{n}张牌",
+  "free.next": "玩{n}张牌",
+  "free.fresh": "新面孔",
+  "free.same": "用相同的牌再玩一次",
   "free.unit": "张牌",
   "levels.sub": "按顺序挑战",
   "hud.back": "返回关卡选择"

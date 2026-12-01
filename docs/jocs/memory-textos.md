@@ -25,7 +25,10 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | `free.sub` | figures noves cada cop | A la dreta de «Sorpresa» | 24 caràcters, 1 línia a 320 px |
 | `free.unit` | cartes | Sota el número de cada botó de mida (8, 12 i 16) | 8 caràcters |
 | `free.done` | Molt bé! | Títol del full de final de partida lliure | 16 caràcters |
-| `free.again` | Una altra | Botó per començar una altra partida amb figures triades a l'atzar | 14 caràcters |
+| `free.next` | Juga amb {n} cartes | Botó principal després de jugar amb 8 o 12 cartes. Proposa la mida següent. | Uns 20 caràcters, 1 línia a 320 px |
+| `free.again` | Una altra de {n} cartes | Botó principal després de jugar amb 16 cartes. Manté la mida. | Uns 23 caràcters, 1 línia a 320 px |
+| `free.fresh` | figures noves | Segona línia del botó principal. Indica que el joc torna a triar les figures. | 16 caràcters |
+| `free.same` | Repeteix les mateixes | Botó secundari. Torna a barrejar les cartes amb les mateixes figures. | Uns 21 caràcters, 1 línia a 320 px |
 | `hud.back` | Torna als nivells | Nom accessible del botó per tornar al selector des d'un nivell o una partida lliure. | — |
 | `quit.title` | Vols deixar la partida? | Confirmació en tornar enrere amb una partida a mig fer, també a Sorpresa | 2 línies a 320 px |
 | `quit.stay` | Continua jugant | Botó principal. Tanca el full i manté les cartes tal com estan | 18 caràcters |

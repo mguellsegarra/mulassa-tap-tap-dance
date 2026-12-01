@@ -45,7 +45,10 @@
   "free.name": "Suspresa",
   "free.sub": "figures naues cada còp",
   "free.done": "Fòrça ben!",
-  "free.again": "Ua auta",
+  "free.again": "Ua auta de {n} cartes",
+  "free.next": "Jòga damb {n} cartes",
+  "free.fresh": "figures naues",
+  "free.same": "Repetís es madeishes",
   "free.unit": "cartes",
   "levels.sub": "jòga en orde",
   "hud.back": "Torna as nivèus"

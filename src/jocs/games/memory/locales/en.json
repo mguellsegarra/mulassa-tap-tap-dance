@@ -45,7 +45,10 @@
   "free.name": "Surprise",
   "free.sub": "new figures each time",
   "free.done": "Well done!",
-  "free.again": "Play again",
+  "free.again": "Another {n}-card round",
+  "free.next": "Play with {n} cards",
+  "free.fresh": "new figures",
+  "free.same": "Play the same figures",
   "free.unit": "cards",
   "levels.sub": "play them in order",
   "hud.back": "Back to levels"

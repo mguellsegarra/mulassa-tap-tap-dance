@@ -45,7 +45,10 @@
   "free.name": "Ezustekoa",
   "free.sub": "irudi berriak aldiro",
   "free.done": "Oso ondo!",
-  "free.again": "Beste partida",
+  "free.again": "Berriz {n} kartarekin",
+  "free.next": "Jokatu {n} kartarekin",
+  "free.fresh": "irudi berriak",
+  "free.same": "Irudi berekin jokatu",
   "free.unit": "karta",
   "levels.sub": "jokatu ordenan",
   "hud.back": "Itzuli mailetara"

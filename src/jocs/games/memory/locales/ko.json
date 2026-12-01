@@ -44,7 +44,10 @@
   "free.name": "깜짝 놀이",
   "free.sub": "매번 새로운 그림",
   "free.done": "잘했어요!",
-  "free.again": "한 판 더",
+  "free.again": "카드 {n}장으로 한 판 더",
+  "free.next": "카드 {n}장으로 놀기",
+  "free.fresh": "새로운 그림",
+  "free.same": "같은 그림으로 다시 하기",
   "free.unit": "장",
   "levels.sub": "순서대로 즐겨요",
   "hud.back": "단계 선택으로 돌아가기"

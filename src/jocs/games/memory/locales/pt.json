@@ -45,7 +45,10 @@
   "free.name": "Surpresa",
   "free.sub": "figuras sempre novas",
   "free.done": "Muito bem!",
-  "free.again": "Outra partida",
+  "free.again": "Outra de {n} cartas",
+  "free.next": "Joga com {n} cartas",
+  "free.fresh": "figuras novas",
+  "free.same": "Repete as mesmas",
   "free.unit": "cartas",
   "levels.sub": "joga por ordem",
   "hud.back": "Voltar aos níveis"

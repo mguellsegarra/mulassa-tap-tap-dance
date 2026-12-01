@@ -109,9 +109,12 @@
   <div id="free-menu" class="cover" data-unasked hidden>
     <div class="sheet free-sheet">
       <h2 data-t="free.done">Molt bé!</h2>
+      <!-- the next size up (16 again after 16) with new figures; the same figures reshuffled; the other two sizes; the levels -->
       <div class="sheet-actions">
-        <button id="free-again" type="button" class="btn btn-primary" data-t="free.again">Una altra</button>
-        <button id="free-levels" type="button" class="btn" data-t="levels">Nivells</button>
+        <button id="free-next" type="button" class="btn btn-primary"><span id="free-next-text"></span><span class="sub" data-t="free.fresh">figures noves</span></button>
+        <button id="free-same" type="button" class="btn" data-t="free.same">Repeteix les mateixes</button>
+        <div class="pick-row free-two"><button type="button" class="level-tile pick-num free-size"><b></b><small data-t="free.unit">cartes</small></button><button type="button" class="level-tile pick-num free-size"><b></b><small data-t="free.unit">cartes</small></button></div>
+        <button id="free-levels" type="button" class="btn btn-link free-lv" data-t="levels">Nivells</button>
       </div>
     </div>
   </div>

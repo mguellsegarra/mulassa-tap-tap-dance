@@ -46,7 +46,10 @@
   "free.name": "Surpriză",
   "free.sub": "mereu alte figurine",
   "free.done": "Bravo!",
-  "free.again": "Încă o rundă",
+  "free.again": "Încă o rundă cu {n} cărți",
+  "free.next": "Joacă cu {n} cărți",
+  "free.fresh": "figurine noi",
+  "free.same": "Cu aceleași figurine",
   "free.unit": "cărți",
   "levels.sub": "joacă în ordine",
   "hud.back": "Înapoi la niveluri"

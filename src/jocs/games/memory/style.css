@@ -53,6 +53,8 @@
 .level-tile.pick-num { flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 52px; text-align: center; }
 .level-tile.pick-num b { font-size: 24px; line-height: 1; }
 .level-tile.pick-num small { line-height: 1; }
+.free-sheet .pick-row.free-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.free-lv { justify-self: center; margin-block: -6px; } /* the link's 40 px box around 15 px of text: its slack off the gaps */
 @media (max-width: 360px) { .pick-head b { font-size: 15px; } }
 .free-sheet { display: grid; gap: 12px; text-align: center; }
 #hud-back svg { width: 22px; height: 22px; }

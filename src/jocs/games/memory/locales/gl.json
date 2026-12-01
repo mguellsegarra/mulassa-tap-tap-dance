@@ -45,7 +45,10 @@
   "free.name": "Sorpresa",
   "free.sub": "figuras novas cada vez",
   "free.done": "Moi ben!",
-  "free.again": "Outra partida",
+  "free.again": "Outra de {n} cartas",
+  "free.next": "Xoga con {n} cartas",
+  "free.fresh": "figuras novas",
+  "free.same": "Repite as mesmas",
   "free.unit": "cartas",
   "levels.sub": "xoga por orde",
   "hud.back": "Volver aos niveis"

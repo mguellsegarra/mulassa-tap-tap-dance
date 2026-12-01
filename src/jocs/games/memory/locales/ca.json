@@ -45,7 +45,10 @@
   "free.name": "Sorpresa",
   "free.sub": "figures noves cada cop",
   "free.done": "Molt bé!",
-  "free.again": "Una altra",
+  "free.again": "Una altra de {n} cartes",
+  "free.next": "Juga amb {n} cartes",
+  "free.fresh": "figures noves",
+  "free.same": "Repeteix les mateixes",
   "free.unit": "cartes",
   "levels.sub": "fes-los per ordre",
   "hud.back": "Torna als nivells"

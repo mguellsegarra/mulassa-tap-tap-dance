@@ -178,7 +178,7 @@ function freeSheet() {
   $('free-again').focus({ focusVisible: false });
 }
 
-const COVERS = ['home', 'levels-menu', 'done-menu', 'free-menu'];
+const COVERS = ['home', 'levels-menu', 'done-menu', 'free-menu', 'quit-menu'];
 // a screen over the bare table: no cards, no HUD behind it
 function bare(id) {
   run = null;
@@ -198,7 +198,16 @@ $('play').addEventListener('click', showLevels);
 $('levels-back').addEventListener('click', toHome);
 $('next-level').addEventListener('click', () => play(doneAt + 1));
 $('to-levels').addEventListener('click', showLevels);
-$('hud-back').addEventListener('click', showLevels);
+// ‹ with cards already turned and pairs left: ask first, a tap by mistake must not lose a game half played
+const midGame = () => !!run && !!game && game.moves > 0 && game.pairs < game.total;
+function leave() {
+  if (!midGame()) return showLevels();
+  $('quit-menu').hidden = false;
+  $('quit-stay').focus({ focusVisible: false });
+}
+$('hud-back').addEventListener('click', leave);
+$('quit-stay').addEventListener('click', () => { $('quit-menu').hidden = true; });
+$('quit-go').addEventListener('click', showLevels);
 // the size is kept for «Una altra»
 for (const b of document.querySelectorAll('.pick-num')) {
   b.addEventListener('click', () => { store.set('memory-free-cards', b.dataset.cards); play(0, +b.dataset.cards); });
@@ -218,8 +227,10 @@ syncMusicBtn();
 
 const back = () => {
   if (document.querySelector('dialog[open]') || !$('next-menu').hidden) return;
-  if (!$('levels-menu').hidden) toHome();
-  else if (run || !$('done-menu').hidden || !$('free-menu').hidden) showLevels();
+  if (!$('quit-menu').hidden) $('quit-menu').hidden = true; // Escape on the question: stay
+  else if (!$('levels-menu').hidden) toHome();
+  else if (run) leave();
+  else if (!$('done-menu').hidden || !$('free-menu').hidden) showLevels();
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 // Android's back button in the app: as Escape, and from the levels with no game on to the games menu

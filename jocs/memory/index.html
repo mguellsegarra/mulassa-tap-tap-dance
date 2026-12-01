@@ -74,6 +74,7 @@
   <!-- The levels (levels.js): open in order, a stamp on each one done. -->
   <div id="levels-menu" class="cover" hidden>
     <button id="levels-back" type="button" class="round-btn" data-t-aria="menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="memory-tools"><button id="levels-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/><path class="music-off" d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" hidden/></svg></button></div><!-- the music here too, as on the home: the picker is where a kid sits longest -->
     <div class="sheet levels-sheet">
       <!-- two sections: Sorpresa (random figures, one tap per size) and the levels in order -->
       <div class="pick-sec"><p class="pick-head"><b data-t="free.name">Sorpresa</b><small data-t="free.sub">figures noves cada cop</small></p>
@@ -81,6 +82,16 @@
       <hr class="pick-hr">
       <p class="pick-head"><b data-t="levels">Nivells</b><small data-t="levels.sub">fes-los per ordre</small></p>
       <div id="level-grid"></div>
+    </div>
+  </div>
+  <!-- ‹ (or Escape, or Android's back) with a game half played: stay, or leave and lose it (main.js leave). -->
+  <div id="quit-menu" class="cover" hidden>
+    <div class="sheet">
+      <h2 data-t="quit.title">Vols deixar la partida?</h2>
+      <div class="sheet-actions">
+        <button id="quit-stay" type="button" class="btn btn-primary" data-t="quit.stay">Continua jugant</button>
+        <button id="quit-go" type="button" class="btn" data-t="quit.go">Surt</button>
+      </div>
     </div>
   </div>
   <!-- A level done, played alone: the next one or the levels, no hurry. -->

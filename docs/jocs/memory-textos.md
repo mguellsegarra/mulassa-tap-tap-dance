@@ -27,6 +27,9 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | `free.done` | Molt bé! | Títol del full de final de partida lliure | 16 caràcters |
 | `free.again` | Una altra | Botó per començar una altra partida amb figures triades a l'atzar | 14 caràcters |
 | `hud.back` | Torna als nivells | Nom accessible del botó per tornar al selector des d'un nivell o una partida lliure. | — |
+| `quit.title` | Vols deixar la partida? | Confirmació en tornar enrere amb una partida a mig fer, també a Sorpresa | 2 línies a 320 px |
+| `quit.stay` | Continua jugant | Botó principal. Tanca el full i manté les cartes tal com estan | 18 caràcters |
+| `quit.go` | Surt | Botó secundari. Torna als nivells i descarta la partida en curs | 12 caràcters |
 | `done.title` | Nivell superat! | Títol del full que apareix en acabar un nivell triat al selector | Uns 20 caràcters |
 | `next` | Següent | Botó del mateix full per jugar el nivell següent | Uns 12 caràcters |
 | `moves.count` | {n} moviment / {n} moviments | Sota el nom del nivell. Compta els moviments del nivell. Girar dues cartes compta com un moviment. | Uns 16 caràcters amb un nombre de tres xifres |

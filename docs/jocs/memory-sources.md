@@ -21,7 +21,8 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 ## bou-valls
 - https://www.laturba.cat/projectes/el-bou-de-valls/
 - Salvador Palomar's photographs of the first public dance in 2012, supplied to imagegen as identity references: [front](https://lateiera.wordpress.com/wp-content/uploads/2012/06/20120616valls05.jpg) and [back](https://lateiera.wordpress.com/wp-content/uploads/2012/06/20120616valls04.jpg).
-- Fidelity: the Bou made by Jordi Jubany and Eudald Ferré for La Turba and El Calçot-AAEET. The lowered black head, high shaggy shoulders, pale muzzle and lateral horns follow the photographs. Broad facets simplify the curls. The portrait crops out the carriers. The coral background distinguishes it from the UAF card.
+- The Bou's own blog supplied the third identity reference, a [side view of the head and shoulders](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjpo-eJM3xP7BjL2MRzHx3SYWQpAYlzGtZvXv4ziRBc1KI0n2mc20v26Crdi0wTlUtY-oyNJSx5mQW2cyxu9aFtaZ6wNiZyThvrQbdvvIIJhGOjzcgodWO64cxsVJ33TIQ9SvcTasnn4Wd8/s1600/22599_424765620910376_227143903_n.jpg) published for [Sant Jordi 2013](https://elboudevalls.blogspot.com/2013/04/ens-fem-una-foto-per-sant-jordi.html). The Mulassa card supplied the illustration style.
+- The full figure by Jordi Jubany and Eudald Ferré has a high curly crest, lowered ochre muzzle, pale forward-curving horns and a looped tail. Two dancers in white cropped trousers and black espardenyes step beneath the plain dark body. The illustration simplifies the curls and uses a red background.
 
 ## os-trabucaires-valls
 - https://uaf.cat/seguici-ceremonial/os-i-trabucaires/

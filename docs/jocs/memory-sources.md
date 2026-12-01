@@ -52,21 +52,16 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 - Fidelity doubt: this card intentionally depicts the silver 1991 figure shown in the supplied pixel guide and UAF photo. A new darker baroque eagle was introduced in February 2026. The owner should confirm which version the game intends. Crown, raised wings, orange beak and silver body retained; feather patterns simplified.
 
 ## aligons-valls
-- https://uaf.cat/seguici-ceremonial/aliga-de-la-ciutat/
-- The card follows the dance inside Sant Joan on 2 February 2026. All three children dance bareheaded with their hands on their hips. Their jackets and cropped trousers have overlapping cream leather scales, narrow dark rows and a dark front fastening. The dancers are grouped closer together on blue so their three heads read at 50 px. [Municipal footage on 3Cat, at 1:24](https://www.3cat.cat/3cat/valls-estrena-nova-aliga-per-la-candelera/video/6384528/)
-- A crop of that footage and a photograph from inside the church were supplied to imagegen. The earlier UAF photographs show the silver caps worn on another occasion. [Church photograph](https://imatges.vilaweb.cat/nacional/wp-content/uploads/2026/02/65c10f9e-4521-4817-b3bf-5e9bac42490c-660x440.jpg) · [UAF dance photograph](https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg)
+- Three bareheaded children dance with their hands on their hips in Sant Joan on 2 February 2026. Their grouping and espardenyes follow the Candela balladeta. [Municipal footage on 3Cat, at 1:24](https://www.3cat.cat/3cat/valls-estrena-nova-aliga-per-la-candelera/video/6384528/) · [Church photograph](https://imatges.vilaweb.cat/nacional/wp-content/uploads/2026/02/65c10f9e-4521-4817-b3bf-5e9bac42490c-660x440.jpg)
+- At the owner's request, the overlapping feathers on the jackets and breeches alternate between white and silver grey. The earlier UAF dance photograph shows the silver Àliga that inspired the palette. [UAF photograph](https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg)
 
 ## colla-vella-valls
-- https://www.visitavalls.cat/ca/descobreix-valls/seguici-popular/
-- Photograph supplied to imagegen: https://www.visitavalls.cat/media/upload/cache/CollaVelladelsXiquetsdeValls_1739459436_webp.webp
-- The helmeted enxaneta stands barefoot on the lower castellera’s shoulders and raises a hand. Both wear rose shirts, black sashes and white trousers. The Coordinadora identifies the shirt colour as rosat. [Coordinadora de Colles Castelleres, p. 38](https://castellscat.cat/es/descargar/activitats/130#page=38)
-- The Colla Joves card supplied the pose, scale and waist crop. The Vella card uses a deep purple ground and plain shirts without lettering or badges.
+- Rose shirts, black faixes and white trousers on purple. The card shows the full enxaneta and the lower castellera down to her faixa. [Colla Vella pilar de sis](https://www.collavella.cat/actualitat/la-colla-vella-dels-xiquets-de-valls-descarrega-el-primer-pilar-de-6-de-la-temporada/) · [Coordinadora, p. 38](https://castellscat.cat/es/descargar/activitats/130#page=38)
+- Both pilar illustrations use crops of the top two castellers in the Joves gallery. The bare feet rest on the shoulders, close to the neck. The lower castellera raises her elbows beside her head and reaches behind the knees, leaving the fronts of the shins visible. [Front view](https://pub-b8ef46235ccb459aa70ee672a3decdec.r2.dev/uploads/2026/08/33lymo42-1220203.jpg.jpg) · [Three-quarter view](https://pub-b8ef46235ccb459aa70ee672a3decdec.r2.dev/uploads/2026/07/eov60nhi-img-8739.jpg.jpg)
 
 ## colla-joves-valls
-- https://collajoves.cat/
-- Photograph supplied to imagegen: https://www.visitavalls.cat/media/upload/cache/CollaJovesdelsXiquetsdeValls_1739459436_webp.webp
-- Two castellers represent the Colla Joves Xiquets de Valls. Red shirts, black sashes and white trousers follow the colla's kit. The helmeted enxaneta raises a hand atop a simplified pilar.
-- Style reference: the existing Moixiganga card. All three illustrations were generated separately, saved as 1024 px square masters and exported as 640 px square JPEGs.
+- Red shirts, black faixes and white trousers on turquoise. The helmeted enxaneta stands upright and makes the aleta. The lower casteller supports the child from behind the knees. The two colles share the same waist crop. [Colla Joves pilar de quatre caminant gallery](https://collajoves.cat/castells/Pde4cam)
+- The three illustrations were edited separately with the built-in image generator and exported as 640 px square JPEGs.
 
 ## gegants-ciutat-valls
 - https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/

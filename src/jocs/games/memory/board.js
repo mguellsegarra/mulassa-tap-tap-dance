@@ -32,10 +32,19 @@ function faceGeometry(shape) {
 }
 
 // The felt as the home shows it, blurred and darker (the cover over it is see-through: home and game share one background)
+// A lamp over the table, in screen space: the middle lighter, fading to the page's own colour at the top and bottom edges
+// (the boot screen and Safari's bars, theme-color #042519, meet the same green); uRes is the drawing buffer (draw())
+const LAMP = { IN: '2.1', R: '0.95', Y: '2.0' };
 function soft(m) {
-  m.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+  m.userData.res = new THREE.Vector2(1, 1);
+  m.onBeforeCompile = shader => {
+    shader.uniforms.uRes = { value: m.userData.res };
+    shader.fragmentShader = 'uniform vec2 uRes;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
       diffuseColor *= texture2D(map, vMapUv, 3.0);
-    #endif`); };
+      vec2 lampP = (gl_FragCoord.xy / uRes - 0.5) * vec2(uRes.x / uRes.y, ${LAMP.Y});
+      diffuseColor.rgb *= mix(${LAMP.IN}, 1.0, smoothstep(0.0, ${LAMP.R}, length(lampP)));
+    #endif`);
+  };
   return m;
 }
 
@@ -63,7 +72,7 @@ export async function createBoard(canvas) {
   const active = new Set();
   let looping = false;
   // the felt keeps its size on screen whatever the camera's distance (a level's count, the home's): no jump between them
-  const draw = () => { floor.scale.setScalar(camera.position.length() / 100); renderer.render(scene, camera); };
+  const draw = () => { floor.scale.setScalar(camera.position.length() / 100); renderer.getDrawingBufferSize(floor.material.userData.res); renderer.render(scene, camera); };
   const frame = now => {
     for (const m of active) {
       m.start ??= now;

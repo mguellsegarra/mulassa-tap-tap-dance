@@ -33,7 +33,7 @@ export const LEVELS = [
     f('astaroth', 'Astaroth'), f('manotes-milionari', 'Milionari'), f('manotes-bruixot', 'Bruixot'), f('home-nassos', 'Home dels Nassos')] },
   { id: 'seguici', cards: 30, figures: [mulassa, drac, bouTradicional, os, aliga, basilisc, lleo, bouValls,
     f('nans-valls', 'Nans'), f('gegants-ciutat-valls', 'Gegants'), f('cavallets-valls', 'Cavallets'), f('diables-valls', 'Diables'),
-    f('gitanes-valls', 'Gitanes'), f('primera-valls', 'Primera'), f('moixiganga-valls', 'Moixiganga'),
+    f('gitanes-valls', 'Gitanes'), f('primera-valls', 'Ball de la Primera'), f('moixiganga-valls', 'Moixiganga'),
     // i18n-ok: figure names, the same in every language
     f('aligons-valls', 'Aligons'), f('colla-vella-valls', 'Colla Vella'), f('colla-joves-valls', 'Colla Joves')] },
 ];

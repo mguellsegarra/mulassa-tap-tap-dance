@@ -101,6 +101,7 @@ export const sitemapXml = langs => `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${SITE}/</loc></url>
   <url><loc>${SITE}/jocs/</loc></url>
   <url><loc>${SITE}/pop/</loc></url>
+  <url><loc>${SITE}/jocs/memory/</loc></url>
 ${langs.map(l => `  <url><loc>${SITE}${projectPath(l)}</loc></url>`).join('\n')}
 </urlset>
 `;

@@ -1,0 +1,74 @@
+// Music and effects on one context. The music is Memory's own: the Mulassa's menu tune on marimba (tools/music/build_memory_music.py), played by the
+// base's menu-music.js; the effects are soft additive sines, as in Mulassa (docs/agents/audio.md): no square buzz.
+// The ♪ (Plassa's music switch, music-pref.js) is the music's only: the cards' sounds always play (the owner, 1 Dec 2026).
+// A browser lets it sound only after a tap: unlock() is every tap.
+import url from './music.mp3?url';
+import loopAt from './music.json' with { type: 'json' };
+import { createMenuMusic } from '#plassa/menu-music.js';
+import { createPageAudio } from '#plassa/page-audio.js';
+import { musicPref } from '#plassa/music-pref.js';
+import { errors, errorName } from '#plassa/errors.js';
+
+musicPref.adopt('bestiari-sound'); // Memory's own key from before Plassa ('on' / 'off', the same words)
+const MUTE_URL = new URLSearchParams(location.search).has('mute'); // ?mute: silent for this visit, the saved choice stays
+let on = !MUTE_URL && musicPref.get(), ctx = null, out = null, life = null, loop = null, broken = false;
+
+function audio() {
+  if (ctx) return true;
+  if (broken) return false;
+  try {
+    ctx = new AudioContext();
+    if (!(ctx.sampleRate > 0)) throw new RangeError('no sample rate'); // WebKit's broken context (Pop's Sentry, 12 Nov 2026)
+    out = ctx.createGain();
+    out.connect(ctx.destination);
+    const music = ctx.createGain();
+    music.gain.value = .6; // under the cards' sounds (the owner, 1 Dec 2026)
+    music.connect(out);
+    life = createPageAudio(ctx, out, { hearing: () => true }); // the effects sound with the music off too
+    loop = createMenuMusic(ctx, music, { url, loop: loopAt });
+    return true;
+  } catch (e) {
+    errors.report('audio-unavailable', { name: errorName(e) }); // a silent game instead, told once
+    broken = true;
+    ctx?.close?.()?.catch?.(() => {});
+    ctx = null;
+    return false;
+  }
+}
+
+export const musicOn = () => on;
+// inside the ♪ tap: the loop starts or fades out; the context keeps running for the effects
+export function setMusicOn(v) {
+  on = v;
+  if (!MUTE_URL) musicPref.set(v);
+  if (!audio()) return;
+  if (v) { loop.play(); life.wake(); } else loop.stop();
+}
+// every tap or key (gesture.js): the first one the browser counts starts the loop
+export function unlock() {
+  if (!audio()) return;
+  life.gesture();
+  if (on) { loop.play(); life.wake(); }
+}
+export const watchAudio = now => life?.watch(now);
+
+function note(freq, at = 0, length = .18, level = .22) {
+  if (ctx?.state !== 'running') return;
+  const t = ctx.currentTime + at, env = ctx.createGain();
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(level, t + .008);
+  env.gain.exponentialRampToValueAtTime(.0001, t + length);
+  env.connect(out);
+  for (const [mult, amp] of [[1, 1], [2, .3]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq * mult; g.gain.value = amp;
+    o.connect(g).connect(env); o.start(t); o.stop(t + length);
+  }
+}
+export const SFX = {
+  ui: () => note(880, 0, .05, .06), // the base's UI blip (ui-sound.js)
+  flip: () => note(620, 0, .09, .14),
+  miss: () => { note(233, 0, .2); note(196, .12, .26); },
+  match: () => { note(659, 0); note(880, .09); note(1047, .18, .3); },
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note(f, i * .13, .4, .24)),
+};

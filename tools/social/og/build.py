@@ -1,5 +1,5 @@
 # Link-preview images (og:image): the game's, public/og.jpg (the three figures, 16/11/2026), and the mini-games' pages'
-# public/og-jocs.jpg (/jocs/) and public/og-pop.jpg (/pop/).
+# public/og-jocs.jpg (/jocs/), public/og-pop.jpg (/pop/) and public/og-memory.jpg (/jocs/memory/).
 # One template (the owner's pick, 11 Nov 2026): the game's own art full bleed, the MULASSA lettering big on top with the page's
 # word under it (GAMES / POP, as the pages' logos), the gold «mulassa.cat» pill at the foot. No other text: the page's
 # og:title / og:description carry the words. A new game's page = one more entry in PAGES.
@@ -26,7 +26,7 @@ body{{position:relative;font-family:'Baloo 2',system-ui,sans-serif}}
 .logo{{position:absolute;top:34px;left:0;right:0;display:flex;flex-direction:column;align-items:center}}
 .logo svg{{display:block;width:520px;height:auto;filter:drop-shadow(0 6px 14px #0008)}}
 .word{{margin-top:6px;font:800 76px/1 'Baloo 2';letter-spacing:.06em;-webkit-text-stroke:15px #2a1a10;paint-order:stroke fill;filter:drop-shadow(0 6px 14px #0008)}}
-.games,.tap{{color:#f5c518}}.pop{{color:#ff7ac6}}
+.games,.tap{{color:#f5c518}}.pop{{color:#ff7ac6}}.memory{{color:#5ee0a8;-webkit-text-stroke-color:#000}}
 .pill{{position:absolute;left:50%;bottom:46px;translate:-50% 0;padding:8px 44px 6px;border-radius:999px;
   background:linear-gradient(180deg,#ffe066 0%,#f5c518 55%,#dfad13 100%);color:#2a1a10;font:800 40px/1.2 'Baloo 2';
   border:3px solid #2a1a10;box-shadow:0 5px 0 #2a1a10,0 12px 28px #000a}}"""
@@ -44,6 +44,9 @@ PAGES = {  # name → (art, word): the art is the games menu's own stills (publi
     'og': (tri(760, (-393, 65, 605), (0, 77, 0)), 'TAP TAP DANCE'),  # each face in its slice's middle, the Drac's under the logo
     'og-jocs': (f"""<div class="split"><div class="bg a" style="background-image:url({P}/jocs/menu/video/tap.jpg);background-position:80% 60%"></div><div class="bg b" style="background-image:url({P}/jocs/menu/video/pop.jpg);background-position:85% 50%"></div></div><div class="cut"></div>""", ''),  # the logo alone, as the menu's (the owner, 1 Dec 2026)
     'og-pop': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/pop.jpg);background-position:70% 50%"></div>""", 'POP'),
+    # Memory's: a board captured from the game, laid out under the logo (tools/social/og/memory-board*.jpg); no dark foot
+    # on its flat board (the shade greyed the cards' names)
+    'og-memory': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
 }
 # Google's result thumbnail is square, cut from the middle of og:image: each page also names a 1200×1200 one in its JSON-LD
 # image
@@ -51,6 +54,7 @@ SQUARE = {
     'og-1x1': (tri(900, (-503, -35, 531), (310, 300, 300)) + '<div class="bg" style="background:linear-gradient(#15112a 300px,#15112a00 460px)"></div>', 'TAP TAP DANCE'),  # under the logo, not behind it
     'og-jocs-1x1': (PAGES['og-jocs'][0].replace('background-position:80% 60%', 'background-position:52% 60%'), ''),  # the Mulassa whole in its slice, as the 16:9's
     'og-pop-1x1': (f"""<div class="bg" style="background-image:url({P}/jocs/menu/hero/pop.jpg);background-position:48% 50%"></div>""", 'POP'),
+    'og-memory-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board-1x1.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
 }
 
 def page(art, word, h):

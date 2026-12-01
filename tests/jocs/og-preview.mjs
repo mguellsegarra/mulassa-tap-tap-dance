@@ -16,7 +16,7 @@ function jpegSize(file) {
     i += 2 + len;
   }
 }
-for (const [page, path] of [['jocs/index.html', 'jocs/'], ['pop/index.html', 'pop/']]) {
+for (const [page, path] of [['jocs/index.html', 'jocs/'], ['pop/index.html', 'pop/'], ['jocs/memory/index.html', 'jocs/memory/']]) {
   const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8');
   const meta = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]+)"`))?.[1];
   const image = meta('property', 'og:image');

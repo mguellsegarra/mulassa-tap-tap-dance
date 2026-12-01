@@ -53,15 +53,14 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 
 ## aligons-valls
 - https://uaf.cat/seguici-ceremonial/aliga-de-la-ciutat/
-- Photograph supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg
-- Two of the three child dancers represent the Aligons. Their silver bird caps and alternating dark and white feather rows follow the photograph. The poses and faces are illustrative.
-- Style reference: the existing Àliga card. The paired silhouette and blue ground distinguish the dancers from the crowned Àliga on orange.
+- The card follows the dance inside Sant Joan on 2 February 2026. All three children dance bareheaded with their hands on their hips. Their jackets and cropped trousers have overlapping cream leather scales, narrow dark rows and a dark front fastening. The dancers are grouped closer together on blue so their three heads read at 50 px. [Municipal footage on 3Cat, at 1:24](https://www.3cat.cat/3cat/valls-estrena-nova-aliga-per-la-candelera/video/6384528/)
+- A crop of that footage and a photograph from inside the church were supplied to imagegen. The earlier UAF photographs show the silver caps worn on another occasion. [Church photograph](https://imatges.vilaweb.cat/nacional/wp-content/uploads/2026/02/65c10f9e-4521-4817-b3bf-5e9bac42490c-660x440.jpg) · [UAF dance photograph](https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg)
 
 ## colla-vella-valls
 - https://www.visitavalls.cat/ca/descobreix-valls/seguici-popular/
 - Photograph supplied to imagegen: https://www.visitavalls.cat/media/upload/cache/CollaVelladelsXiquetsdeValls_1739459436_webp.webp
-- A casteller wrapping her black sash represents the Colla Vella dels Xiquets de Valls. The rose shirt follows the municipal reference. The figure is an illustrative portrait with no badge.
-- Style reference: the existing Gitanes card.
+- The helmeted enxaneta stands barefoot on the lower castellera’s shoulders and raises a hand. Both wear rose shirts, black sashes and white trousers. The Coordinadora identifies the shirt colour as rosat. [Coordinadora de Colles Castelleres, p. 38](https://castellscat.cat/es/descargar/activitats/130#page=38)
+- The Colla Joves card supplied the pose, scale and waist crop. The Vella card uses a deep purple ground and plain shirts without lettering or badges.
 
 ## colla-joves-valls
 - https://collajoves.cat/

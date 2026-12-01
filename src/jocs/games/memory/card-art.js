@@ -11,15 +11,16 @@ export function frontCanvas({ name }, picture) {
   g.fillStyle = '#1a110b'; g.fillRect(0, panel, W, CAPTION);
   g.fillStyle = '#f5c518'; g.fillRect(0, panel, W, 4);
   g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  // the biggest type that fits: on one line, or a long name on two
+  // the biggest type that fits with room around it (PAD each side): on one line, or a long name on two
+  const PAD = 44;
   const fit = (lines, max) => {
     let size = max;
-    do { g.font = `800 ${size}px 'Baloo 2', system-ui, sans-serif`; size -= 2; } while (lines.some(l => g.measureText(l).width > W - 24));
+    do { g.font = `800 ${size}px 'Baloo 2', system-ui, sans-serif`; size -= 2; } while (lines.some(l => g.measureText(l).width > W - 2 * PAD));
     return size + 2;
   };
-  const words = name.split(' '), one = fit([name], 100);
+  const words = name.split(' '), one = fit([name], 84);
   const cut = words.length > 1 && [...words.keys()].slice(1).map(i => [words.slice(0, i).join(' '), words.slice(i).join(' ')])
-    .map(l => ({ l, size: fit(l, 72) })).reduce((a, b) => (b.size > a.size ? b : a));
+    .map(l => ({ l, size: fit(l, 60) })).reduce((a, b) => (b.size > a.size ? b : a));
   const mid = panel + CAPTION / 2 + 6;
   if (cut && cut.size > one * 1.15) {
     g.font = `800 ${cut.size}px 'Baloo 2', system-ui, sans-serif`;

@@ -205,7 +205,7 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
 @keyframes ml-sad-sigh{0%,100%{transform:rotate(12deg)}42%{transform:rotate(9deg)}65%{transform:rotate(13deg)}}
 @keyframes ml-tear{0%{opacity:0;transform:translate(0,0) scale(.45)}10%{opacity:1;transform:translate(0,1px) scale(.85)}26%{opacity:1;transform:translate(2px,7px) scale(1)}48%{opacity:1;transform:translate(5px,19px) scale(.95,1.08)}60%{opacity:.8;transform:translate(7px,28px) scale(.9,1.12)}72%,100%{opacity:0;transform:translate(9px,37px) scale(.8,1.15)}}
 @media (prefers-reduced-motion: reduce){.mula-load *{animation:none!important}}
-/* a title's word popping letter by letter now and then (Mulassa Games' GAMES, Pop's POP: each page's own `i` rule runs it) */
+/* a title's word popping letter by letter now and then (Mulassa Games' GAMES; Pop's POP, Memory's MEMORY and Lane's LANE: .logo-word) */
 @keyframes games-pop { 0%, 20%, 100% { translate: 0 0; scale: 1; } 8% { translate: 0 -.28em; scale: 1.18; } 14% { translate: 0 .04em; scale: .97; } }
 /* MULASSA's glint (Pop's home, the games menu): mulassa.cat's splash glint (src/hud/title.js glint, logo-motion.js GLINT),
    its numbers in CSS: a white copy of the letters through a band leaning 0.3 × the letters' size, a soft wide part (.22) and
@@ -214,11 +214,16 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
    (docs/agents/graphics.md). In the logo's 308.6 units: the window 110 wide (the band and its lean), its centre from -25.7 to
    334.3 */
 .logo-box { position: relative; display: block; }
+.logo-box > .logo { display: block; height: auto; overflow: visible; } /* no inline gap under it, or the glint's copy sits low */
 .logo-glint { --b: #0000 32.5%, #00000038 32.5% 44.5%, #0000009c 44.5% 55.5%, #00000038 55.5% 67.5%, #0000 67.5%; position: absolute; inset: 0 auto 0 0; width: 35.64%; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask-image: linear-gradient(112deg, var(--b)); mask-image: linear-gradient(112deg, var(--b)); animation: logo-glint 5s infinite; }
 .logo-glint > svg { position: absolute; top: 0; left: 0; width: 280.6%; height: 100%; overflow: visible; animation: logo-glint-in 5s infinite; }
 @keyframes logo-glint { 0%, 84% { translate: -73.4%; opacity: 0; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 92% { opacity: 1; } 100% { translate: 253.9%; opacity: 0; } }
 @keyframes logo-glint-in { 0%, 84% { translate: 26.15%; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 100% { translate: -90.5%; } }
 @media (prefers-reduced-motion: reduce) { .logo-glint { display: none; } }
+/* a game's word under the glinting MULASSA, in its own colour (--word); its title is the cqi container */
+.logo-word { margin-top: -1cqi; font: 800 15cqi/1 'Baloo 2', system-ui, sans-serif; letter-spacing: 2cqi; color: var(--word); -webkit-text-stroke: 2.3cqi #2a1a10; paint-order: stroke fill; }
+.logo-word i { display: inline-block; font-style: normal; animation: games-pop 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .07s); }
+@media (prefers-reduced-motion: reduce) { .logo-word i { animation: none; } }
 /* A game's board (src/jocs/ranking/ui.js: Pop's, Lane's): the home's Top 3 (hidden here; a game shows it where it has room), the
    board sheet's long list and a player's card */
 .c-top { display: none; }

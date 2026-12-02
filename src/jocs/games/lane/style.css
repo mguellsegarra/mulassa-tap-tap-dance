@@ -16,9 +16,9 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 /* the home: the road behind it, no blur; its sheet in the middle under the logo, as Memory's (owner, 1 Dec 2026) */
 .home-cover { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: calc(var(--sat) + 16px + var(--round-size, 44px) + 12px); }
 .home-cover .sheet { text-align: center; }
-.lane-title { margin: 0 0 4px; }
-.lane-title svg { display: block; width: 100%; height: auto; overflow: visible; }
-@media (max-height: 640px) { .lane-title svg { width: 76%; margin: 0 auto; } }
+.lane-title { --word: #ff8a3d; display: grid; justify-items: center; margin: 0 0 4px; container-type: inline-size; } /* glint and word: Plassa's game.css */
+.lane-title .logo-box, .lane-title .logo { width: 100%; }
+@media (max-height: 640px) { .lane-title { width: 76%; margin: 0 auto 4px; } }
 /* a phone (upright: phones only, rotate cover otherwise): the sheet at the foot, the road and the Mulassa above it (owner) */
 @media (orientation: portrait) { .home-cover { justify-content: flex-end; } }
 .corner-l { position: absolute; top: calc(var(--sat) + 16px); left: 16px; } /* shortcut: Pop's own rule; both take it from the base (game.css) with the extraction */

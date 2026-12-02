@@ -2,6 +2,7 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { UNRELEASED_IDS } from '../../src/figures/index.js';
+import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 
 const OMIT = new Set(['music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', 'music/drac-taiko.mid', '.DS_Store']);
 // A root 404 disables Pages' SPA fallback: unknown URLs must not serve the game with HTTP 200.
@@ -35,7 +36,10 @@ export async function preparePages(directory, song) {
     }
     return url.split('?')[0];
   });
-  const required = [...REQUIRED, ...audio];
+  const memoryCards = files.includes('jocs/memory/index.html')
+    ? ['jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`)))]
+    : [];
+  const required = [...REQUIRED, ...audio, ...memoryCards];
   for (const name of required) {
     if (!files.includes(name)) throw new Error(`Missing deployment file: ${name}`);
   }

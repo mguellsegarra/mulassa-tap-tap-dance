@@ -19,7 +19,8 @@
 /* Invisible real buttons over the 3D cards: pointer, keyboard and screen readers all use them */
 .card-btn { position: fixed; padding: 0; border: 0; border-radius: 10px; background: none; pointer-events: auto; cursor: pointer; }
 .card-btn[aria-disabled="true"] { cursor: default; }
-.card-btn:focus-visible { outline: none; } /* the card itself lights up: board.hover() */
+.card-btn:focus-visible { outline: none; } /* face-down cards light up via board.hover() */
+.card-btn[aria-disabled="true"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* The home */
 #home { padding-top: calc(var(--sat) + 16px + var(--round-size) + 12px); } /* the sheet clear of the corner buttons */
@@ -70,11 +71,10 @@
 #play { margin: 0; }
 /* the entities under the home's sheet: plain cream chips (the cards' frame), each with its mark */
 #home .entities { width: min(360px, 100%); margin-top: 4px; text-align: center; }
-#home:has(.home-sheet) { gap: 12px; }
 .entities p { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 #entity-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .entity { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #2a1a10; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
-.entity svg { flex: none; width: auto; height: 14px; fill: #e73449; }
+.entity svg, .entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
 .entity svg.pessigolla { --jester: #1b171c; aspect-ratio: 845 / 628; }
 .entity svg.round-mark { width: 14px; }
 .next-sheet { display: grid; gap: 4px; padding: 24px 16px; text-align: center; }

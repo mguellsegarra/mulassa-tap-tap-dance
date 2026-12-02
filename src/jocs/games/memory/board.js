@@ -1,7 +1,7 @@
 // The three.js side: a green table, the cards and their moves. Knows nothing about the rules.
 import * as THREE from 'three';
 import { bestGrid, CARD } from './game.js';
-import { frontCanvas, backCanvas } from './card-art.js';
+import { frontCanvas, backCanvas, paintFront, paintBack } from './card-art.js';
 import { pictureOf } from './figures.js';
 import { rendererOrCard } from '#plassa/gpu-guard.js';
 import { LOW, pixelRatio } from '#plassa/quality.js';
@@ -67,12 +67,13 @@ export async function createBoard(canvas) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), soft(new THREE.MeshLambertMaterial({ map: floorTexture(renderer, () => draw()), color: '#80cfd1' })));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -THICK / 2 - .01; floor.receiveShadow = true; scene.add(floor);
 
-  // Loop: draws only while something moves. Clearing `active` abandons every running move for good (a restart):
+  // Loop: draws only while something moves. Clearing `active` and `waits` abandons every running move for good (a restart):
   // whoever awaits one never resumes, so no late flip-back can touch the new game.
-  const active = new Set();
-  let looping = false;
+  const active = new Set(), waits = new Set();
+  let looping = false, levelToken = 0, lastW = 0, lastH = 0, lastPr = 0;
   // the felt keeps its size on screen whatever the camera's distance (a level's count, the home's): no jump between them
   const draw = () => { floor.scale.setScalar(camera.position.length() / 100); renderer.getDrawingBufferSize(floor.material.userData.res); renderer.render(scene, camera); };
+  const clearMoves = () => { active.clear(); for (const id of waits) clearTimeout(id); waits.clear(); };
   const frame = now => {
     for (const m of active) {
       m.start ??= now;
@@ -83,9 +84,15 @@ export async function createBoard(canvas) {
     draw();
     if ((looping = active.size > 0)) requestAnimationFrame(frame);
   };
-  const tween = (ms, step = () => {}) => new Promise(done => {
-    active.add({ ms: still.matches ? 0 : ms, step, done, start: null });
+  const tween = (ms, step = () => {}, key = null) => new Promise(done => {
+    if (key) for (const m of active) if (m.key === key) active.delete(m);
+    active.add({ ms: still.matches ? 0 : ms, step, done, start: null, key });
     if (!looping) { looping = true; requestAnimationFrame(frame); }
+  });
+  // Cancellable gameplay delay: keeps its duration under prefers-reduced-motion and does not redraw WebGL while idle.
+  const wait = ms => new Promise(done => {
+    const id = setTimeout(() => { waits.delete(id); done(); }, ms);
+    waits.add(id);
   });
 
   // Art
@@ -98,12 +105,16 @@ export async function createBoard(canvas) {
       #endif`); };
     return m;
   };
-  const material = source => {
+  const material = (source, repaint) => {
     const t = new THREE.CanvasTexture(source); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    return crisp(new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0 })); // the picture itself lights up: hover()
+    const m = crisp(new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0 })); // the picture itself lights up: hover()
+    const onRestore = () => { repaint(source); t.needsUpdate = true; requestAnimationFrame(draw); };
+    source.addEventListener('contextrestored', onRestore);
+    m.userData.off = () => source.removeEventListener('contextrestored', onRestore);
+    return m;
   };
   let fronts = new Map(); // only the current level's: 30 canvases at once are too much GPU memory for a phone
-  const backMat = material(backCanvas(campanar));
+  const backMat = material(backCanvas(campanar), c => paintBack(c, campanar));
   // the card's thickness: card stock in the back's cream (a brown one read as a dark rim under each card)
   const edgeMat = new THREE.MeshLambertMaterial({ color: '#efe2c4' }), edgeWon = new THREE.MeshLambertMaterial({ color: '#f5c518', emissive: '#a87a10' });
 
@@ -123,29 +134,47 @@ export async function createBoard(canvas) {
   };
   const confetti = new THREE.Group(); scene.add(confetti);
   const clearConfetti = () => { for (const m of [...confetti.children]) { m.geometry.dispose(); m.material.dispose(); m.dispose(); confetti.remove(m); } };
+  const disposeLevel = () => {
+    for (const m of fronts.values()) { m.userData.off?.(); m.map.dispose(); m.dispose(); }
+    fronts = new Map();
+    for (const c of cards) { scene.remove(c.holder); c.front.material.dispose(); c.back.material.dispose(); }
+    cards = [];
+  };
+  const syncBuffer = () => {
+    const W = innerWidth, H = innerHeight, pr = dpr();
+    if (W === lastW && H === lastH && pr === lastPr) return [W, H];
+    lastW = W; lastH = H; lastPr = pr;
+    renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+    return [W, H];
+  };
 
   let bw = 0, bh = 0;
   const corners = (x, z, w, h) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => new THREE.Vector3(x + a * w / 2, THICK / 2, z + b * h / 2).project(camera));
 
   const board = {
-    // Loads a level's pictures and sets out its cards. Rejects if a picture can't load.
+    // Loads a level's pictures and sets out its cards. Returns false if superseded while decoding.
     async setLevel(figures, count) {
-      const list = [...new Set(figures)];
+      const token = ++levelToken, list = [...new Set(figures)];
       const pictures = await Promise.all(list.map(async x => { const i = new Image(); i.src = pictureOf(x); await i.decode(); return i; }));
-      active.clear(); clearConfetti();
-      for (const m of fronts.values()) { m.map.dispose(); m.dispose(); }
-      fronts = new Map(list.map((x, i) => [x, material(frontCanvas(x, pictures[i]))]));
-      for (const c of cards) { scene.remove(c.holder); c.front.material.dispose(); c.back.material.dispose(); }
+      if (token !== levelToken) return false;
+      clearMoves(); clearConfetti(); disposeLevel();
+      fronts = new Map(list.map((x, i) => [x, material(frontCanvas(x, pictures[i]), c => paintFront(c, x, pictures[i]))]));
       cards = Array.from({ length: count }, makeCard);
       for (const c of cards) c.holder.position.y = 1e4; // out of sight until deal(): layout() draws in between
+      return true;
+    },
+
+    // Updates the viewport buffer when idle (home/menus), avoiding a stretched felt on resize/rotate.
+    resize() {
+      const [W, H] = syncBuffer();
+      if (cards.length) return;
+      camera.aspect = W / H; camera.clearViewOffset(); camera.updateProjectionMatrix();
+      draw();
     },
 
     // Fits the board inside `rect` (px) and returns each card's rectangle on the screen.
     layout(rect) {
-      const W = innerWidth, H = innerHeight;
-      renderer.setPixelRatio(dpr());
-    renderer.setSize(W, H, false);
-      const count = cards.length;
+      const [W, H] = syncBuffer(), count = cards.length;
       const { cols, rows } = bestGrid(count, rect.width, rect.height, CW, CH, GAP);
       bw = cols * CW + (cols - 1) * GAP; bh = rows * CH + (rows - 1) * GAP;
       cards.forEach((c, i) => {
@@ -172,7 +201,7 @@ export async function createBoard(canvas) {
 
     // A new game: every card face down, dropping in one after another.
     deal(game) {
-      active.clear(); clearConfetti();
+      clearMoves(); clearConfetti();
       return Promise.all(cards.map((c, i) => {
         c.front.material.dispose();
         c.front.material = crisp(fronts.get(game.cards[i].figure).clone());
@@ -186,27 +215,27 @@ export async function createBoard(canvas) {
       }));
     },
 
-    // Back home: the table bare, as the home first showed it
+    // Back home: release level textures/cards and show the bare table as at boot.
     clear() {
-      active.clear(); clearConfetti();
-      for (const c of cards) c.holder.position.y = 1e4;
+      levelToken++; clearMoves(); clearConfetti(); disposeLevel();
       draw();
     },
 
     // The card lights up under the mouse or the keyboard's focus.
     hover(i, on) {
+      if (!cards[i]) return;
       const { front, back } = cards[i], from = back.material.emissiveIntensity, to = on ? .32 : 0;
-      tween(120, p => { front.material.emissiveIntensity = back.material.emissiveIntensity = from + (to - from) * p; });
+      tween(120, p => { front.material.emissiveIntensity = back.material.emissiveIntensity = from + (to - from) * p; }, `hover:${i}`);
     },
 
     flip(i, up) {
       const h = cards[i].holder, from = h.rotation.z, to = up ? 0 : Math.PI;
-      return tween(360, p => { h.rotation.z = from + (to - from) * ease(p); h.position.y = Math.sin(Math.PI * p) * 2.2; });
+      return tween(360, p => { h.rotation.z = from + (to - from) * ease(p); h.position.y = Math.sin(Math.PI * p) * 2.2; }, `flip:${i}`);
     },
 
     miss(i) {
       const h = cards[i].holder;
-      return tween(280, p => { h.rotation.y = Math.sin(p * Math.PI * 4) * .06 * (1 - p); });
+      return tween(280, p => { h.rotation.y = Math.sin(p * Math.PI * 4) * .06 * (1 - p); }, `miss:${i}`);
     },
 
     match(a, b) {
@@ -252,7 +281,7 @@ export async function createBoard(canvas) {
     async warm() {
       const c = makeCard(), bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(.26, .4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 1);
       c.front.material = c.back.material; c.holder.position.y = 0; bits.setColorAt(0, new THREE.Color(CONFETTI[0])); confetti.add(bits);
-      renderer.setPixelRatio(dpr()); renderer.setSize(innerWidth, innerHeight, false);
+      syncBuffer();
       camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camera.position.set(0, 60, 15); camera.lookAt(0, 0, 0);
       await waitForWarmup(() => renderer.compileAsync(scene, camera).then(() => linkPrograms(renderer.info.programs)));
       draw();
@@ -260,8 +289,7 @@ export async function createBoard(canvas) {
       draw(); // the empty table behind the home
     },
 
-    // Rests between moves; dies with a restart like any other move.
-    wait: ms => tween(ms),
+    wait, // cancellable gameplay delay (keeps duration under reduced motion, no idle redraws)
     draw, // a restored context (main.js guardGpu)
   };
   return board;

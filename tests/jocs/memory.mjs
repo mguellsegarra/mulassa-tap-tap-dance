@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createGame, bestGrid, CARD } from '../../src/jocs/games/memory/game.js';
-import { LEVELS } from '../../src/jocs/games/memory/figures.js';
+import { LEVELS, pictureOf } from '../../src/jocs/games/memory/figures.js';
 
 const figs = ['a', 'b'].map(name => ({ name }));
 const noShuffle = () => .999; // j === i: the deck stays as built: a, b, a, b
@@ -53,10 +53,15 @@ test('the last level is the same 32 cards on every screen, still tappable on a 3
   assert.ok(size * CARD.w >= 44, `a card ${size * CARD.w} px wide`);
 });
 
-test('levels go from fewer cards to more, without repeating a figure', () => {
-  const counts = LEVELS.map(l => l.figures.length);
-  assert.deepEqual(counts, [...counts].sort((a, b) => a - b));
-  for (const { figures } of LEVELS) assert.equal(new Set(figures.map(x => x.id)).size, figures.length);
+test('levels go from fewer dealt cards to more, with enough unique figures for each', () => {
+  const dealt = LEVELS.map(l => l.cards ?? l.figures.length * 2);
+  assert.deepEqual(dealt, [...dealt].sort((a, b) => a - b));
+  for (const l of LEVELS) {
+    const cards = l.cards ?? l.figures.length * 2;
+    assert.equal(cards % 2, 0, `${l.id}: even card count`);
+    assert.ok(l.figures.length * 2 >= cards, `${l.id}: enough figures for ${cards} cards`);
+    assert.equal(new Set(l.figures.map(x => x.id)).size, l.figures.length);
+  }
 });
 
 test('picks the grid with the biggest cards for the room', () => {
@@ -68,9 +73,38 @@ test('picks the grid with the biggest cards for the room', () => {
   assert.ok(fourteen.cols > 2 && fourteen.cols * fourteen.rows >= 14, 'a prime-ish count must not fall back to two columns');
 });
 
-test("the music is Memory's own loop, from build_memory_music.py, with its loop points", () => {
+test("the music is Memory's own loop, from build_memory_live.mjs, with its loop points", () => {
   const audio = readFileSync(new URL('../../src/jocs/games/memory/audio.js', import.meta.url), 'utf8');
   for (const part of ["from './music.mp3?url'", "from './music.json'", 'loop: loopAt']) assert.ok(audio.includes(part), part);
   const loop = JSON.parse(readFileSync(new URL('../../src/jocs/games/memory/music.json', import.meta.url)));
   assert.ok(loop.start === 0 && loop.end > 30, JSON.stringify(loop));
+});
+
+test('every card picture, back and table felt referenced by Memory exists on disk', () => {
+  const pub = rel => new URL(`../../public${rel}`, import.meta.url);
+  for (const rel of ['/jocs/memory/cards/back.svg', '/jocs/memory/cards/table.jpg']) assert.ok(existsSync(pub(rel)), rel);
+  for (const f of new Set(LEVELS.flatMap(l => l.figures))) assert.ok(existsSync(pub(pictureOf(f))), pictureOf(f));
+});
+
+test('corrupt saved progress sanitizes to 0 and in-session progress survives storage write failures', async () => {
+  const store = new Map();
+  let failSet = false;
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { if (failSet) throw new Error('quota'); store.set(k, String(v)); },
+    removeItem: k => store.delete(k),
+  };
+  globalThis.location = { search: '' };
+  globalThis.document = { documentElement: { lang: 'ca' }, querySelectorAll: () => [], title: '' };
+  const { doneCount, markDone } = await import('../../src/jocs/games/memory/levels.js');
+  for (const bad of ['-1', '1.5', 'Infinity', 'NaN', 'abc', String(LEVELS.length + 5)]) {
+    store.set('memory-levels-done', bad);
+    assert.equal(doneCount(), 0, `bad value ${bad} must sanitize to 0`);
+  }
+  failSet = true;
+  assert.equal(markDone(0), true);
+  assert.equal(doneCount(), 1, 'in-session progress survives storage write failure');
+  failSet = false;
+  assert.equal(markDone(1), true);
+  assert.equal(store.get('memory-levels-done'), '2');
 });

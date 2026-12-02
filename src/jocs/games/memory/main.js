@@ -1,18 +1,14 @@
 // Composition root: builds the pieces and wires them to the page. The rules are game.js, the 3D board.js, the levels
-// figures.js, the sound audio.js; the page's life (keys, sound, errors, updates, GPU, boot) is Plassa's.
-import { LEVELS, pictureOf } from './figures.js';
+// figures.js, the sheets sheets.js, the sound audio.js; the page's life (keys, sound, errors, updates, GPU, boot) is Plassa's.
+import { LEVELS } from './figures.js';
 import { createGame, shuffled } from './game.js';
-import { store } from '#plassa/storage.js';
 import { mountMainSheets } from '../../main-sheets.js';
 import { setupGameInstall } from '../../install.js';
 import { createBoard } from './board.js';
-import { renderLevels, markDone, doneCount } from './levels.js';
-import { escutSvg } from '../../../ui/escuts.js';
-import { UAF_FLAME } from '../../../ui/uaf-logo.js';
-import { PESSIGOLLA_MARK } from '../../../ui/pessigolla-logo.js';
-import { TURBA_MARK, CALCOT_MARK } from '../../../ui/bou-valls-logos.js';
+import { markDone, doneCount } from './levels.js';
+import { renderHomeArt, createSheets } from './sheets.js';
 import { t, applyWords } from './i18n.js';
-import { unlock, musicOn, setMusicOn, watchAudio, SFX } from './audio.js';
+import { unlock, musicOn, setMusicOn, setPlayingAudio, watchAudio, SFX } from './audio.js';
 import { haptic } from '#plassa/haptics.js';
 import { guardGpu } from '#plassa/gpu-guard.js';
 import { lostGpu, GL_NAME } from '#plassa/quality.js';
@@ -27,44 +23,63 @@ import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { bootLines } from '#plassa/boot-lines.js';
 import { pageActive, onPageLeave } from '#plassa/page-leave.js';
 import { setupOrientation } from '#plassa/orientation.js';
-import { onNativeBack, exitGame } from '#plassa/native.js';
+import { onNativeBack, onAppInactive, exitGame } from '#plassa/native.js';
 import '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 
 const $ = id => document.getElementById(id);
 // the error card's words in the player's language, for the shared boot watchdog (Catalan until here)
-window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry'), webglTitle: t('fail.webglTitle'), webglText: t('fail.webglText') };
+window.__gameBootWords = {
+  title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry'),
+  webglTitle: t('fail.webglTitle'), webglText: t('fail.webglText'),
+};
 applyWords();
+renderHomeArt();
 const lines = bootLines($('boot-line')); // the boot screen's funny lines; it leaves at a line's end
-let board = null, game = null, buttons = [], booted = false;
-errors.context(() => ({ game: 'memory', level: run ? (run.free ? `free-${run.free}` : LEVELS[run.i].id) : 'none', booted, gl: GL_NAME }));
-let run = null;
+let board = null, game = null, buttons = [], booted = false, gpuLost = false;
+let run = null, missing = null;
+errors.context(() => ({
+  game: 'memory',
+  level: run ? (run.free ? `free-${run.free}` : LEVELS[run.i].id) : 'none',
+  booted, gl: GL_NAME,
+}));
 
-$('row').innerHTML = LEVELS[1].figures.slice(0, 5).map(x => `<img src="${pictureOf(x)}" alt="">`).join('');
-// the entities whose figures the cards show, each with the mark the main game credits it with; proper names, never translated
-$('entity-row').innerHTML = [[escutSvg('valls'), 'Ajuntament de Valls'], [UAF_FLAME, 'Unió Anelles de la Flama'], // i18n-ok: proper names
-  [PESSIGOLLA_MARK, 'La Pessigolla'], [TURBA_MARK, 'La Turba'], [CALCOT_MARK, 'El Calçot']] // i18n-ok: proper names
-  .map(([mark, name]) => `<span class="entity">${mark}<span>${name}</span></span>`).join('');
 const room = () => $('area').getBoundingClientRect();
+const clearButtons = () => { for (const b of buttons) b.remove(); buttons = []; };
+
+const sheets = createSheets({
+  onBare() {
+    run = null; game = null; missing = null;
+    clearButtons();
+    setPlayingAudio(false);
+    board?.clear();
+  },
+  onPlayLevel: (i, free, from) => play(i, free, from),
+});
+sheets.setPlayInert(true);
 
 function paint() {
+  if (!game) return;
   const n = game.moves;
   $('moves-line').textContent = t('moves.count', { n, count: n });
   game.cards.forEach((c, i) => {
     buttons[i].setAttribute('aria-label', c.up ? c.figure.name : t('card.down', { n: i + 1 }));
-    buttons[i].setAttribute('aria-disabled', c.up);
+    buttons[i].setAttribute('aria-disabled', String(c.up));
   });
 }
 
 function layout() {
-  if (!game) return;
+  if (!game || !board) { board?.resize(); return; }
   board.layout(room()).forEach((r, i) => {
-    Object.assign(buttons[i].style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
+    Object.assign(buttons[i].style, {
+      left: `${r.left}px`, top: `${r.top}px`,
+      width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px`,
+    });
   });
 }
 
 // A miss on show (its two cards up): a tap on another card hides it at once and counts, no waiting out its pause
-let missing = null;
 function hideMiss() {
+  if (!missing || !game) return;
   const { a, b } = missing;
   missing = null;
   game.hide();
@@ -75,7 +90,7 @@ function hideMiss() {
 const covered = () => !pageActive() || document.body.classList.contains('wrong-orient');
 
 async function turn(i) {
-  if (!run || !$('next-menu').hidden || covered()) return;
+  if (!run || gpuLost || $('page').inert || !$('next-menu').hidden || !$('quit-menu').hidden || covered()) return;
   const mine = run, deck = game;
   if (missing && !game.cards[i].up) hideMiss();
   const res = game.flip(i);
@@ -84,6 +99,8 @@ async function turn(i) {
   SFX.flip();
   paint();
   $('live').textContent = res.card.figure.name;
+  // Persist completion immediately when rules declare the win, so backing out mid-animation never loses the level.
+  if (res.type === 'match' && res.won && !mine.free) markDone(mine.i);
   await board.flip(i, true);
   if (run !== mine || game !== deck) return;
   if (res.type === 'match') {
@@ -102,19 +119,20 @@ async function turn(i) {
 }
 
 // a level's cards: its own count (the last level's is fixed, the same on every screen), the figures drawn at random
-async function deal() {
-  const level = run.free ? LEVELS.at(-1) : LEVELS[run.i];
-  const pairs = (run.free || level.cards || level.figures.length * 2) / 2;
+async function deal(mine) {
+  const level = mine.free ? LEVELS.at(-1) : LEVELS[mine.i];
+  const pairs = (mine.free || level.cards || level.figures.length * 2) / 2;
   const figures = shuffled(level.figures).slice(0, pairs);
   const next = createGame(figures);
-  await board.setLevel(figures, next.cards.length); // rejects if a picture can't load
-  game = next; missing = null; // a miss left on the last table (a quit mid-pause) is not this one's
-  for (const b of buttons) b.remove();
+  const loaded = await board.setLevel(figures, next.cards.length); // rejects if a picture can't load
+  if (!loaded || run !== mine) return;
+  game = next; missing = null;
+  clearButtons();
   buttons = game.cards.map((_, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'card-btn';
     b.addEventListener('click', () => turn(i));
-    const glow = on => board.hover(i, on && !game.cards[i].up);
+    const glow = on => { if (game?.cards[i]) board.hover(i, on && !game.cards[i].up); };
     b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') glow(true); });
     b.addEventListener('pointerleave', () => glow(false));
     b.addEventListener('focus', () => { if (b.matches(':focus-visible')) glow(true); });
@@ -122,121 +140,76 @@ async function deal() {
     $('page').append(b);
     return b;
   });
-  $('hud').inert = false;
   layout();
   paint();
-  board.deal(game);
+  await board.deal(game);
 }
 
+const backLabelFor = from => (from === 'levels' ? t('hud.back') : from === 'free' ? t('home.free') : t('back.home'));
+
 async function play(i, free = 0, from = 'home') {
-  const mine = run = { i, free, from };
-  for (const id of COVERS) $(id).hidden = true;
-  const level = LEVELS[i];
+  const idx = Number.isInteger(i) ? Math.max(0, Math.min(i, LEVELS.length - 1)) : 0;
+  const level = LEVELS[idx];
+  const mine = run = { i: idx, free, from };
+  setPlayingAudio(true);
+  sheets.hideCovers();
+  sheets.setPlayInert(true);
+  $('hud-back').setAttribute('aria-label', backLabelFor(from));
   $('next-num').hidden = !!mine.free; // a Sorpresa is no level of the 8
-  $('next-num').textContent = t('next.num', { n: i + 1, total: LEVELS.length });
+  $('next-num').textContent = t('next.num', { n: idx + 1, total: LEVELS.length });
   $('next-name').textContent = $('level-name').textContent = mine.free ? t('free.name') : t(`level.${level.id}`);
   $('next-cards').textContent = t('next.cards', { n: mine.free || (level.cards ?? level.figures.length * 2) });
   $('next-menu').hidden = false;
   try {
-    await Promise.all([deal(), new Promise(go => setTimeout(go, 1400))]); // not board.wait: setLevel drops the board's pending moves
+    await Promise.all([deal(mine), new Promise(go => setTimeout(go, 1400))]); // wait for cards to land and title hold
   } catch (err) {
     errors.capture(err, { game: 'memory', where: 'level', level: level.id }); // a picture that would not load
-    if (run === mine) { run = null; $('next-menu').hidden = true; toHome(); $('pitch').textContent = t('fail.level'); }
+    if (run === mine) { $('next-menu').hidden = true; sheets.toHome(); $('pitch').textContent = t('fail.level'); }
     return;
   }
   if (run !== mine) return; // left meanwhile
   $('next-menu').hidden = true;
+  if (!gpuLost) sheets.setPlayInert(false);
 }
 
 async function levelDone() {
   board.finale();
   SFX.win();
   haptic('big');
-  if (!run.free) markDone(run.i);
   const mine = run;
   await board.wait(1300);
   if (run !== mine) return;
-  if (run.free) freeSheet();
-  else levelSheet();
+  run = null;
+  setPlayingAudio(false);
+  if (mine.free) sheets.freeSheet(mine.free);
+  else sheets.levelSheet(mine.i);
 }
 
-// A level played alone, done: explicit next level or back to the levels (after the 8th, back home)
-let doneAt = 0;
-function levelSheet() {
-  doneAt = run.i;
-  run = null;
-  const allDone = doneAt + 1 >= LEVELS.length;
-  $('done-title').textContent = allDone ? t('done.all', { total: LEVELS.length }) : t('done.title');
-  $('next-level').hidden = allDone;
-  if (!allDone) $('next-level').textContent = t('play.level', { n: doneAt + 2 });
-  $('to-levels').classList.toggle('btn-primary', allDone);
-  $('to-levels').textContent = allDone ? t('back.home') : t('home.levels');
-  $('done-menu').hidden = false;
-  (allDone ? $('to-levels') : $('next-level')).focus({ focusVisible: false });
-}
+const playFree = n => play(0, +n, 'free');
 
-// A Sorpresa done: another round of the same size with fresh figures, or back home
-function freeSheet() {
-  const n = run.free;
-  run = null;
-  $('free-next').dataset.cards = n;
-  $('free-next').textContent = t('free.again', { n });
-  $('free-menu').hidden = false;
-  $('free-next').focus({ focusVisible: false });
-}
-const playFree = n => { store.set('memory-free-cards', n); play(0, +n, 'free'); };
-
-const COVERS = ['home', 'free-pick-menu', 'levels-menu', 'done-menu', 'free-menu', 'quit-menu'];
-// a screen over the bare table: no cards, no HUD behind it
-function bare(id) {
-  run = null;
-  board.clear();
-  $('hud').inert = true;
-  for (const c of COVERS) $(c).hidden = c !== id;
-}
-function syncHome() {
+$('play').addEventListener('click', () => {
   const done = doneCount();
-  $('play-label').textContent = done > 0 && done < LEVELS.length ? t('play.level', { n: done + 1 }) : t('play');
-}
-function toHome() {
-  syncHome();
-  bare('home');
-  $('play').focus({ focusVisible: false });
-}
-function showFreePick() {
-  bare('free-pick-menu');
-  document.querySelector('#free-pick-menu .pick-num').focus({ focusVisible: false });
-}
-function showLevels() {
-  bare('levels-menu');
-  renderLevels($('level-grid'), i => play(i, 0, 'levels')).focus({ focusVisible: false });
-}
-function leaveTo(where) {
-  if (where === 'levels') showLevels();
-  else if (where === 'free') showFreePick();
-  else toHome();
-}
-$('play').addEventListener('click', () => { const done = doneCount(); play(done < LEVELS.length ? done : LEVELS.length - 1, 0, 'home'); });
-$('home-free').addEventListener('click', showFreePick);
-$('home-levels').addEventListener('click', showLevels);
-$('free-pick-back').addEventListener('click', toHome);
-$('levels-back').addEventListener('click', toHome);
-$('next-level').addEventListener('click', () => play(doneAt + 1, 0, 'levels'));
-$('to-levels').addEventListener('click', () => { if (doneAt + 1 >= LEVELS.length) toHome(); else showLevels(); });
+  play(done < LEVELS.length ? done : LEVELS.length - 1, 0, 'home');
+});
+$('home-free').addEventListener('click', sheets.showFreePick);
+$('home-levels').addEventListener('click', sheets.showLevels);
+$('free-pick-back').addEventListener('click', sheets.toHome);
+$('levels-back').addEventListener('click', sheets.toHome);
+$('next-level').addEventListener('click', () => play(sheets.doneAt + 1, 0, 'levels'));
+$('to-levels').addEventListener('click', () => (sheets.doneAt + 1 >= LEVELS.length ? sheets.toHome() : sheets.showLevels()));
 // ‹ with cards already turned and pairs left: ask first, a tap by mistake must not lose a game half played
 const midGame = () => !!run && !!game && game.moves > 0 && game.pairs < game.total;
 function leave() {
-  if (!midGame()) return leaveTo(run?.from);
-  $('quit-menu').hidden = false;
-  $('quit-stay').focus({ focusVisible: false });
+  if (!midGame()) return sheets.leaveTo(run?.from);
+  sheets.openQuit();
 }
 $('hud-back').addEventListener('click', leave);
-$('quit-stay').addEventListener('click', () => { $('quit-menu').hidden = true; });
-$('quit-go').addEventListener('click', () => leaveTo(run?.from));
+$('quit-stay').addEventListener('click', sheets.closeQuit);
+$('quit-go').addEventListener('click', () => sheets.leaveTo(run?.from));
 // Sorpresa's three size tiles and its end sheet's replay: fresh figures at that size
 for (const b of document.querySelectorAll('.pick-num')) b.addEventListener('click', () => playFree(b.dataset.cards));
 $('free-next').addEventListener('click', () => playFree($('free-next').dataset.cards));
-$('free-back').addEventListener('click', toHome);
+$('free-back').addEventListener('click', sheets.toHome);
 // the way back replaces this page (location.replace, the app's launcher: native.js); still a real link for a new tab
 $('back').addEventListener('click', e => {
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -244,38 +217,40 @@ $('back').addEventListener('click', e => {
   exitGame($('back').href);
 });
 const musicBtns = document.querySelectorAll('.music-btn'); // the HUD's, the home's and the pickers'
-const syncMusicBtn = () => { for (const b of musicBtns) { b.setAttribute('aria-pressed', musicOn()); b.querySelector('.music-off').toggleAttribute('hidden', musicOn()); } };
+const syncMusicBtn = () => {
+  for (const b of musicBtns) {
+    b.setAttribute('aria-pressed', String(musicOn()));
+    b.querySelector('.music-off').toggleAttribute('hidden', musicOn());
+  }
+};
 for (const b of musicBtns) b.addEventListener('click', () => { setMusicOn(!musicOn()); syncMusicBtn(); });
 syncMusicBtn();
 
 const back = () => {
   if (document.querySelector('dialog[open]') || !$('next-menu').hidden) return;
-  if (!$('quit-menu').hidden) $('quit-menu').hidden = true; // Escape on the question: stay
-  else if (!$('free-pick-menu').hidden || !$('levels-menu').hidden) toHome();
+  if (!$('quit-menu').hidden) sheets.closeQuit(); // Escape on the question: stay
+  else if (!$('free-pick-menu').hidden || !$('levels-menu').hidden) sheets.toHome();
   else if (run) leave();
-  else if (!$('done-menu').hidden) (doneAt + 1 >= LEVELS.length ? toHome() : showLevels());
-  else if (!$('free-menu').hidden) toHome();
+  else if (!$('done-menu').hidden) (sheets.doneAt + 1 >= LEVELS.length ? sheets.toHome() : sheets.showLevels());
+  else if (!$('free-menu').hidden) sheets.toHome();
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
-// Android's back button in the app: as Escape, and from the levels with no game on to the games menu
-onNativeBack(() => { const dialog = [...document.querySelectorAll('dialog[open]')].pop(); if (dialog) dialog.close(); else if (!$('home').hidden) exitGame('/jocs/index.html'); else back(); });
+// Android's back button in the app (native.js handles open <dialog> first): as Escape, or exit from home
+onNativeBack(() => (!$('home').hidden ? exitGame('/jocs/index.html') : back()));
 closeOnBackdrop(back);
 setupSheetKeys({ top: () => [...document.querySelectorAll('.cover:not([hidden]):not(#boot), dialog[open]')].pop() ?? null });
 stopDoubleTapZoom(); // turning cards is quick taps: an iPhone would zoom
 onEveryGesture(unlock); // the first tap the browser counts starts the music
 setUiSound(SFX.ui);
 soundOnPress();
-setupOrientation(() => {});
+setupOrientation(() => { if (missing) hideMiss(); });
 // no clock to stop: a miss left showing turns back, so the table is clean on coming back (taps wait while covered)
-onPageLeave(() => { if (missing) hideMiss(); });
-setInterval(() => watchAudio(performance.now()), 250); // a clock standing still (page-audio.js); no frame loop to hang it on
-// a newer deploy reloads the page, never in the middle of a game
-watchUpdates(() => !run);
-guardGpu([$('scene')], {
-  lost: () => { errors.report('webgl-context-lost', { game: 'memory' }); lostGpu(); },
-  restored: () => board?.draw(),
-  dead: () => { errors.report('webgl-not-restored', { game: 'memory' }); window.__gameFail?.(t('lost.title'), t('lost.text'), 'webgl-not-restored'); },
-});
+const cleanMiss = () => { if (missing) hideMiss(); };
+onPageLeave(cleanMiss);
+onAppInactive(cleanMiss);
+setInterval(() => { if (pageActive()) watchAudio(performance.now()); }, 250);
+// a newer deploy reloads the page only on the settled home with no open sheet/dialog
+watchUpdates(() => !run && sheets.isHomeQuiet());
 // Inspect a deal or open a level on the dev server.
 if (import.meta.env.DEV) window.__memory = { get game() { return game; }, get run() { return run; }, from: i => play(i) };
 
@@ -283,17 +258,31 @@ if (import.meta.env.DEV) window.__memory = { get game() { return game; }, get ru
 mountMainSheets();
 setupGameInstall('menu-install');
 board = await createBoard($('scene')); // no WebGL: the base's card is up (gpu-guard.js rendererOrCard)
+// Registered after WebGLRenderer so Three.js clears _isContextLost before our restored redraw runs.
+guardGpu([$('scene')], {
+  lost: () => { gpuLost = true; sheets.setPlayInert(true); errors.report('webgl-context-lost', { game: 'memory' }); lostGpu(); },
+  restored: () => {
+    gpuLost = false;
+    if (run && $('next-menu').hidden && $('quit-menu').hidden) sheets.setPlayInert(false);
+    requestAnimationFrame(() => board?.draw());
+  },
+  dead: () => { errors.report('webgl-not-restored', { game: 'memory' }); window.__gameFail?.(t('lost.title'), t('lost.text'), 'webgl-not-restored'); },
+});
 addEventListener('resize', layout);
 await board.warm();
 await document.fonts.ready;
+await sheets.warm();
 await lines.finished();
 booted = true;
-syncHome();
+sheets.syncHome();
 for (const id of ['play', 'home-free', 'home-levels']) $(id).disabled = false;
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
   // the tap the music needs (tap-start.js), as Pop's: the title and the five figures big; the row fades, the title glides home
-  waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'), art: $('row'), title: document.querySelector('.memory-title') });
+  waitForTap({
+    label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'),
+    art: $('row'), title: document.querySelector('.memory-title'),
+  });
   setTimeout(() => { $('boot').hidden = true; }, 400); // kept, still: the error card comes up in it
 });

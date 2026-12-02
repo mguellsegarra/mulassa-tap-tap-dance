@@ -11,7 +11,8 @@ import { errors, errorName } from '#plassa/errors.js';
 
 musicPref.adopt('bestiari-sound'); // Memory's own key from before Plassa ('on' / 'off', the same words)
 const MUTE_URL = new URLSearchParams(location.search).has('mute'); // ?mute: silent for this visit, the saved choice stays
-let on = !MUTE_URL && musicPref.get(), ctx = null, out = null, life = null, loop = null, broken = false;
+let on = !MUTE_URL && musicPref.get(), playing = false, ctx = null, out = null, life = null, loop = null, broken = false;
+const hearing = () => on || playing;
 
 function audio() {
   if (ctx) return true;
@@ -24,7 +25,7 @@ function audio() {
     const music = ctx.createGain();
     music.gain.value = .25; // well under the cards' sounds, as Lane's under her steps (the owner, 1 Dec 2026)
     music.connect(out);
-    life = createPageAudio(ctx, out, { hearing: () => true }); // the effects sound with the music off too
+    life = createPageAudio(ctx, out, { hearing }); // 'ambient' on idle menus with music off so iOS never pauses other apps
     loop = createMenuMusic(ctx, music, { url, loop: loopAt });
     return true;
   } catch (e) {
@@ -37,15 +38,22 @@ function audio() {
 }
 
 export const musicOn = () => on;
-// inside the ♪ tap: the loop starts or fades out; the context keeps running for the effects
+// active play keeps the context awake for card SFX even when music is off; leaving to menus with music off hushes it
+export function setPlayingAudio(active) {
+  playing = active;
+  if (active && audio()) life.wake();
+  else if (!hearing()) life?.hush();
+}
+// inside the ♪ tap: the loop starts or fades out; if idle with music off, hush so iOS yields playback
 export function setMusicOn(v) {
   on = v;
   if (!MUTE_URL) musicPref.set(v);
   if (!audio()) return;
-  if (v) { loop.play(); life.wake(); } else loop.stop();
+  if (v) { loop.play(); life.wake(); } else { loop.stop(); if (!hearing()) life.hush(); }
 }
 // every tap or key (gesture.js): the first one the browser counts starts the loop
 export function unlock() {
+  if (!hearing() && !ctx) return;
   if (!audio()) return;
   life.gesture();
   if (on) { loop.play(); life.wake(); }

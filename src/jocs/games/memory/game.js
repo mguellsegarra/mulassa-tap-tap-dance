@@ -6,7 +6,7 @@ export function shuffled(items, rng = Math.random) {
 }
 
 export function createGame(figures, rng) {
-  const cards = shuffled([...figures, ...figures], rng).map(figure => ({ figure, up: false, matched: false }));
+  const cards = shuffled([...figures, ...figures], rng).map(figure => ({ figure, up: false }));
   const game = { cards, moves: 0, pairs: 0, total: figures.length, open: [],
     // null: this card can't be turned now. A miss stays open until hide(), so the player can see both.
     flip(i) {
@@ -18,7 +18,6 @@ export function createGame(figures, rng) {
       game.moves++;
       const [a, b] = game.open;
       if (cards[a].figure !== cards[b].figure) return { type: 'miss', card, a, b };
-      cards[a].matched = cards[b].matched = true;
       game.open = [];
       game.pairs++;
       return { type: 'match', card, a, b, won: game.pairs === game.total };

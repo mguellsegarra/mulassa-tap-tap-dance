@@ -244,9 +244,6 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
   her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
   the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
-- Lane's Àlbum de topades: `games/lane/found.js` (the figures she has crashed into, on the device; no DOM) and
-  `found-sheet.js` (its sheet and the home's button); Valls's own people on the road, `games/lane/vallencs.js`, come by
-  `rules.js` `EGGS`. `tools/jocs/lane-thumbs.mjs` draws the album's tiles to `public/jocs/lane/found/` from the road's models.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
   - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its

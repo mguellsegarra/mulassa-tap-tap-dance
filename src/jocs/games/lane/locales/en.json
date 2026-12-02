@@ -64,13 +64,5 @@
   "end.hitBy": "You bumped into",
   "end.newRecord": "Personal best",
   "home.credits": "Figures from",
-  "found.title": "Crash Album",
-  "found.group.nans": "Nans de la Ciutat",
-  "found.group.gegants": "Gegantons & Gegants",
-  "found.group.rare": "Rare",
-  "found.group.epic": "Epic",
-  "found.from": "From {m} m",
-  "found.secret": "Secret figure",
-  "found.new": "New sticker! · {n}/{total}",
   "figure.exalcalde": "Valls’ ex-mayor"
 }

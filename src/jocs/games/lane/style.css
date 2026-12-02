@@ -59,34 +59,6 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .ios-bubble:has(~ .sheet-edge) { translate: 0 -6px; } /* the install steps' bubble points at Safari's bar from above the strip */
 @media (display-mode: browser) {
   .ready .edge-scene, .sheet-edge { display: block; }
-  .ready:has(:is(#pause-menu, #end-menu:not(.shot), #board-menu, #card-menu, #found-menu):not([hidden])) .edge-scene { display: none; }
-  .ready:has(:is(#pause-menu, #end-menu:not(.shot), #board-menu, #card-menu, #found-menu):not([hidden])) .edge-dim { display: block; }
+  .ready:has(:is(#pause-menu, #end-menu:not(.shot), #board-menu, #card-menu):not([hidden])) .edge-scene { display: none; }
+  .ready:has(:is(#pause-menu, #end-menu:not(.shot), #board-menu, #card-menu):not([hidden])) .edge-dim { display: block; }
 }
-/* What she has crashed into (found-sheet.js, owner 2 Dec 2026). A first crash into one: gold, not red, and its line on the end
-   sheet a button to the collection */
-#flash.found { background: #ffc23d; }
-.found-new { min-height: 32px; padding: 0 14px; border-color: #ffc23d; color: #ffd27a; font-size: 16px; }
-/* the home: Rànquing and the collection side by side under Juga; without the board, the collection alone */
-.menu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
-@media (max-width: 359px) { #menu-best .podium { display: none; } #menu-found { padding-inline: 12px; } } /* 320 px: «Rànquing» keeps its word, not its icon */
-.menu-row > [hidden] { display: none; }
-.menu-row .btn-big { padding-inline: 12px; white-space: nowrap; } /* both on one line at 320 px */
-#menu-found { width: auto; padding-inline: 18px; }
-#menu-found:only-child, #menu-best[hidden] + #menu-found { grid-column: 1 / -1; }
-/* the collection: one sheet as high as the board's, its groups scrolling inside, three tiles a row (four from a tablet) */
-#found-menu .found-sheet { height: min(640px, 100%); }
-.found-sheet h2 { margin: 0; font-size: min(30px, 7.6vw); white-space: nowrap; } /* «Àlbum de topades 18/20» on one line at 320 px */
-.found-sheet h2 .count, .found-group h3 .count { color: var(--accent); font-variant-numeric: tabular-nums; }
-.found-list { min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; }
-.found-group + .found-group { margin-top: 16px; }
-.found-group h3 { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 16px; color: var(--button-text); }
-.found-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 700px) { .found-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.found-tile { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 1.5px solid #fff3d61f; border-radius: 12px; background: #1d2027; text-align: center; }
-.found-tile img, .found-q { width: 72px; height: 72px; }
-.found-tile:not(.on) img { opacity: .55; }
-.found-tile.epic { border-color: #ffc23d66; }
-.found-q { display: grid; place-items: center; font: 800 44px/1 'Baloo 2', system-ui, sans-serif; color: #ffc23d; }
-.found-name { font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--button-text); }
-.found-tile:not(.on) .found-name { color: var(--muted); }
-.found-sub { font-size: 12px; line-height: 1.3; color: var(--muted); text-wrap: balance; }

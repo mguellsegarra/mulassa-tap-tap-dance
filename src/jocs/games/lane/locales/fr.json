@@ -64,13 +64,5 @@
   "end.hitBy": "Tu as heurté",
   "end.newRecord": "Record personnel",
   "home.credits": "Figures de",
-  "found.title": "Album des chocs",
-  "found.group.nans": "Nans de la Ciutat",
-  "found.group.gegants": "Gegantons et Gegants",
-  "found.group.rare": "Rares",
-  "found.group.epic": "Épiques",
-  "found.from": "Dès {m} m",
-  "found.secret": "Figure secrète",
-  "found.new": "Vignette gagnée ! · {n}/{total}",
   "figure.exalcalde": "Ex-maire de Valls"
 }

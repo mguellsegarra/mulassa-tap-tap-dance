@@ -7,7 +7,6 @@ import { solid } from './solid.js';
 import { nan, NANS } from './nans.js';
 import { buildFigure } from '../../../scene/representation/models.js';
 import { BUMPS } from './bumps.js';
-import { VALLENCS } from './vallencs.js';
 import { LANES } from './rules.js';
 import { mulaRig, poseMula, MULA_POSES } from '../../figures/rigs.js';
 import { bouRig } from '../../figures/bou.js';
@@ -38,6 +37,19 @@ function alcaldessa() {
   return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
 }
 
+// The second epic (owner, 2 Dec 2026): Valls's former mayor, named only so (locales figure.exalcalde). Tall and broad, white
+// hair swept back with volume, a short full white beard, a navy jacket with a pin on its lapel over an open white shirt;
+// he walks the road waving, as she does.
+function exalcalde() {
+  const p = buildFigure({ id: 'lane-exalcalde', meta: { gender: 'home' }, age: 'adult', build: 'ample', height: 1.06, skin: '#ecc0a0', beard: true,
+    hair: { style: 'curt', colour: '#f1efea' }, top: { kind: 'jaqueta', colour: '#1f2a48', inner: '#fbfbf8' }, bottom: { kind: 'pantalons', colour: '#1f2a48' } });
+  const k = p.spec.headK, extra = new Vox();
+  extra.box(0, .6 + .38 * k, -.02 * k, .34 * k, .07 * k, .3 * k, '#f1efea', 0).box(0, .6 + .43 * k, -.08 * k, .28 * k, .05 * k, .2 * k, '#f1efea', 0); // the hair's volume
+  extra.box(.13, .47, p.spec.torsoD / 2 + .006, .035, .035, .012, '#c8102e', 0); // the pin on his lapel
+  p.torso.add(solid(extra));
+  return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
+}
+
 // sized to her, the game's measure (~2.3 m to her ears), each kind a clear step under or over her: the Gegants ~3.2 m, the
 // Gegantons ~2.4 m, a Nan ~1.6 m (the Arlequí's hat over it); the giants' pair spans two lanes (rules.js LANES)
 const GEGANTS = .64; // the Gegants' size
@@ -47,12 +59,11 @@ const sized = (build, k) => () => { const v = build(); v.g.scale.multiplyScalar(
 export const NAMES = { // i18n-ok: figure names, the same in every language
   alcalde: 'Alcalde', arlequi: 'Arlequí', armats: 'Armat', 'barret-verd': 'Barret Verd', catala: 'Català', // i18n-ok: figure names
   'dona-ullet': "Dona de l'Ullet", jaia: 'Jaia', 'noia-maca': 'Noia Maca', regidors: 'Regidor', sabater: 'Sabater', // i18n-ok: figure names
-  alcaldessa: "L'Alcaldessa de Valls", oller: 'Narcís Oller', xat: 'Xat de Benaiges', gerhard: 'Robert Gerhard', // i18n-ok: names
-  gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
+  alcaldessa: "L'Alcaldessa de Valls", gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
 };
 export const BUILD = {
   ...Object.fromEntries(Object.keys(NANS).map(id => [id, sized(() => nan(id), .6)])), // a Nan: a man and his big head, under her ears
-  alcaldessa, ...VALLENCS,
+  alcaldessa, exalcalde,
   gegants: sized(() => gegants(LANES[2] / 2 / GEGANTS), GEGANTS), gegant: sized(ALONE.gegant, GEGANTS), geganta: sized(ALONE.geganta, GEGANTS),
   lladrefaves: sized(ALONE.lladrefaves, .62), gegantona: sized(ALONE.gegantona, .66), ...BUMPS, // the Gegantons, both the same height
 };

@@ -64,13 +64,5 @@
   "end.hitBy": "Has chocado con",
   "end.newRecord": "Mejor marca personal",
   "home.credits": "Figuras de",
-  "found.title": "Álbum de choques",
-  "found.group.nans": "Nans de la Ciutat",
-  "found.group.gegants": "Gegantons y Gegants",
-  "found.group.rare": "Raras",
-  "found.group.epic": "Épicas",
-  "found.from": "Desde {m} m",
-  "found.secret": "Figura secreta",
-  "found.new": "¡Cromo nuevo! · {n}/{total}",
   "figure.exalcalde": "Exalcalde de Valls"
 }

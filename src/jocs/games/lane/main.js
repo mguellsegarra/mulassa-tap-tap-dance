@@ -7,7 +7,6 @@ import { NAMES, LAND_S, createRunners } from './figures.js';
 import { createRoad, shadow } from './road.js';
 import { framing, easeTo, fader } from './culprit.js';
 import { showCredits } from './credits.js';
-import { setupFoundSheet } from './found-sheet.js';
 import { LANES, PLAYER_AT } from './rules.js';
 import { createRun, TICKS_PER_S } from './run.js';
 import { setupAccount, settings, RANKING } from './account.js';
@@ -53,7 +52,6 @@ const best = deviceBest('jocs.lane.best');
 // the public board and ⚙ (account.js); played elsewhere, this device's best follows the board's. The dev bot's runs never go.
 const rankingUI = setupAccount({ t, raiseBest: n => best.raiseBest(n) });
 const road = createRoad(scene); // what stands on the road (road.js)
-const foundUI = setupFoundSheet({ name: k => NAMES[k] ?? t(`figure.${k}`), t }); // the Àlbum de topades: what she has crashed into
 
 // menu: the road stands still behind the home · run · crashed: the hit plays out · over: the end sheet · paused
 let jolt = 0; // the camera's jolt over a speed bump, 1 → 0
@@ -105,7 +103,6 @@ function crash(thing) {
   SFX.crash(LAND_S, mula.voice);
   music.crash();
   haptic('miss');
-  $('flash').classList.toggle('found', !bot && foundUI.crashed(thing.kind)); // a first one lights it gold
   $('flash').classList.add('on');
   setTimeout(() => $('flash').classList.remove('on'), 260);
 }
@@ -114,7 +111,8 @@ function finish() {
   music.stop(); // time's up; after a hit it has already broken off
   const m = run.metres, raised = best.raiseBest(m), hit = culprit && road.get(culprit);
   $('end-menu').classList.toggle('shot', !!hit);
-  foundUI.endHead(hit && culprit.kind); // what she hit, «Has xocat contra» (or a first's line) over its name, as Pop's culprit
+  $('end-hit').hidden = !hit;
+  $('end-title').textContent = hit ? NAMES[culprit.kind] ?? t(`figure.${culprit.kind}`) : t('end.title'); // «Has xocat contra» over the name, as Pop's culprit
   $('end-score').textContent = t('end.metres', { m });
   $('end-sub').textContent = raised ? t('end.newRecord') : t('end.best', { m: best.best() });
   $('end-sub').classList.toggle('record', raised);
@@ -175,7 +173,7 @@ canvas.addEventListener('pointerup', e => {
 });
 canvas.addEventListener('pointercancel', () => { pointer = null; });
 // Escape, or a tap on a cover's backdrop (backdrop.js): a board or a card closes, a run pauses, a pause resumes
-const back = () => { if (foundUI.escape() || rankingUI.escape()) return; if (mode === 'paused') resume(); else pause(); };
+const back = () => { if (rankingUI.escape()) return; if (mode === 'paused') resume(); else pause(); };
 addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move(-1);
   else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(1);

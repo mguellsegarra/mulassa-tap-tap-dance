@@ -22,14 +22,11 @@ export const speedAt = t => Math.min(MAX, TOP - (TOP - 14) * (1 - Math.min(1, t 
 export const KINDS = ['alcalde', 'arlequi', 'armats', 'barret-verd', 'catala', 'dona-ullet', 'jaia', 'noia-maca', 'regidors', 'sabater'];
 const GIANTS = ['gegant', 'geganta', 'lladrefaves', 'gegantona'], PAIRS = [['gegant', 'geganta'], ['lladrefaves', 'gegantona']];
 export const GEGANTONS_FROM = 200, GEGANTS_FROM = 500; // metres at which they enter
-// Valls's own people (owner, 1 and 2 Dec 2026; vallencs.js): far on, now and then a Nan's place is one of theirs, each its own
-// dice and rest, never two close (EGG_GAP); the Alcaldessa first. `secret`: an epic, a «?» in the collection (found.js) until hit.
+// The epics (owner, 1 and 2 Dec 2026; figures.js): far on, now and then a Nan's place is one of them, each its own dice and
+// rest, never two close (EGG_GAP); the Alcaldessa first. Only a crash says who they are (the end sheet's name).
 export const EGGS = [
-  { kind: 'alcaldessa', from: 1500, share: .07, rest: 1200, secret: true },
-  { kind: 'gerhard', from: 600, share: .04, rest: 1000 },
-  { kind: 'exalcalde', from: 1000, share: .05, rest: 1200, secret: true },
-  { kind: 'oller', from: 2000, share: .05, rest: 1500, secret: true },
-  { kind: 'xat', from: 2500, share: .05, rest: 1500, secret: true },
+  { kind: 'alcaldessa', from: 1500, share: .07, rest: 1200 },
+  { kind: 'exalcalde', from: 1000, share: .05, rest: 1200 },
 ];
 export const EGG = 'alcaldessa', EGG_GAP = 250;
 // A sewer cover badly put back (owner, 2 Dec 2026): one lane, lying still; it trips her (a bump), never kills: hard to see at the

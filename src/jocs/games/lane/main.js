@@ -7,7 +7,8 @@ import { NAMES, LAND_S, createRunners } from './figures.js';
 import { createRoad, shadow } from './road.js';
 import { framing, easeTo, fader } from './culprit.js';
 import { showCredits } from './credits.js';
-import { LANES, PLAYER_AT, KINDS, EGG } from './rules.js';
+import { setupFoundSheet } from './found-sheet.js';
+import { LANES, PLAYER_AT } from './rules.js';
 import { createRun, TICKS_PER_S } from './run.js';
 import { setupAccount, settings, RANKING } from './account.js';
 import { SFX, music, unlock, wake, audioPage, watchAudio } from './sound.js';
@@ -32,7 +33,6 @@ import '#plassa/focus.js';
 
 // dev: ?autoplay runs by herself (autoplay.js), loaded only then
 const bot = import.meta.env.DEV && new URLSearchParams(location.search).has('autoplay') ? await import('./autoplay.js') : null;
-const ALL_EGG = import.meta.env.DEV && new URLSearchParams(location.search).has('alcaldessa'); // dev: every Nan is the Alcaldessa
 
 const $ = id => document.getElementById(id);
 window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry'), webglTitle: t('fail.webglTitle'), webglText: t('fail.webglText') };
@@ -53,6 +53,7 @@ const best = deviceBest('jocs.lane.best');
 // the public board and ⚙ (account.js); played elsewhere, this device's best follows the board's. The dev bot's runs never go.
 const rankingUI = setupAccount({ t, raiseBest: n => best.raiseBest(n) });
 const road = createRoad(scene); // what stands on the road (road.js)
+const foundUI = setupFoundSheet({ name: k => NAMES[k] ?? t(`figure.${k}`), t }); // the Àlbum de topades: what she has crashed into
 
 // menu: the road stands still behind the home · run · crashed: the hit plays out · over: the end sheet · paused
 let jolt = 0; // the camera's jolt over a speed bump, 1 → 0
@@ -91,10 +92,10 @@ function hud() {
 }
 // what the run says as its clock goes (run.js): a thing comes or goes, she hits one or goes over a bump, or time is up
 function happened(e) {
-  if (e.type === 'spawn') road.show(ALL_EGG && KINDS.includes(e.thing.kind) ? Object.assign(e.thing, { kind: EGG }) : e.thing);
+  if (e.type === 'spawn') road.show(e.thing);
   else if (e.type === 'gone') road.drop(e.thing);
   else if (e.type === 'hit') crash(e.thing);
-  else if (e.type === 'bump') { mula.switched(0); SFX.bump(e.thing.kind); haptic('tap'); jolt = 1; } // over a speed bump: a hop and a jolt
+  else if (e.type === 'bump') { mula.switched(0); SFX.bump(e.thing.kind); haptic('tap'); jolt = 1; } // over a speed bump or a cover: a hop and a jolt
   else if (e.type === 'time') finish();
 }
 function crash(thing) {
@@ -104,6 +105,7 @@ function crash(thing) {
   SFX.crash(LAND_S, mula.voice);
   music.crash();
   haptic('miss');
+  $('flash').classList.toggle('found', !bot && foundUI.crashed(thing.kind)); // a first one lights it gold
   $('flash').classList.add('on');
   setTimeout(() => $('flash').classList.remove('on'), 260);
 }
@@ -112,8 +114,7 @@ function finish() {
   music.stop(); // time's up; after a hit it has already broken off
   const m = run.metres, raised = best.raiseBest(m), hit = culprit && road.get(culprit);
   $('end-menu').classList.toggle('shot', !!hit);
-  $('end-hit').hidden = !hit;
-  $('end-title').textContent = hit ? NAMES[culprit.kind] : t('end.title'); // «Has xocat contra» over the name, as Pop's culprit
+  foundUI.endHead(hit && culprit.kind); // what she hit, «Has xocat contra» (or a first's line) over its name, as Pop's culprit
   $('end-score').textContent = t('end.metres', { m });
   $('end-sub').textContent = raised ? t('end.newRecord') : t('end.best', { m: best.best() });
   $('end-sub').classList.toggle('record', raised);
@@ -174,7 +175,7 @@ canvas.addEventListener('pointerup', e => {
 });
 canvas.addEventListener('pointercancel', () => { pointer = null; });
 // Escape, or a tap on a cover's backdrop (backdrop.js): a board or a card closes, a run pauses, a pause resumes
-const back = () => { if (rankingUI.escape()) return; if (mode === 'paused') resume(); else pause(); };
+const back = () => { if (foundUI.escape() || rankingUI.escape()) return; if (mode === 'paused') resume(); else pause(); };
 addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move(-1);
   else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(1);

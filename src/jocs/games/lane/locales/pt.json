@@ -63,5 +63,14 @@
   "settings.promptOff": "Desativado: não aparece ao terminar o jogo",
   "end.hitBy": "Chocaste com",
   "end.newRecord": "Melhor marca pessoal",
-  "home.credits": "Figuras de"
+  "home.credits": "Figuras de",
+  "found.title": "Álbum de choques",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons e Gegants",
+  "found.group.rare": "Raras",
+  "found.group.epic": "Épicas",
+  "found.from": "Desde {m} m",
+  "found.secret": "Figura secreta",
+  "found.new": "Cromo novo! · {n}/{total}",
+  "figure.exalcalde": "Ex-autarca de Valls"
 }

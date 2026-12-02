@@ -65,5 +65,14 @@
   "settings.promptOff": "Вимкнено: не з’являється після гри",
   "end.hitBy": "Зіткнення з",
   "end.newRecord": "Особистий рекорд",
-  "home.credits": "Фігури від"
+  "home.credits": "Фігури від",
+  "found.title": "Альбом зіткнень",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons і Gegants",
+  "found.group.rare": "Рідкісні",
+  "found.group.epic": "Епічні",
+  "found.from": "Від {m} м",
+  "found.secret": "Таємна фігура",
+  "found.new": "Нова наліпка! · {n}/{total}",
+  "figure.exalcalde": "Ексмер Valls"
 }

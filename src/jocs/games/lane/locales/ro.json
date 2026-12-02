@@ -64,5 +64,14 @@
   "settings.promptOff": "Dezactivată: nu apare după partidă",
   "end.hitBy": "Te-ai ciocnit de",
   "end.newRecord": "Record personal",
-  "home.credits": "Figuri de la"
+  "home.credits": "Figuri de la",
+  "found.title": "Albumul ciocnirilor",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons și Gegants",
+  "found.group.rare": "Rare",
+  "found.group.epic": "Epice",
+  "found.from": "De la {m} m",
+  "found.secret": "Figură secretă",
+  "found.new": "Abțibild nou! · {n}/{total}",
+  "figure.exalcalde": "Fost primar din Valls"
 }

@@ -63,5 +63,14 @@
   "settings.promptOff": "Desaktibatuta: ez da agertzen partida amaitzean",
   "end.hitBy": "Honekin talka egin duzu",
   "end.newRecord": "Marka pertsonala",
-  "home.credits": "Figurak"
+  "home.credits": "Figurak",
+  "found.title": "Talka-albuma",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons · Gegants",
+  "found.group.rare": "Arraroak",
+  "found.group.epic": "Epikoak",
+  "found.from": "{m} m-tik",
+  "found.secret": "Ezkutukoa",
+  "found.new": "Kromo berria! · {n}/{total}",
+  "figure.exalcalde": "Vallsko alkate ohia"
 }

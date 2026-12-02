@@ -63,5 +63,14 @@
   "settings.promptOff": "Aus: kein Hinweis nach dem Spiel",
   "end.hitBy": "Zusammenstoß mit",
   "end.newRecord": "Persönliche Bestmarke",
-  "home.credits": "Figuren von"
+  "home.credits": "Figuren von",
+  "found.title": "Crash-Album",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons & Gegants",
+  "found.group.rare": "Selten",
+  "found.group.epic": "Episch",
+  "found.from": "Ab {m} m",
+  "found.secret": "Geheim",
+  "found.new": "Neues Bild! · {n}/{total}",
+  "figure.exalcalde": "Valls’ Ex-Bgm."
 }

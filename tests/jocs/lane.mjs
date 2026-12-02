@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, speedAt, KINDS, KEEP, REACT, MOVE, PLAYER_AT, GEGANTONS_FROM, GEGANTS_FROM, EGG, EGG_FROM, EGG_REST } from '../../src/jocs/games/lane/rules.js';
+import { newRun, step, speedAt, KINDS, KEEP, REACT, MOVE, PLAYER_AT, GEGANTONS_FROM, GEGANTS_FROM } from '../../src/jocs/games/lane/rules.js';
+import { EGGS, EGG_GAP, CLAVAGUERA, CLAVAGUERA_FROM, CLAVAGUERA_REST, LANES } from '../../src/jocs/games/lane/rules.js';
 
 // a repeatable run: the same rows every time
 const seeded = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -21,7 +22,7 @@ test('the speed eases up to 40 m/s at 60 s, then creeps up to 48 and stays there
 // one thing alone on the road, straight at her: the bump events it gives as she runs over it
 function bumpsOver(kind) {
   const run = newRun(seeded(1));
-  run.things.push({ kind, lane: 1, wide: false, flat: true, d: 20 });
+  run.things.push({ kind, lane: 1, wide: false, flat: true, across: true, d: 20 });
   run.nextGap = Infinity; // no rows
   let bumps = 0;
   for (let i = 0; i < 300; i++) bumps += step(run, 1 / 100, 0).filter(e => e.type === 'bump').length;
@@ -56,7 +57,7 @@ function rows(seed, seconds) {
   for (let i = 0; i < seconds * 60; i++) {
     const things = step(run, 1 / 60, 99).filter(e => e.type === 'spawn').map(e => e.thing);
     const figures = things.filter(t => !t.flat);
-    if (things.length) out.push({ t: run.elapsed, m: run.distance, speed: run.speed, figures, bump: things.some(t => t.flat),
+    if (things.length) out.push({ t: run.elapsed, m: run.distance, speed: run.speed, figures, bump: things.some(t => t.across), covers: things.filter(t => t.kind === CLAVAGUERA),
       closed: new Set(figures.flatMap(f => (f.wide ? [f.lane, f.lane + 1] : [f.lane]))) });
   }
   return out;
@@ -117,12 +118,41 @@ test('no two runs open alike: the first rows differ, and the first set piece doe
   assert(Math.max(...corridor.filter(Number.isFinite)) - Math.min(...corridor) > 150, `the first Gegantons at ${corridor.map(Math.round)} m: spread`);
 });
 
-test('the Alcaldessa: a long run\'s easter egg, never early, never twice close, and she does come', () => {
+test('the epics: a long run\'s easter eggs, never early, never twice close, never two close, and they do come', () => {
+  for (const { kind, from, rest } of EGGS) {
+    let seen = 0;
+    for (const seed of SEEDS) {
+      const at = rows(seed, 150).filter(r => r.figures.some(f => f.kind === kind)).map(r => r.m);
+      at.forEach((m, i) => { assert(m >= from, `${kind} seed ${seed}: at ${Math.round(m)} m`); if (i) assert(m - at[i - 1] >= rest * .99, `${kind} seed ${seed}: twice within ${rest} m`); });
+      seen += at.length;
+    }
+    assert(seen >= SEEDS.length / 2, `${kind}: ${seen} in ${SEEDS.length} runs of 150 s: comes now and then`);
+  }
+  for (const seed of SEEDS) {
+    const at = rows(seed, 150).filter(r => r.figures.some(f => EGGS.some(e => e.kind === f.kind))).map(r => r.m);
+    at.forEach((m, i) => { if (i) assert(m - at[i - 1] >= EGG_GAP * .99, `seed ${seed}: two epics within ${EGG_GAP} m`); });
+  }
+});
+
+test('the sewer cover: from its metres, never two close, on a lane the row leaves free; it trips her only in its lane', () => {
   let seen = 0;
   for (const seed of SEEDS) {
-    const at = rows(seed, 150).filter(r => r.figures.some(f => f.kind === EGG)).map(r => r.m);
-    at.forEach((m, i) => { assert(m >= EGG_FROM, `seed ${seed}: at ${Math.round(m)} m`); if (i) assert(m - at[i - 1] >= EGG_REST * .99, `seed ${seed}: twice within ${EGG_REST} m`); });
+    const at = rows(seed, 120).filter(r => r.covers.length);
+    at.forEach((r, i) => {
+      assert(r.m >= CLAVAGUERA_FROM, `seed ${seed}: a cover at ${Math.round(r.m)} m`);
+      if (i) assert(r.m - at[i - 1].m >= CLAVAGUERA_REST * .99, `seed ${seed}: two covers within ${CLAVAGUERA_REST} m`);
+      for (const c of r.covers) assert(!r.closed.has(c.lane), `seed ${seed}: a cover under a figure`);
+    });
     seen += at.length;
   }
-  assert(seen >= SEEDS.length / 2, `${seen} in ${SEEDS.length} runs of 150 s: she comes now and then`);
+  assert(seen >= SEEDS.length, `${seen} covers in ${SEEDS.length} runs of 120 s`);
+  for (const [x, trips] of [[LANES[0], true], [LANES[2], false]]) {
+    const run = newRun(() => .5), cover = { kind: CLAVAGUERA, lane: 0, wide: false, flat: true, d: 20 };
+    run.things.push(cover);
+    const got = [];
+    for (let i = 0; i < 200 && !cover.done; i++) got.push(...step(run, 1 / 60, x));
+    assert(cover.done, 'it passes her');
+    assert.equal(got.some(e => e.type === 'bump' && e.thing === cover), trips, `at x ${x}: ${trips ? 'trips' : 'never trips'}`);
+    assert(!got.some(e => e.type === 'hit' && e.thing === cover), 'a cover never kills');
+  }
 });

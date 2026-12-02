@@ -67,7 +67,8 @@
       <!-- the board's Top 3 (src/jocs/ranking/ui.js); Lane's home has no room for it: hidden, its head still opens the board -->
       <section class="c-top" id="menu-top" hidden><button type="button" class="c-top-head" id="menu-top-head"><svg class="podium" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M3.5 20v-7H9v7M9 20V5h6v15M15 20v-5h5.5v5M11 9.2l1.4-1.1V14"/></svg><span data-t="rank.title">Rànquing</span><span class="count" id="menu-top-count"></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><ol class="board-list" id="menu-top-list"></ol></section>
       <div class="sheet-actions"><button id="play" class="btn btn-primary btn-big" data-keys-first><span data-t="play">Juga</span></button>
-        <button type="button" class="btn btn-secondary btn-big" id="menu-best"><svg class="podium" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M3.5 20v-7H9v7M9 20V5h6v15M15 20v-5h5.5v5M11 9.2l1.4-1.1V14"/></svg><span class="label" data-t="rank.open">Rànquing</span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="menu-row"><button type="button" class="btn btn-secondary btn-big" id="menu-best"><svg class="podium" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M3.5 20v-7H9v7M9 20V5h6v15M15 20v-5h5.5v5M11 9.2l1.4-1.1V14"/></svg><span class="label" data-t="rank.open">Rànquing</span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="btn btn-secondary btn-big" id="menu-found" data-t-aria="found.title" aria-label="Àlbum de topades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M17.25 14.5v5.5M14.5 17.25h5.5"/></svg><span class="label" id="menu-found-n"></span></button></div></div>
       <p class="credits"><span data-t="home.credits">Figures de</span><span class="credit-pills" id="credits"></span></p><!-- credits.js -->
     </div>
   </div>
@@ -79,7 +80,7 @@
   </div>
   <div id="end-menu" class="cover" hidden>
     <div class="sheet">
-      <p class="result-sub" id="end-hit" data-t="end.hitBy" hidden>Has xocat contra</p>
+      <p class="result-sub" id="end-hit" hidden><span data-t="end.hitBy">Has xocat contra</span><button type="button" class="found-new" id="end-found" hidden></button></p><!-- a first crash: the line opens the collection (main.js) -->
       <h2 id="end-title">Ai!</h2>
       <p class="result" id="end-score">0 m</p>
       <p class="result-sub" id="end-sub"></p>
@@ -96,6 +97,14 @@
       <ol class="board-list" id="board-list"></ol>
       <p class="result-sub" id="board-note" hidden></p>
       <div class="sheet-actions"><button type="button" id="board-close" class="btn btn-primary" data-t="rank.close">Tanca</button></div>
+    </div>
+  </div>
+  <!-- What she has crashed into (found-sheet.js): every figure, the epics a «?» until hit. -->
+  <div id="found-menu" class="cover" hidden>
+    <div class="sheet board-sheet found-sheet">
+      <h2><span data-t="found.title">Àlbum de topades</span> <span class="count" id="found-count"></span></h2>
+      <ol class="found-list" id="found-list"></ol>
+      <div class="sheet-actions"><button type="button" id="found-close" class="btn btn-primary" data-t="rank.close">Tanca</button></div>
     </div>
   </div>
   <!-- A player's card (ranking-ui.js): their best and place, runs and average. -->

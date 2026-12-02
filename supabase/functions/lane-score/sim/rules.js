@@ -22,9 +22,21 @@ export const speedAt = t => Math.min(MAX, TOP - (TOP - 14) * (1 - Math.min(1, t 
 export const KINDS = ['alcalde', 'arlequi', 'armats', 'barret-verd', 'catala', 'dona-ullet', 'jaia', 'noia-maca', 'regidors', 'sabater'];
 const GIANTS = ['gegant', 'geganta', 'lladrefaves', 'gegantona'], PAIRS = [['gegant', 'geganta'], ['lladrefaves', 'gegantona']];
 export const GEGANTONS_FROM = 200, GEGANTS_FROM = 500; // metres at which they enter
-// The easter egg (owner, 1 Dec 2026): far on, now and then a Nan's place is the Alcaldessa's (nans.js EGGS); never twice close
-export const EGG = 'alcaldessa', EGG_FROM = 1500, EGG_SHARE = .04, EGG_REST = 2000;
-export const midX = t => (t.flat ? 0 : LANES[t.lane] + (t.wide ? LANES[2] / 2 : 0));
+// Valls's own people (owner, 1 and 2 Dec 2026; vallencs.js): far on, now and then a Nan's place is one of theirs, each its own
+// dice and rest, never two close (EGG_GAP); the Alcaldessa first. `secret`: an epic, a «?» in the collection (found.js) until hit.
+export const EGGS = [
+  { kind: 'alcaldessa', from: 1500, share: .07, rest: 1200, secret: true },
+  { kind: 'gerhard', from: 600, share: .04, rest: 1000 },
+  { kind: 'exalcalde', from: 1000, share: .05, rest: 1200, secret: true },
+  { kind: 'oller', from: 2000, share: .05, rest: 1500, secret: true },
+  { kind: 'xat', from: 2500, share: .05, rest: 1500, secret: true },
+];
+export const EGG = 'alcaldessa', EGG_GAP = 250;
+// A sewer cover badly put back (owner, 2 Dec 2026): one lane, lying still; it trips her (a bump), never kills: hard to see at the
+// horizon. Now and then on a row's free lane, from CLAVAGUERA_FROM m, never two within CLAVAGUERA_REST m.
+export const CLAVAGUERA = 'clavaguera', CLAVAGUERA_FROM = 100, CLAVAGUERA_SHARE = .12, CLAVAGUERA_REST = 250;
+// `across`: a bump right across the road; any other thing stands in its lane (a pair of Gegants between two)
+export const midX = t => (t.across ? 0 : LANES[t.lane] + (t.wide ? LANES[2] / 2 : 0));
 // Speed bumps lie right across the road (bumps.js): nothing to dodge, she bumps over them. They lie still, so they come at her
 // speed, not the closing speed of what walks towards her. One ends each phrase, in the air after it: «phrase passed».
 export const BUMP_KINDS = ['banda', 'ressalt', 'pas']; // pas: a zebra crossing between two rubber bands
@@ -72,7 +84,7 @@ export function seeded(seed) {
 export function newRun(rand = Math.random) {
   return { elapsed: 0, distance: 0, speed: speedAt(0), things: [], clock: 0, nextGap: 30, over: false, rand,
     free: [1], bags: {}, recent: [], lastChunks: [], recentGiants: [], seen: {}, phrase: 0, sinceSet: 0, rows: [], wave: 1, beats: 0, beat: 0,
-    pairs: 0, bumps: 0, lastClosed: -1, eggAt: EGG_FROM };
+    pairs: 0, bumps: 0, lastClosed: -1, eggAt: Object.fromEntries(EGGS.map(e => [e.kind, e.from])), clavAt: CLAVAGUERA_FROM };
 }
 
 // A shuffle bag: every one of `pool` before any comes again. A refill draws first, shuffled, the ones not among the last `keep`,
@@ -130,11 +142,13 @@ function fits(run, mask, time, closing) {
   const reach = Math.min(2, Math.floor((Math.min(time, SEEN / closing) - REACT) / MOVE + 1e-9)), free = [0, 1, 2].filter(l => mask[l] === '.');
   return run.free.every(f => free.some(l => Math.abs(l - f) <= reach)) ? free : null;
 }
-// whether this Nan is the Alcaldessa instead (the dice rolled only once she may come)
+// which epic takes this Nan's place, if any (each one's dice rolled only once it may come)
 function egg(run) {
-  if (run.distance < run.eggAt || run.rand() >= EGG_SHARE) return false;
-  run.eggAt = run.distance + EGG_REST;
-  return true;
+  const e = EGGS.find(e => run.distance >= run.eggAt[e.kind] && run.rand() < e.share);
+  if (!e) return null;
+  for (const o of EGGS) run.eggAt[o.kind] = Math.max(run.eggAt[o.kind], run.distance + EGG_GAP);
+  run.eggAt[e.kind] = run.distance + e.rest;
+  return e.kind;
 }
 function spawnRow(run, out, time, closing) {
   const add = (kind, lane, wide = false) => { const t = { kind, lane, wide, d: SPAWN_AT }; run.things.push(t); out.push({ type: 'spawn', thing: t }); };
@@ -152,17 +166,23 @@ function spawnRow(run, out, time, closing) {
   else for (let l = 0; l < 3; l++) {
     if (mask[l] === '=') { add('gegants', l, true); l++; }
     else if (mask[l] === 'G') add(draw(run, 'giants', giants, run.recentGiants, Math.min(KEEP_GIANTS, giants.length - 1)), l);
-    else if (mask[l] === 'x') add(egg(run) ? EGG : draw(run, 'nans', KINDS, run.recent, KEEP), l);
+    else if (mask[l] === 'x') add(egg(run) ?? draw(run, 'nans', KINDS, run.recent, KEEP), l);
+  }
+  if (run.distance >= run.clavAt && run.rand() < CLAVAGUERA_SHARE) { // a cover on a lane this row leaves free
+    const t = { kind: CLAVAGUERA, lane: free[Math.floor(run.rand() * free.length)], wide: false, flat: true, d: SPAWN_AT };
+    run.clavAt = run.distance + CLAVAGUERA_REST;
+    run.things.push(t);
+    out.push({ type: 'spawn', thing: t });
   }
   if (mask !== '...') { run.free = free; run.lastClosed = free.length === 2 ? [0, 1, 2].find(l => !free.includes(l)) : -1; }
   if (bump) { // each phrase ends on a bump; a zebra crossing every fourth, the other two in turn
-    const n = run.bumps++, t = { kind: n % 4 === 3 ? 'pas' : BUMP_KINDS[n % 2], lane: 1, wide: false, flat: true, d: SPAWN_AT };
+    const n = run.bumps++, t = { kind: n % 4 === 3 ? 'pas' : BUMP_KINDS[n % 2], lane: 1, wide: false, flat: true, across: true, d: SPAWN_AT };
     run.things.push(t);
     out.push({ type: 'spawn', thing: t });
   }
 }
 
-// Advances dt seconds with the Mulassa at x (she slides between lanes). → what happened: spawn, gone, hit, bump (over a speed bump).
+// Advances dt seconds with the Mulassa at x (she slides between lanes). → what happened: spawn, gone, hit, bump (over a bump or a cover).
 export function step(run, dt, x) {
   const out = [];
   if (run.over) return out;
@@ -186,7 +206,9 @@ export function step(run, dt, x) {
     if (t.flat) {
       const hops = HOPS[t.kind] ?? [0];
       t.hop ??= 0;
-      if (t.d + hops[t.hop] <= PLAYER_AT + .3) { t.done = ++t.hop === hops.length; out.push({ type: 'bump', thing: t }); }
+      if (t.d + hops[t.hop] > PLAYER_AT + .3) continue;
+      t.done = ++t.hop === hops.length;
+      if (t.across || Math.abs(midX(t) - x) < HIT_X) out.push({ type: 'bump', thing: t }); // a cover only trips her in its lane
       continue;
     }
     if (Math.abs(t.d - PLAYER_AT) >= HIT_ARC || Math.abs(midX(t) - x) >= HIT_X + (t.wide ? LANES[2] / 2 : 0)) continue;

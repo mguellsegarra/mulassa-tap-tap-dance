@@ -23,11 +23,20 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 | `home.credits` | Figures de | Inici, sota els botons, davant de dues entitats amb la seva marca: «Ajuntament de Valls» i «UAF» (noms propis, no es tradueixen). No diu «col·laboració»: no hi ha cap acord confirmat amb l'Ajuntament | 1 línia a 375 px amb les dues entitats |
 | `pause`, `resume`, `quit` | Pausa, Continua, Surt | Full de pausa | 12 caràcters |
 | `again`, `menu` | Torna-hi, Menú | Botons del full final | 12 caràcters |
-| `end.hitBy` | Has xocat contra | Full final, petit, a sobre del nom de la figura (p. ex. «Sabater», «Gegantona»). Sense article: el nom no es tradueix | 1 línia |
+| `end.hitBy` | Has xocat contra | Full final, petit, a sobre del nom de la figura (p. ex. «Sabater», «Gegantona»). Sense article. El nom es conserva en català, tret de les figures amb una clau pròpia com `figure.exalcalde` | 1 línia |
 | `end.title` | Temps esgotat | Títol del full final quan la cursa s'acaba per temps (20 minuts), sense xoc | Uns 16 caràcters |
 | `end.metres` | {m} m | La puntuació, gran; també el rècord del dispositiu dins el botó «Rànquing» de l'inici | — |
 | `end.best` | Rècord: {m} m | Sota la puntuació, si no és rècord | 1 línia |
 | `end.newRecord` | Millor marca personal | Sota la puntuació, si ho és. A sota hi pot sortir `rank.newBest` («Nou rècord! Número N del rànquing»): que no es repeteixin | 1 línia |
+| `found.title` | Àlbum de topades | Títol del full de l'àlbum i nom accessible del botó amb icona i recompte a l'inici | 22 caràcters |
+| `found.group.nans` | Nans de la Ciutat | Grup dels Nans a l'àlbum | 20 caràcters |
+| `found.group.gegants` | Gegantons i Gegants | Grup dels Gegantons i els Gegants a l'àlbum | 20 caràcters |
+| `found.group.rare` | Rars | Grup de les figures rares a l'àlbum | 20 caràcters |
+| `found.group.epic` | Èpics | Grup de les figures èpiques a l'àlbum | 20 caràcters |
+| `found.from` | Des de {m} m | Distància a partir de la qual pot aparèixer la figura. Sota la silueta o el signe d'interrogació. `{m}` ja arriba formatat | 16 caràcters amb la distància |
+| `found.secret` | Figura secreta | Nom d'una figura èpica abans de la primera topada | 14 caràcters, 2 línies a 320 px |
+| `found.new` | Cromo nou! · {n}/{total} | Botó del full final que obre l'àlbum quan topes per primer cop amb una figura. Mostra el recompte de cromos | 26 caràcters amb «· 18/20» |
+| `figure.exalcalde` | Antic alcalde de Valls | Nom de la figura al títol del full final després d'una topada i sota el seu cromo a l'àlbum. Es tradueix i es manté «Valls» | 22 caràcters, 2 línies a 320 px (cromo d'uns 78 px) |
 | `rank.*`, `badge.*`, `settings`, `settings.promptOff` | (els de Pop) | El rànquing i ⚙, compartits amb Pop: el català és una còpia dels de Pop; `rank.open` és el botó «Rànquing» de l'inici | Com Pop |
 | `fail.*`, `lost.*`, `rotate.*` | (els de Pop) | Errors de càrrega, de 3D i el gira-el-mòbil | Com Pop |
 

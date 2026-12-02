@@ -63,5 +63,14 @@
   "settings.promptOff": "Desactivada: non sae ao rematar a partida",
   "end.hitBy": "Bateches contra",
   "end.newRecord": "Mellor marca persoal",
-  "home.credits": "Figuras de"
+  "home.credits": "Figuras de",
+  "found.title": "Álbum de choques",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons e Gegants",
+  "found.group.rare": "Raras",
+  "found.group.epic": "Épicas",
+  "found.from": "Dende {m} m",
+  "found.secret": "Figura secreta",
+  "found.new": "Cromo novo! · {n}/{total}",
+  "figure.exalcalde": "Exalcalde de Valls"
 }

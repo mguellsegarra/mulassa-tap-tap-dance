@@ -62,5 +62,14 @@
   "settings.promptOff": "끄면 게임이 끝나도 나오지 않아요",
   "end.hitBy": "부딪힌 상대",
   "end.newRecord": "개인 최고 기록",
-  "home.credits": "인형 소속"
+  "home.credits": "인형 소속",
+  "found.title": "충돌 앨범",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons · Gegants",
+  "found.group.rare": "희귀",
+  "found.group.epic": "에픽",
+  "found.from": "{m} m부터",
+  "found.secret": "비밀 인형",
+  "found.new": "새 스티커! · {n}/{total}",
+  "figure.exalcalde": "Valls 전 시장"
 }

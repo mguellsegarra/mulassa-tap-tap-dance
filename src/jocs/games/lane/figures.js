@@ -7,6 +7,7 @@ import { solid } from './solid.js';
 import { nan, NANS } from './nans.js';
 import { buildFigure } from '../../../scene/representation/models.js';
 import { BUMPS } from './bumps.js';
+import { VALLENCS } from './vallencs.js';
 import { LANES } from './rules.js';
 import { mulaRig, poseMula, MULA_POSES } from '../../figures/rigs.js';
 import { bouRig } from '../../figures/bou.js';
@@ -41,15 +42,17 @@ function alcaldessa() {
 // Gegantons ~2.4 m, a Nan ~1.6 m (the Arlequí's hat over it); the giants' pair spans two lanes (rules.js LANES)
 const GEGANTS = .64; // the Gegants' size
 const sized = (build, k) => () => { const v = build(); v.g.scale.multiplyScalar(k); return v; };
-// their names on the end sheet (main.js), as Memory's cards name them; one Armat, one Regidor
+// their names on the end sheet (main.js), as Memory's cards name them; one Armat, one Regidor. A name that is a post, not a
+// person's, is translated: `figure.<kind>` in locales/ (the former mayor)
 export const NAMES = { // i18n-ok: figure names, the same in every language
   alcalde: 'Alcalde', arlequi: 'Arlequí', armats: 'Armat', 'barret-verd': 'Barret Verd', catala: 'Català', // i18n-ok: figure names
   'dona-ullet': "Dona de l'Ullet", jaia: 'Jaia', 'noia-maca': 'Noia Maca', regidors: 'Regidor', sabater: 'Sabater', // i18n-ok: figure names
-  alcaldessa: "L'Alcaldessa de Valls", gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
+  alcaldessa: "L'Alcaldessa de Valls", oller: 'Narcís Oller', xat: 'Xat de Benaiges', gerhard: 'Robert Gerhard', // i18n-ok: names
+  gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
 };
 export const BUILD = {
   ...Object.fromEntries(Object.keys(NANS).map(id => [id, sized(() => nan(id), .6)])), // a Nan: a man and his big head, under her ears
-  alcaldessa,
+  alcaldessa, ...VALLENCS,
   gegants: sized(() => gegants(LANES[2] / 2 / GEGANTS), GEGANTS), gegant: sized(ALONE.gegant, GEGANTS), geganta: sized(ALONE.geganta, GEGANTS),
   lladrefaves: sized(ALONE.lladrefaves, .62), gegantona: sized(ALONE.gegantona, .66), ...BUMPS, // the Gegantons, both the same height
 };

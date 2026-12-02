@@ -65,5 +65,14 @@
   "settings.promptOff": "Выключено: без предложения после игры",
   "end.hitBy": "Столкновение с",
   "end.newRecord": "Личный рекорд",
-  "home.credits": "Фигуры от"
+  "home.credits": "Фигуры от",
+  "found.title": "Альбом столкновений",
+  "found.group.nans": "Nans de la Ciutat",
+  "found.group.gegants": "Gegantons · Gegants",
+  "found.group.rare": "Редкие",
+  "found.group.epic": "Эпические",
+  "found.from": "От {m} м",
+  "found.secret": "Тайная фигура",
+  "found.new": "Новая наклейка! · {n}/{total}",
+  "figure.exalcalde": "Экс-мэр Valls"
 }

@@ -1,0 +1,24 @@
+{
+  "id": "/jocs/lane/",
+  "name": "Mulassa Lane",
+  "short_name": "Mulassa Lane",
+  "start_url": "/jocs/lane/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#262a33",
+  "theme_color": "#262a33",
+  "icons": [
+    {
+      "src": "/lane-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/lane-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

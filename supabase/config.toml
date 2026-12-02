@@ -7,3 +7,7 @@ verify_jwt = false
 [functions.pop-score]
 # As delete-player: Auth.getUser verifies the JWT in the handler.
 verify_jwt = false
+
+[functions.lane-score]
+# As pop-score: Auth.getUser verifies the JWT in the handler.
+verify_jwt = false

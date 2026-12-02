@@ -19,7 +19,7 @@ globalThis.__client = {
     return online ? (sentAs.push([requestUid, body]), { data: { score: body.points } }) : { error: {} };
   } },
 };
-const { load, close } = await viteLoad({ '../../../services/supabase-client.js': 'export const getClient = async () => globalThis.__client;' });
+const { load, close } = await viteLoad({ '../../services/supabase-client.js': 'export const getClient = async () => globalThis.__client;' });
 const { keep, pending, forget, publish } = await load('ranking.js');
 const run = (seed, points) => ({ v: 6, seed, points });
 const code = p => p.then(() => null, e => e.code);

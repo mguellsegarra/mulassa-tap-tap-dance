@@ -1,4 +1,4 @@
-// The board sheet's rows, by row index as get_pop_board pages them (ties share a position, never an index): the top grows a
+// The board sheet's rows, by row index as a game's get_<game>_board pages them (ties share a position, never an index): the top grows a
 // page at a time from row 0 up to CAP, and the player's own row further down comes with NEAR neighbours each side, apart
 // until the top reaches them. As mulassa.cat's board (src/ui/board-list.js), without its DOM: ranking-ui.js draws this.
 export const PAGE = 50, CAP = 500, NEAR = 5;

@@ -38,6 +38,10 @@ https://beta.mulassa.cat/*
   Cache-Control: no-cache
 /pop/index.html
   Cache-Control: no-cache
+/jocs/lane/
+  Cache-Control: no-cache
+/jocs/lane/index.html
+  Cache-Control: no-cache
 /jocs/memory/
   Cache-Control: no-cache
 /jocs/memory/index.html

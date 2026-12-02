@@ -14,6 +14,7 @@ import { setupHelp, KINDS } from './help.js';
 import { guardGpu } from '#plassa/gpu-guard.js';
 import { lostGpu, GL_NAME } from '#plassa/quality.js';
 import { errors } from '#plassa/errors.js';
+import { settingsChunk } from '../../settings-chunk.js';
 import { watchUpdates } from '#plassa/update-watch.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { waitForTap } from '#plassa/tap-start.js';
@@ -84,17 +85,9 @@ $('to-menu').addEventListener('click', flow.showMenu);
 $('quit').addEventListener('click', flow.showMenu);
 $('pause').addEventListener('click', () => flow.pause(true));
 $('resume').addEventListener('click', flow.resume);
-// ⚙ Configuració (settings.js, mulassa.cat's sheets and code), loaded at the boot (below), opened by a tap; closed, the focus is back on ⚙
-// A chunk that cannot load (a page from before a deploy, the dev server restarted) is reported and the page reloads, once;
-// anything else that fails in it is reported (the sheet would otherwise just not open)
-const settings = () => import('./settings.js').catch(e => {
-  errors.capture(e, { game: 'pop', where: 'settings' });
-  if (!/dynamically imported module|Importing a module script failed|error loading/i.test(String(e?.message))) throw e;
-  let again = false;
-  try { again = !sessionStorage.getItem('pop-settings-reload'); sessionStorage.setItem('pop-settings-reload', '1'); } catch { /* no storage: no reload loop either */ }
-  if (again) location.reload();
-  throw e;
-});
+// ⚙ Configuració (settings.js, mulassa.cat's sheets and code), loaded at the boot (below), opened by a tap; closed, the focus is
+// back on ⚙. A chunk that cannot load reloads the page once (settings-chunk.js)
+const settings = settingsChunk('pop', () => import('./settings.js'));
 $('settings').addEventListener('click', () => settings().then(m => m.openSettings(() => $('settings').focus({ focusVisible: false })), () => {}));
 // a run with no name for the board: the profile's own steps here, then the kept run goes (ranking-ui.js)
 $('end-name').addEventListener('click', e => {

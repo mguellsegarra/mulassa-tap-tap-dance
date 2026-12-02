@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mulassa Lane: els Nans i els Gegants</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #8ac8f0; }
+  canvas { display: block; width: 100%; height: 100dvh; }
+  #names { position: fixed; left: 0; right: 0; bottom: 8px; display: flex; justify-content: space-around; font: 600 13px system-ui, sans-serif; color: #1b2a3a; pointer-events: none; }
+</style>
+</head>
+<body>
+<!-- Dev only: Lane's road figures in a row (src/jocs/games/lane/nans.js, gegants.js), facing the camera as they face the Mulassa.
+     The Mulassa first, to judge their sizes. ?gira turns them slowly; ?nans leaves the Gegants out. ?solo=<id>: that one alone,
+     close up through the game's lens (as the end sheet frames what she hit), turning: to look for flicker. -->
+<canvas id="c"></canvas>
+<div id="names"></div>
+<script type="module">
+import * as THREE from 'three';
+import { BUILD, createMulassa, createBou } from '/src/jocs/games/lane/figures.js';
+import { NANS } from '/src/jocs/games/lane/nans.js';
+
+const q = new URLSearchParams(location.search), solo = q.get('solo'), ids = solo ? [solo] : ['mulassa', 'bou', ...Object.keys(NANS), ...(q.has('nans') ? [] : ['gegant', 'geganta', 'lladrefaves', 'gegantona'])];
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+const scene = new THREE.Scene(), camera = solo ? new THREE.PerspectiveCamera(52, 1, .1, 260) : new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 200); // no perspective: heights compare true
+scene.background = new THREE.Color(0x8ac8f0);
+scene.add(new THREE.HemisphereLight(0xdfeeff, 0xf5e2c2, 1.15 * Math.PI));
+const sun = new THREE.DirectionalLight(0xfff0d4, .55 * Math.PI);
+sun.position.set(6, 14, 8);
+scene.add(sun);
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(80, .04, .1), new THREE.MeshBasicMaterial({ color: 0x5a6b7a }))); // the ground
+const RUNNERS = { mulassa: createMulassa, bou: createBou };
+const step = 2.4, views = ids.map((id, i) => {
+  const v = RUNNERS[id] ? (m => ({ g: m.g, tick: t => m.tick(t, 1 / 60, 8, 0) }))(RUNNERS[id]()) : BUILD[id](); // who runs, to scale them by
+  v.g.position.x = (i - (ids.length - 1) / 2) * step;
+  scene.add(v.g);
+  return v;
+});
+document.getElementById('names').replaceChildren(...ids.map(id => Object.assign(document.createElement('span'), { textContent: id })));
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(devicePixelRatio);
+  renderer.setSize(w, h, false);
+  if (solo) { // the end sheet's distance: the figure fills most of the screen's height
+    const box = new THREE.Box3().setFromObject(views[0].g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    camera.aspect = w / h;
+    camera.position.set(mid.x + .6, mid.y + size.y * .1, mid.z + size.y * 1.4);
+    camera.lookAt(mid);
+  } else {
+    const hw = ids.length * step / 2 + .6, hh = Math.max(hw * h / w, 3); // the whole row across, at least 6 m high
+    Object.assign(camera, { left: -hw, right: hw, top: hh, bottom: -hh });
+    camera.position.set(0, 2.2, 30);
+    camera.lookAt(0, 2.2, 0);
+  }
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', fit);
+fit();
+renderer.setAnimationLoop(now => {
+  const t = now / 1000;
+  views.forEach((v, i) => { v.tick?.(t + i); if (q.has('gira')) v.g.rotation.y = Math.sin(t * .6 + i) * .9; });
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

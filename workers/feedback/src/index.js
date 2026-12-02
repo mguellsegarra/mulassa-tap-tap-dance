@@ -17,7 +17,7 @@ const KINDS = {
   entity: { tag: 'COLLA', min: FIGURE_MIN, options: { colla: 'colla', institution: 'ajuntament o entitat', business: 'empresa o comerç' } },
 };
 // the games sent from (src/jocs): a known id becomes its name in the e-mail, anything else is the main game's sheet
-const GAMES = { pop: 'Mulassa Pop' };
+const GAMES = { pop: 'Mulassa Pop', lane: 'Mulassa Lane' };
 const oneLine = (v, max) => [...(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, max).join('');
 // Supabase Auth says who holds this token. A guest's session is valid too: only a confirmed address counts.
 async function confirmedUser(env, bearer) {

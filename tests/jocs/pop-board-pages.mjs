@@ -1,7 +1,7 @@
 // Mulassa Pop's long board (board-pages.js): the top grows a page at a time up to the cap, the own row far down comes with its
 // neighbours, and the pages close the gap to them without a row twice or missing.
 import assert from 'node:assert/strict';
-import { openPages, nextPage, wanted, capped, PAGE, CAP, NEAR } from '../../src/jocs/games/pop/board-pages.js';
+import { openPages, nextPage, wanted, capped, PAGE, CAP, NEAR } from '../../src/jocs/ranking/board-pages.js';
 
 const boardOf = (n, self) => Array.from({ length: n }, (_, i) => ({ position: i + 1, total: n, is_self: i + 1 === self, public_id: i }));
 const service = rows => { const calls = []; return { calls, fetch: async (o, l) => { calls.push([o, l]); return rows.slice(o, o + Math.min(l, 50)); } }; };

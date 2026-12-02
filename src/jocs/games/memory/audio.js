@@ -1,4 +1,4 @@
-// Music and effects on one context. The music is Memory's own: the Mulassa's menu tune on marimba (tools/music/build_memory_music.py), played by the
+// Music and effects on one context. The music is Memory's own: «La tonada» and «De bracet» on felt keys (tools/music/build_memory_live.mjs), played by the
 // base's menu-music.js; the effects are soft additive sines, as in Mulassa (docs/agents/audio.md): no square buzz.
 // The ♪ (Plassa's music switch, music-pref.js) is the music's only: the cards' sounds always play (the owner, 1 Dec 2026).
 // A browser lets it sound only after a tap: unlock() is every tap.
@@ -22,7 +22,7 @@ function audio() {
     out = ctx.createGain();
     out.connect(ctx.destination);
     const music = ctx.createGain();
-    music.gain.value = .6; // under the cards' sounds (the owner, 1 Dec 2026)
+    music.gain.value = .25; // well under the cards' sounds, as Lane's under her steps (the owner, 1 Dec 2026)
     music.connect(out);
     life = createPageAudio(ctx, out, { hearing: () => true }); // the effects sound with the music off too
     loop = createMenuMusic(ctx, music, { url, loop: loopAt });

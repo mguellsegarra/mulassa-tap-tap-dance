@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mulassa Lane — Band &amp; Songs Review (R3)</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 740px; margin: 24px auto; padding: 0 16px; background: #141218; color: #f4efe6; }
+    h1 { font-size: 1.35rem; margin: 0 0 8px; }
+    p { color: #bfb7ac; margin: 0 0 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    button { padding: 10px 14px; border: 0; border-radius: 10px; background: #e89b2d; color: #19130c; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; }
+    button.alt { background: #302a38; color: #f4efe6; }
+    button.active { background: #66c2a5; color: #101916; }
+    pre { background: #1e1a24; padding: 12px; border-radius: 10px; overflow: auto; font-size: 13px; color: #d8d0c5; }
+  </style>
+</head>
+<body>
+  <h1>Mulassa Lane — Live Band &amp; Songs Review</h1>
+  <p>Plays the real <code>music.js</code> runner progression (<code>speedAt</code>) across the 7 festa tunes with selectable band styles.</p>
+  <div class="row" id="bands"></div>
+  <div class="row" id="songs"></div>
+  <div class="row">
+    <button class="alt" id="dur" data-secs="65">Duration: 65 s</button>
+    <button class="alt" id="stop">Stop</button>
+  </div>
+  <pre id="status">Ready.</pre>
+
+  <script type="module">
+    import { createBand as createLane } from '/src/jocs/games/lane/band.js';
+    import { createBand as createN3 } from '/src/jocs/games/lane/band-n3.js';
+    import { createBand as createN4 } from '/src/jocs/games/lane/band-n4.js';
+    import { createBand as createA1 } from '/src/jocs/games/lane/band-a1.js';
+    import { createMusic } from '/src/jocs/games/lane/music.js';
+    import { speedAt } from '/src/jocs/games/lane/rules.js';
+    import { SONGS, SONG_IDS } from '/src/jocs/songs/index.js';
+
+    const BANDS = {
+      lane: { label: 'Lane (N2 chill hop)', create: createLane },
+      n3: { label: 'N3 consola', create: createN3 },
+      n4: { label: 'N4 capsa de joguines', create: createN4 },
+      a1: { label: 'A1 suau', create: createA1 },
+    };
+
+    const status = document.getElementById('status');
+    const bandsEl = document.getElementById('bands');
+    const songsEl = document.getElementById('songs');
+    const durBtn = document.getElementById('dur');
+    let activeBand = new URLSearchParams(location.search).get('band') || 'lane';
+    if (!BANDS[activeBand]) activeBand = 'lane';
+    let seconds = 65;
+
+    function renderBandButtons() {
+      bandsEl.innerHTML = '';
+      for (const [id, b] of Object.entries(BANDS)) {
+        const btn = document.createElement('button');
+        btn.className = id === activeBand ? 'active' : 'alt';
+        btn.textContent = b.label;
+        btn.onclick = () => { activeBand = id; renderBandButtons(); };
+        bandsEl.appendChild(btn);
+      }
+    }
+    renderBandButtons();
+
+    let liveCtx = null, livePlayer = null, liveTimer = 0;
+    function stopLive() {
+      if (liveTimer) { clearInterval(liveTimer); liveTimer = 0; }
+      livePlayer?.stop();
+      livePlayer = null;
+    }
+
+    for (const id of SONG_IDS) {
+      const btn = document.createElement('button');
+      btn.textContent = SONGS[id].title;
+      btn.onclick = async () => {
+        if (!liveCtx) liveCtx = new AudioContext();
+        await liveCtx.resume();
+        stopLive();
+        const player = createMusic(liveCtx, liveCtx.destination, BANDS[activeBand].create);
+        livePlayer = player;
+        const started = liveCtx.currentTime;
+        player.start(SONGS[id]);
+        player.tick(speedAt(0));
+        status.textContent = `Playing ${SONGS[id].title} [${BANDS[activeBand].label}] (${seconds} s)…`;
+        liveTimer = setInterval(() => {
+          const el = liveCtx.currentTime - started;
+          if (el >= seconds - 2) { player.crash(); clearInterval(liveTimer); liveTimer = 0; status.textContent = 'Finished.'; }
+          else player.tick(speedAt(el));
+        }, 50);
+      };
+      songsEl.appendChild(btn);
+    }
+
+    durBtn.onclick = () => {
+      seconds = seconds === 65 ? 90 : seconds === 90 ? 30 : 65;
+      durBtn.textContent = `Duration: ${seconds} s`;
+    };
+    document.getElementById('stop').onclick = () => { stopLive(); status.textContent = 'Stopped.'; };
+
+    // Headless OfflineAudioContext renderer -> base64 PCM WAV + per-10s RMS stats
+    window.renderOffline = async (songId, secs = 65, bandId = 'lane', sampleRate = 44100) => {
+      const song = SONGS[songId];
+      if (!song) throw new Error(`Unknown song: ${songId}`);
+      const factory = BANDS[bandId]?.create;
+      if (!factory) throw new Error(`Unknown band: ${bandId}`);
+      const length = Math.ceil(secs * sampleRate);
+      const ctx = new OfflineAudioContext(1, length, sampleRate);
+      const player = createMusic(ctx, ctx.destination, factory);
+      const crashAt = secs - 2;
+      player.start(song);
+      let ticks = 0;
+      for (let t = 0; t < secs; t += 0.05) {
+        ctx.suspend(t).then(() => {
+          if (t < crashAt) player.tick(speedAt(t));
+          else player.crash();
+          ticks++;
+          ctx.resume();
+        });
+      }
+      const rendered = await ctx.startRendering();
+      const ch = rendered.getChannelData(0);
+      const rms = [];
+      for (let from = 0; from < ch.length; from += sampleRate * 10) {
+        let sum = 0, pk = 0;
+        const to = Math.min(ch.length, from + sampleRate * 10);
+        for (let i = from; i < to; i++) { sum += ch[i] * ch[i]; pk = Math.max(pk, Math.abs(ch[i])); }
+        rms.push(`${(10 * Math.log10(sum / (to - from) || 1e-12)).toFixed(1)} (peak ${pk.toFixed(2)})`);
+      }
+      const bytes = new ArrayBuffer(44 + ch.length * 2);
+      const view = new DataView(bytes);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); view.setUint32(4, 36 + ch.length * 2, true); str(8, 'WAVEfmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      str(36, 'data'); view.setUint32(40, ch.length * 2, true);
+      let peak = 0;
+      for (let i = 0; i < ch.length; i++) {
+        const s = Math.max(-1, Math.min(1, ch[i]));
+        if (Math.abs(s) > peak) peak = Math.abs(s);
+        view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      const u8 = new Uint8Array(bytes);
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+      return { songId, bandId, seconds: secs, ticks, peak, rms, wavBase64: btoa(bin) };
+    };
+  </script>
+</body>
+</html>

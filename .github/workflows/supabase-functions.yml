@@ -38,3 +38,4 @@ jobs:
           if [ "${{ inputs.environment }}" != production ] && [ "$PROJECT_REF" = oajlkitufibpfvhgtqwr ]; then echo "beta must not deploy functions to production"; exit 1; fi
           supabase functions deploy delete-player --project-ref "$PROJECT_REF" --use-api --yes
           supabase functions deploy pop-score --project-ref "$PROJECT_REF" --use-api --yes
+          supabase functions deploy lane-score --project-ref "$PROJECT_REF" --use-api --yes

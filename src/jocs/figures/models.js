@@ -1,8 +1,8 @@
 // Chunky voxel figures, the ones the game shows. A few big boxes in flat colours and big eyes, on the same pivots as the full models, so poseMula and poseDrac drive them unchanged.
 import * as THREE from 'three';
-import { Vox } from '../../../scene/models/voxel.js';
-import { C } from '../../../figures/mulassa/mulassa.js';
-import { D, BODY_Y, FOOT_X, FOOT_Z } from '../../../figures/drac/drac.js';
+import { Vox } from '../../scene/models/voxel.js';
+import { C } from '../../figures/mulassa/mulassa.js';
+import { D, BODY_Y, FOOT_X, FOOT_Z } from '../../figures/drac/drac.js';
 
 const cb = (v, x, y, z, w, h, d, c) => v.box(x, y - h / 2, z, w, h, d, c, 0); // a box by its centre
 const pivot = (x, y, z, parent) => { const g = new THREE.Group(); g.position.set(x, y, z); parent?.add(g); return g; };

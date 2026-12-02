@@ -1,8 +1,9 @@
-// The figures on the board: their postures, their rigs at rest, one geometry per rig or pivot, and the traps' colour tricks.
+// The games' Mulassa and Drac, shared by Pop (board, home) and Lane (the road): their postures, their rigs at rest,
+// one geometry per rig or pivot, and the traps' colour tricks.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { C } from '../../../figures/mulassa/mulassa.js';
-import { D, DRAC_SCALE } from '../../../figures/drac/drac.js';
+import { C } from '../../figures/mulassa/mulassa.js';
+import { D, DRAC_SCALE } from '../../figures/drac/drac.js';
 import { buildPopMulassa, buildPopDrac } from './models.js';
 
 // A box mesh's geometry, moved by `matrix`, with only what the board's material reads: mergeable with the others.

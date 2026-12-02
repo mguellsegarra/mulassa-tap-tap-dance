@@ -30,11 +30,11 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 /* boot: the running Mulassa until main.js adds .ready; then it fades out and the menu in, all of it at once.
    Like the main game's #loader: opaque and unblurred, with the blurred menu not drawn under it, so nothing is re-blurred each
    frame and her compositor-run stride keeps going while the boot holds the main thread. */
-#boot { z-index: 4; overflow: hidden; background: var(--page-bg, var(--page-edge, #140c07)); -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .3s; }
+#boot { z-index: 4; overflow: hidden; background: var(--boot-bg, var(--page-bg, var(--page-edge, #140c07))); /* --boot-bg: a game whose page (the phone's bars) is another colour */ -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .3s; }
 /* mulassa.cat's page loader (index.html #loader.page): the card, its words, and the drifting pattern behind, in each game's
    own colour: its page (--page-bg), the pattern a shade lighter over it (a mask, so the tile's own brown never shows) */
-#boot .boot-card { display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; max-width: min(360px, 100vw - 32px); padding: 24px; border-radius: 20px; background: #0000008c; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-#boot::before { content: ''; position: absolute; z-index: -1; inset: -180px 0 0 -180px; pointer-events: none; background: #ffffff0d; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; animation: boot-tiles 9s linear infinite; will-change: transform; }
+#boot .boot-card { display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; max-width: min(360px, 100vw - 32px); padding: 24px; border-radius: 20px; background: var(--boot-card, #0000008c); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+#boot::before { content: ''; position: absolute; z-index: -1; inset: -180px 0 0 -180px; pointer-events: none; background: var(--boot-tile, #ffffff0d); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; animation: boot-tiles 9s linear infinite; will-change: transform; }
 @keyframes boot-tiles { to { transform: translate3d(180px, 180px, 0); } }
 @media (prefers-reduced-motion: reduce) { #boot::before { animation: none; } }
 #boot .art { flex: none; width: 180px; height: 138px; }
@@ -98,7 +98,7 @@ a.exit:focus-visible .exit-tip { animation: none; opacity: 1; }
 .lvl0 { background: var(--lvl0); } .lvl1 { background: var(--lvl1); } .lvl2 { background: var(--lvl2); }
 .board-list .who i { justify-self: center; font-style: normal; color: var(--muted); text-align: center; }
 .board-list .who i.pos { color: #2a1a10; } /* 1-2-3: mulassa.cat's medal (src/styles/medal.css) */
-.board-list .who .score { justify-self: end; font-size: 17px; font-weight: 800; color: #c9a7ff; font-variant-numeric: tabular-nums; } /* mulassa.cat's points: lilac, every row */
+.board-list .who .score { justify-self: end; font-size: 17px; font-weight: 800; color: var(--score, #c9a7ff); font-variant-numeric: tabular-nums; } /* mulassa.cat's points: lilac, every row */
 /* a second figure beside the pill (Pop: the taps), as mulassa.cat's streak: quiet, its number bright */
 .board-list .who .streak { font-size: 10.5px; color: #e8d8b8b3; white-space: nowrap; }
 .board-list .who .streak b { color: #fff; font-weight: 800; }
@@ -219,3 +219,34 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
 @keyframes logo-glint { 0%, 84% { translate: -73.4%; opacity: 0; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 92% { opacity: 1; } 100% { translate: 253.9%; opacity: 0; } }
 @keyframes logo-glint-in { 0%, 84% { translate: 26.15%; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 100% { translate: -90.5%; } }
 @media (prefers-reduced-motion: reduce) { .logo-glint { display: none; } }
+/* A game's board (src/jocs/ranking/ui.js: Pop's, Lane's): the home's Top 3 (hidden here; a game shows it where it has room), the
+   board sheet's long list and a player's card */
+.c-top { display: none; }
+.c-top-head { justify-content: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 1px solid #fff3d61c; border-radius: 0; background: #00000026; font-size: 16px; color: var(--button-text); }
+.c-top-head svg { width: 20px; height: 20px; color: var(--button-border); }
+/* the board's mark, as mulassa.cat's «Top 3» head (select-sizes.css .sel-standings-head svg): a line podium */
+svg.podium { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.c-top-head .go { margin-left: auto; width: 16px; height: 16px; }
+.c-top-head .count { margin-left: auto; font-size: 14px; opacity: .7; } /* «43 participants», by the chevron */
+.c-top-head .count:empty { display: none; }
+.c-top-head .count:not(:empty) + .go { margin-left: 0; }
+.c-top .board-list { overflow: visible; padding: 2px 0; }
+.c-top .board-list li + li { border-top: 1px solid #fff3d61c; }
+/* the board sheet's long list (ranking-ui.js): the link to the top / the own row under the title, kept in place where there is
+   nowhere to go; the status row closing the loaded top (loading, retry, the 500 cap) */
+#board-menu .board-sheet { height: min(640px, 100%); } /* one height from the first frame: loading, a short board, a long one */
+#board-menu .board-list:empty { display: none; } #board-note { margin-block: auto; } /* loading, empty, error: centred */
+#board-menu .board-list { overflow-anchor: none; } /* a page lands under the rows in view or before the gap: nothing to anchor, and Safari has none */
+/* rows out of view skip style and layout: 63 of them on opening cost a 50-73 ms task on the S10, none with this (12 Nov
+   2026); 46 px, a row's own height, so the jump to the own row lands where it should */
+#board-list > li:not(.gap, .more) { content-visibility: auto; contain-intrinsic-size: auto 46px; } /* rows only: «…» and the end line are another height */
+.board-sheet .board-jump { align-self: center; min-height: 32px; margin: -6px 0 -4px; padding-block: 0; font-size: 14px; }
+.board-sheet .board-jump.off { visibility: hidden; } .board-sheet .board-jump.none { display: none; }
+.board-list li.more { display: grid; place-items: center; min-height: 40px; color: var(--muted); font-size: 14px; }
+.board-list :is(li.more, li.gap) .btn-link { min-height: 40px; font-size: 14px; }
+.board-list li.gap:has(button) { display: grid; place-items: center; padding: 4px 0; } .board-list li.gap .btn-link:not([hidden]) { display: block; }
+.c-top .board-list .who { min-height: 40px; padding: 0 12px 0 0; grid-template-columns: 36px minmax(0, 1fr) auto; }
+.c-top .board-list .who .name { display: flex; align-items: center; gap: 8px; }
+.c-top .board-list .who .sub { margin: 0; }
+/* a game's ⚙ and «Instal·la l'app» (src/jocs/settings.js), drawn as lines */
+:is(#settings, #menu-install) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

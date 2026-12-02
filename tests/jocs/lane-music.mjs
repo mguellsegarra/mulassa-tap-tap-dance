@@ -2,6 +2,7 @@
 // as she speeds up, the tune loops round its form for minutes with every note in order, and a pause, a crash or the end of a
 // run leave nothing more scheduled. A recording band and a fake clock stand in for Web Audio.
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { createMusic, bpmAt, levelOf } from '../../src/jocs/games/lane/music.js';
 import { speedAt } from '../../src/jocs/games/lane/rules.js';
 import { SONGS, CHORDS } from '../../src/jocs/songs/index.js';
@@ -62,4 +63,9 @@ for (const id of LANE) {
   assert.equal(r.log.length, after, `${id}: notes after the crash`);
 }
 assert.deepEqual([0, 8, 18, 32, 50].map(s => levelOf(speedAt(s) + 1e-9)), [0, 1, 2, 3, 4], 'one more voice at each step of the ramp');
-console.log(`lane-music: ok (${LANE.join(', ')})`);
+// the home's pasdoble loop (tools/music/build_lane_menu.py): 64 beats at 122 BPM from its first note
+const homeLoop = JSON.parse(readFileSync(new URL('../../src/jocs/games/lane/menu-music.json', import.meta.url), 'utf8'));
+assert.equal(homeLoop.start, 0, 'home music starts on the tune\'s first note');
+assert.ok(Math.abs(homeLoop.end - 64 * 60 / 122) < 1e-3, 'home music is 64 beats at 122 BPM');
+assert.ok(existsSync(new URL('../../src/jocs/games/lane/menu-music.mp3', import.meta.url)), 'home music mp3 exists');
+console.log(`lane-music: ok (${LANE.join(', ')}, home loop)`);

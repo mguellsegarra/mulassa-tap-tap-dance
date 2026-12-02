@@ -2,13 +2,16 @@
 // her hooves; the Bou's esquellot, its bellow and its carriers' espadrilles (VOICES).
 // One AudioContext whose life (fade on leaving, iOS's audio session, a stalled clock) is Plassa's page-audio.js.
 import { createPageAudio } from '#plassa/page-audio.js';
+import { createMenuMusic } from '#plassa/menu-music.js';
 import { blipOn } from '#plassa/ui-sound.js';
 import { musicPref } from '#plassa/music-pref.js';
 import { store } from '#plassa/storage.js';
 import { createMusic } from './music.js';
 import { SONGS } from '../../songs/index.js';
+import homeUrl from './menu-music.mp3?url';
+import homeLoop from './menu-music.json' with { type: 'json' };
 
-let ctx = null, out = null, noise = null, life = null, hooks = {};
+let ctx = null, out = null, noise = null, life = null, home = null, homeOn = false, hooks = {};
 
 function audio() {
   if (ctx) return ctx;
@@ -18,6 +21,8 @@ function audio() {
   out = ctx.createGain();
   out.gain.value = .5;
   out.connect(ctx.destination);
+  // page-audio.js unhush() ramps out.gain to 1, matching Pop and the selector's 0.075 RMS level
+  home = createMenuMusic(ctx, out, { url: homeUrl, loop: homeLoop });
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -122,9 +127,9 @@ export const SFX = {
   clop(high, who = 'mula') { if (ready()) VOICES[who].step(ctx.currentTime, high); }, // a foot on the road
 };
 
-// The run's music (music.js), on this context. Each run plays one tune, the next run the next one (as Pop's flow.js),
-// remembered across visits; ?song=aligot forces one (dev). The ♪ is Plassa's one switch (music-pref.js) and the music's only:
-// the runners' sounds stay. ?mute: no music for this visit, the saved choice stays. The home is silent.
+// The run's music (music.js) and the home's (menu-music.js, tools/music/build_lane_menu.py), on this context. Each run plays
+// one tune, the next run the next one (as Pop's flow.js), remembered across visits; ?song=aligot forces one (dev). The ♪ is
+// Plassa's one switch (music-pref.js) and the music's only: the runners' sounds stay. ?mute: no music for this visit.
 const QUERY = new URLSearchParams(location.search), MUTE = QUERY.has('mute'), SONG_KEY = 'jocs.lane.song';
 const FORCED = import.meta.env.DEV && SONGS[QUERY.get('song')] ? QUERY.get('song') : null;
 const LANE_SONGS = ['aligot', 'bequetero']; // the owner's two for Lane (1 Dec 2026); the calm ones are Memory's
@@ -142,8 +147,27 @@ function nextSong() {
 }
 export const music = {
   on: () => musicOn,
-  setOn(v) { musicOn = v; if (!MUTE) musicPref.set(v); },
-  start() { if (musicOn && audio()) (player ??= createMusic(ctx, out, makeBand)).start(nextSong()); }, // inside the tap that starts a run, after wake()
+  setOn(v) {
+    musicOn = v;
+    if (!MUTE) musicPref.set(v);
+    if (!v) home?.stop();
+    else if (homeOn && audio()) { home.play(); life.wake(); }
+  },
+  bindSwitch(el) {
+    const show = () => { el.setAttribute('aria-pressed', musicOn); el.querySelector('.music-off').toggleAttribute('hidden', musicOn); };
+    el.onclick = () => { music.setOn(!musicOn); show(); };
+    show();
+  },
+  home() {
+    player?.stop();
+    homeOn = true;
+    if (musicOn && audio()) { home.play(); life.resume(); }
+  },
+  start() {
+    homeOn = false;
+    home?.stop();
+    if (musicOn && audio()) (player ??= createMusic(ctx, out, makeBand)).start(nextSong());
+  }, // inside the tap that starts a run, after wake()
   tick: speed => player?.tick(speed), // each frame of a run
   crash: () => player?.crash(),
   pause: () => player?.pause(),

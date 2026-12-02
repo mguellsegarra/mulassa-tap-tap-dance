@@ -140,7 +140,7 @@ function aimHome() {
 }
 function toMenu() {
   mode = 'menu';
-  music.stop();
+  music.home();
   aimHome();
   road.clear(); // the home's road is empty
   run = null;
@@ -207,14 +207,12 @@ if (!CAP_APP && (!document.referrer.startsWith(`${location.origin}/`) || perform
 onEveryGesture(unlock);
 setUiSound(SFX.ui);
 // ♪ on the home: the music's switch, Plassa's (sound.js music)
-const showMusic = () => { $('menu-music').setAttribute('aria-pressed', music.on()); $('menu-music').querySelector('.music-off').toggleAttribute('hidden', music.on()); };
-$('menu-music').onclick = () => { music.setOn(!music.on()); showMusic(); };
-showMusic();
+music.bindSwitch($('menu-music'));
 soundOnPress();
 setupSheetKeys({ top: () => [...document.querySelectorAll('.cover:not([hidden]):not(#boot), dialog[open]')].pop() ?? null }); // the topmost: a board over the home, a sheet over both
 onPageLeave(pause);
 onAppInactive(pause);
-audioPage({ hearing: () => mode === 'run' || mode === 'crashed', stall: () => mode === 'run' && (pause(), true) });
+audioPage({ hearing: () => mode === 'run' || mode === 'crashed' || (mode === 'menu' && music.on()), stall: () => mode === 'run' && (pause(), true) });
 setupOrientation(pause);
 stopDoubleTapZoom();
 errors.context(() => ({ game: 'lane', state: mode, gl: GL_NAME }));
@@ -288,6 +286,7 @@ await lines.finished();
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start();
+  if (mode === 'menu') music.home();
   // the tap the music needs (tap-start.js), as Pop's: the title big over the road, then it glides to its place on the home
   waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, title: document.querySelector('.lane-title'),
     onIn: () => sheetsLoad.then(m => { if (mode === 'menu') m?.deviceHint(); }) }); // an app's own browser: its tip, over the whole home

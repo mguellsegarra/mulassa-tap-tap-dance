@@ -252,9 +252,9 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 
 ## cap-sal
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: UNVERIFIED: no individually identifiable photograph found. Ingredient interpretation as an ivory salt shaker with perforated silver cap. URL is family context only.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada4.jpg
+- Fidelity: Wide low yellow-and-brown two-handled earthenware salt pot with a dark rim and "Sal" painted in yellow on the brown chin below the moustache. White ruffled collar and dark rust/orange tunic.
 
 
 ## cap-pebre

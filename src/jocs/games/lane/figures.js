@@ -40,11 +40,12 @@ function alcaldessa() {
 // The second epic (owner, 2 Dec 2026): Valls's former mayor, named only so (locales figure.exalcalde). Tall and broad, white
 // hair swept back with volume, a short full white beard, a navy jacket with a pin on its lapel over an open white shirt;
 // he walks the road waving, as she does.
+const HAIR_EX = '#d4d2cd'; // white going grey, a touch darker than pure white (owner, 2 Dec 2026)
 function exalcalde() {
   const p = buildFigure({ id: 'lane-exalcalde', meta: { gender: 'home' }, age: 'adult', build: 'ample', height: 1.06, skin: '#ecc0a0', beard: true,
-    hair: { style: 'curt', colour: '#f1efea' }, top: { kind: 'jaqueta', colour: '#1f2a48', inner: '#fbfbf8' }, bottom: { kind: 'pantalons', colour: '#1f2a48' } });
+    hair: { style: 'curt', colour: HAIR_EX }, top: { kind: 'jaqueta', colour: '#1f2a48', inner: '#fbfbf8' }, bottom: { kind: 'pantalons', colour: '#1f2a48' } });
   const k = p.spec.headK, extra = new Vox();
-  extra.box(0, .6 + .38 * k, -.02 * k, .34 * k, .07 * k, .3 * k, '#f1efea', 0).box(0, .6 + .43 * k, -.08 * k, .28 * k, .05 * k, .2 * k, '#f1efea', 0); // the hair's volume
+  extra.box(0, .6 + .38 * k, -.02 * k, .34 * k, .07 * k, .3 * k, HAIR_EX, 0).box(0, .6 + .43 * k, -.08 * k, .28 * k, .05 * k, .2 * k, HAIR_EX, 0); // the hair's volume
   extra.box(.13, .47, p.spec.torsoD / 2 + .006, .035, .035, .012, '#c8102e', 0); // the pin on his lapel
   p.torso.add(solid(extra));
   return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };

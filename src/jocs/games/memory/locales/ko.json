@@ -2,6 +2,7 @@
   "title": "Mulassa Memory",
   "music": "음악",
   "back": "게임 목록으로",
+  "back.home": "처음으로",
   "more": "다른 게임도!",
   "moves.count": {
     "other": "시도 {n}회"
@@ -30,7 +31,10 @@
   "lost.title": "앗! 게임이 멈췄어요",
   "lost.text": "휴대폰에서 게임을 3D로 표시하지 못하게 됐어요. 브라우저를 완전히 닫았다가 다시 열어요.",
   "play": "시작",
+  "play.level": "{n}단계 시작",
   "home.tap": "터치해서 시작",
+  "home.free": "깜짝 놀이",
+  "home.levels": "단계 고르기",
   "menu": "메뉴",
   "next.num": "전체 {total}단계 중 {n}단계",
   "next.cards": "카드 {n}장",
@@ -38,6 +42,7 @@
   "levels": "단계 선택",
   "locked": "잠김",
   "done.title": "단계 완료!",
+  "done.all": "{total}단계를 모두 완료했어요!",
   "next": "다음 단계",
   "quit.title": "이번 판을 그만할까요?",
   "quit.stay": "계속하기",
@@ -46,9 +51,6 @@
   "free.sub": "매번 새로운 그림",
   "free.done": "잘했어요!",
   "free.again": "카드 {n}장으로 한 판 더",
-  "free.next": "카드 {n}장으로 놀기",
-  "free.fresh": "새로운 그림",
-  "free.same": "같은 그림으로 다시 하기",
   "free.unit": "장",
   "levels.sub": "순서대로 즐겨요",
   "hud.back": "단계 선택으로 돌아가기"

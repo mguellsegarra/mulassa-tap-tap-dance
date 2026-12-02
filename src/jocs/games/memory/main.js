@@ -6,7 +6,7 @@ import { store } from '#plassa/storage.js';
 import { mountMainSheets } from '../../main-sheets.js';
 import { setupGameInstall } from '../../install.js';
 import { createBoard } from './board.js';
-import { renderLevels, markDone } from './levels.js';
+import { renderLevels, markDone, doneCount } from './levels.js';
 import { escutSvg } from '../../../ui/escuts.js';
 import { UAF_FLAME } from '../../../ui/uaf-logo.js';
 import { PESSIGOLLA_MARK } from '../../../ui/pessigolla-logo.js';
@@ -105,8 +105,7 @@ async function turn(i) {
 async function deal() {
   const level = run.free ? LEVELS.at(-1) : LEVELS[run.i];
   const pairs = (run.free || level.cards || level.figures.length * 2) / 2;
-  const figures = run.same ?? shuffled(level.figures).slice(0, pairs); // «Repeteix les mateixes»: the last Sorpresa's, reshuffled by createGame
-  if (run.free) lastFree = figures;
+  const figures = shuffled(level.figures).slice(0, pairs);
   const next = createGame(figures);
   await board.setLevel(figures, next.cards.length); // rejects if a picture can't load
   game = next; missing = null; // a miss left on the last table (a quit mid-pause) is not this one's
@@ -129,8 +128,8 @@ async function deal() {
   board.deal(game);
 }
 
-async function play(i, free = 0, same = null) {
-  const mine = run = { i, free, same };
+async function play(i, free = 0, from = 'home') {
+  const mine = run = { i, free, from };
   for (const id of COVERS) $(id).hidden = true;
   const level = LEVELS[i];
   $('next-num').hidden = !!mine.free; // a Sorpresa is no level of the 8
@@ -161,33 +160,33 @@ async function levelDone() {
   else levelSheet();
 }
 
-// A level played alone, done: a moment to stop, then the next one or the levels
+// A level played alone, done: explicit next level or back to the levels (after the 8th, back home)
 let doneAt = 0;
 function levelSheet() {
   doneAt = run.i;
   run = null;
-  $('next-level').hidden = doneAt + 1 >= LEVELS.length;
+  const allDone = doneAt + 1 >= LEVELS.length;
+  $('done-title').textContent = allDone ? t('done.all', { total: LEVELS.length }) : t('done.title');
+  $('next-level').hidden = allDone;
+  if (!allDone) $('next-level').textContent = t('play.level', { n: doneAt + 2 });
+  $('to-levels').classList.toggle('btn-primary', allDone);
+  $('to-levels').textContent = allDone ? t('back.home') : t('home.levels');
   $('done-menu').hidden = false;
-  ($('next-level').hidden ? $('to-levels') : $('next-level')).focus({ focusVisible: false });
+  (allDone ? $('to-levels') : $('next-level')).focus({ focusVisible: false });
 }
 
-// A Sorpresa done: the next size up with new figures, the same figures again, the other sizes, or the levels
-const FREE_SIZES = [8, 12, 16];
-let lastFree = null; // the last Sorpresa's figures, for «Repeteix les mateixes»
-const nextSize = n => FREE_SIZES[Math.min(FREE_SIZES.indexOf(n) + 1, FREE_SIZES.length - 1)]; // up a size; 16 stays 16
+// A Sorpresa done: another round of the same size with fresh figures, or back home
 function freeSheet() {
-  const n = run.free, up = nextSize(n);
+  const n = run.free;
   run = null;
-  $('free-next').dataset.cards = up;
-  $('free-next-text').textContent = up === n ? t('free.again', { n }) : t('free.next', { n: up });
-  $('free-same').dataset.cards = n;
-  FREE_SIZES.filter(x => x !== up).forEach((x, k) => { const b = document.querySelectorAll('.free-size')[k]; b.dataset.cards = x; b.querySelector('b').textContent = x; });
+  $('free-next').dataset.cards = n;
+  $('free-next').textContent = t('free.again', { n });
   $('free-menu').hidden = false;
   $('free-next').focus({ focusVisible: false });
 }
-const playFree = n => { store.set('memory-free-cards', n); play(0, +n); };
+const playFree = n => { store.set('memory-free-cards', n); play(0, +n, 'free'); };
 
-const COVERS = ['home', 'levels-menu', 'done-menu', 'free-menu', 'quit-menu'];
+const COVERS = ['home', 'free-pick-menu', 'levels-menu', 'done-menu', 'free-menu', 'quit-menu'];
 // a screen over the bare table: no cards, no HUD behind it
 function bare(id) {
   run = null;
@@ -195,41 +194,56 @@ function bare(id) {
   $('hud').inert = true;
   for (const c of COVERS) $(c).hidden = c !== id;
 }
+function syncHome() {
+  const done = doneCount();
+  $('play-label').textContent = done > 0 && done < LEVELS.length ? t('play.level', { n: done + 1 }) : t('play');
+}
 function toHome() {
+  syncHome();
   bare('home');
   $('play').focus({ focusVisible: false });
 }
+function showFreePick() {
+  bare('free-pick-menu');
+  document.querySelector('#free-pick-menu .pick-num').focus({ focusVisible: false });
+}
 function showLevels() {
   bare('levels-menu');
-  renderLevels($('level-grid'), i => play(i)).focus({ focusVisible: false });
+  renderLevels($('level-grid'), i => play(i, 0, 'levels')).focus({ focusVisible: false });
 }
-$('play').addEventListener('click', showLevels);
+function leaveTo(where) {
+  if (where === 'levels') showLevels();
+  else if (where === 'free') showFreePick();
+  else toHome();
+}
+$('play').addEventListener('click', () => { const done = doneCount(); play(done < LEVELS.length ? done : LEVELS.length - 1, 0, 'home'); });
+$('home-free').addEventListener('click', showFreePick);
+$('home-levels').addEventListener('click', showLevels);
+$('free-pick-back').addEventListener('click', toHome);
 $('levels-back').addEventListener('click', toHome);
-$('next-level').addEventListener('click', () => play(doneAt + 1));
-$('to-levels').addEventListener('click', showLevels);
+$('next-level').addEventListener('click', () => play(doneAt + 1, 0, 'levels'));
+$('to-levels').addEventListener('click', () => { if (doneAt + 1 >= LEVELS.length) toHome(); else showLevels(); });
 // ‹ with cards already turned and pairs left: ask first, a tap by mistake must not lose a game half played
 const midGame = () => !!run && !!game && game.moves > 0 && game.pairs < game.total;
 function leave() {
-  if (!midGame()) return showLevels();
+  if (!midGame()) return leaveTo(run?.from);
   $('quit-menu').hidden = false;
   $('quit-stay').focus({ focusVisible: false });
 }
 $('hud-back').addEventListener('click', leave);
 $('quit-stay').addEventListener('click', () => { $('quit-menu').hidden = true; });
-$('quit-go').addEventListener('click', showLevels);
-// the size is kept for «Una altra»
-// the picker's sizes and the end sheet's: new figures at that size (kept on the device)
+$('quit-go').addEventListener('click', () => leaveTo(run?.from));
+// Sorpresa's three size tiles and its end sheet's replay: fresh figures at that size
 for (const b of document.querySelectorAll('.pick-num')) b.addEventListener('click', () => playFree(b.dataset.cards));
 $('free-next').addEventListener('click', () => playFree($('free-next').dataset.cards));
-$('free-same').addEventListener('click', () => play(0, +$('free-same').dataset.cards, lastFree));
-$('free-levels').addEventListener('click', showLevels);
+$('free-back').addEventListener('click', toHome);
 // the way back replaces this page (location.replace, the app's launcher: native.js); still a real link for a new tab
 $('back').addEventListener('click', e => {
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   exitGame($('back').href);
 });
-const musicBtns = document.querySelectorAll('.music-btn'); // the HUD's and the home's
+const musicBtns = document.querySelectorAll('.music-btn'); // the HUD's, the home's and the pickers'
 const syncMusicBtn = () => { for (const b of musicBtns) { b.setAttribute('aria-pressed', musicOn()); b.querySelector('.music-off').toggleAttribute('hidden', musicOn()); } };
 for (const b of musicBtns) b.addEventListener('click', () => { setMusicOn(!musicOn()); syncMusicBtn(); });
 syncMusicBtn();
@@ -237,9 +251,10 @@ syncMusicBtn();
 const back = () => {
   if (document.querySelector('dialog[open]') || !$('next-menu').hidden) return;
   if (!$('quit-menu').hidden) $('quit-menu').hidden = true; // Escape on the question: stay
-  else if (!$('levels-menu').hidden) toHome();
+  else if (!$('free-pick-menu').hidden || !$('levels-menu').hidden) toHome();
   else if (run) leave();
-  else if (!$('done-menu').hidden || !$('free-menu').hidden) showLevels();
+  else if (!$('done-menu').hidden) (doneAt + 1 >= LEVELS.length ? toHome() : showLevels());
+  else if (!$('free-menu').hidden) toHome();
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 // Android's back button in the app: as Escape, and from the levels with no game on to the games menu
@@ -273,11 +288,12 @@ await board.warm();
 await document.fonts.ready;
 await lines.finished();
 booted = true;
-$('play').disabled = false;
+syncHome();
+for (const id of ['play', 'home-free', 'home-levels']) $(id).disabled = false;
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
   // the tap the music needs (tap-start.js), as Pop's: the title and the five figures big; the row fades, the title glides home
-  waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, art: $('row'), title: document.querySelector('.memory-title') });
+  waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'), art: $('row'), title: document.querySelector('.memory-title') });
   setTimeout(() => { $('boot').hidden = true; }, 400); // kept, still: the error card comes up in it
 });

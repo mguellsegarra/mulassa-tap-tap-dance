@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { deviceBest } from '#plassa/best.js';
 
 const { best: doneCount, raiseBest } = deviceBest('memory-levels-done');
+export { doneCount };
 export const markDone = i => raiseBest(i + 1); // only ever rises: replaying an early level keeps the later ones open
 
 // each tile's picture: the first of its figures no earlier tile shows

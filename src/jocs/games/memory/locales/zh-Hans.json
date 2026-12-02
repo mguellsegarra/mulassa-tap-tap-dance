@@ -2,6 +2,7 @@
   "title": "Mulassa Memory",
   "music": "音乐",
   "back": "返回游戏列表",
+  "back.home": "返回首页",
   "more": "更多游戏！",
   "moves.count": {
     "other": "{n}步"
@@ -30,7 +31,10 @@
   "lost.title": "哎呀，游戏停止了",
   "lost.text": "手机无法再显示3D游戏了。请完全关闭浏览器后重新打开。",
   "play": "开始",
+  "play.level": "玩第{n}关",
   "home.tap": "轻触开始",
+  "home.free": "惊喜一局",
+  "home.levels": "选一关",
   "menu": "菜单",
   "next.num": "第{n}关，共{total}关",
   "next.cards": "{n}张牌",
@@ -38,6 +42,7 @@
   "levels": "关卡",
   "locked": "未解锁",
   "done.title": "过关了！",
+  "done.all": "你闯过了全部{total}关！",
   "next": "下一关",
   "quit.title": "要退出这一局吗？",
   "quit.stay": "继续玩",
@@ -46,9 +51,6 @@
   "free.sub": "每次都有新面孔",
   "free.done": "真棒！",
   "free.again": "再玩一局{n}张牌",
-  "free.next": "玩{n}张牌",
-  "free.fresh": "新面孔",
-  "free.same": "用相同的牌再玩一次",
   "free.unit": "张牌",
   "levels.sub": "按顺序挑战",
   "hud.back": "返回关卡选择"

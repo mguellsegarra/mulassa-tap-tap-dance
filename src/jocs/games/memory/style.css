@@ -83,6 +83,19 @@
 @media (max-height: 640px) { .home-sheet { gap: 12px; padding: 16px; } .memory-title { width: 76%; margin: 0 auto; } }
 @media (max-height: 600px) { .home-sheet { gap: 10px; } .memory-title { width: 56%; } }
 
+/* The home waits for the tap (tap-start.js), as Pop's: the title big on the felt, the five figures under it and the gold button
+   at the bottom; after the tap the sheet's card and the rest come in */
+.sp-home #home { padding: calc(var(--sat) + clamp(24px, 6dvh, 56px)) 16px calc(var(--sab) + clamp(32px, 8dvh, 72px)); }
+.sp-home .home-sheet { display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 4dvh, 40px); width: min(560px, 100%); height: 100%; max-height: none; padding: 0; border-color: transparent; background: none; box-shadow: none; }
+.sp-home .memory-title { width: min(100%, 52dvh); margin-top: auto; } /* the title and the figures one group in the middle of what the button leaves */
+.sp-home #row { width: 100%; }
+.sp-home #tap-start { width: min(100%, 380px); margin: auto 0 0; }
+.sp-home #pitch, .sp-home #play, .sp-home #home .entities, .sp-home #back, .sp-home #home .memory-tools { display: none; }
+@keyframes sp-card { from { border-color: transparent; background-color: transparent; box-shadow: none; } }
+.sp-in .home-sheet { animation: sp-card .3s ease-out both; }
+.sp-in #pitch, .sp-in #play, .sp-in #row, .sp-in #home .entities, .sp-in #back, .sp-in #home .memory-tools { animation: sp-fade .3s ease-out .05s both; }
+@media (prefers-reduced-motion: reduce) { .sp-in #home *, .sp-in .home-sheet { animation: none !important; } }
+
 /* A big window: the home and the levels grow with it (the sheets' phone size left them small in a desktop's middle) */
 @media (min-width: 900px) and (min-height: 700px) {
   #home .home-sheet { width: min(460px, 100%); }

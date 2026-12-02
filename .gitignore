@@ -62,3 +62,6 @@ docs/i18n-ui-inventory/
 *.pgdump
 db-backup-*/
 
+
+# Impeccable design hook: its ignores and cache stay on this machine
+.impeccable/

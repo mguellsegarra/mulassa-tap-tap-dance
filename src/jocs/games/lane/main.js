@@ -25,6 +25,7 @@ import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { bootLines } from '#plassa/boot-lines.js';
 import { haptic } from '#plassa/haptics.js';
 import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
+import { waitForTap } from '#plassa/tap-start.js';
 import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import '#plassa/focus.js';
@@ -288,7 +289,9 @@ await lines.finished();
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start();
-  sheetsLoad.then(m => { if (mode === 'menu') m?.deviceHint(); }); // an app's own browser: its tip, over the home
+  // the tap the music needs (tap-start.js), as Pop's: the title big over the road, then it glides to its place on the home
+  waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, title: document.querySelector('.lane-title'),
+    onIn: () => sheetsLoad.then(m => { if (mode === 'menu') m?.deviceHint(); }) }); // an app's own browser: its tip, over the whole home
   setTimeout(() => { $('boot').hidden = true; }, 400);
 });
 // dev: __lane.run to read the run from the console

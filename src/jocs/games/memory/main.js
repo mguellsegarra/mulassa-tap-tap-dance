@@ -21,6 +21,7 @@ import { watchUpdates } from '#plassa/update-watch.js';
 import { stopDoubleTapZoom } from '#plassa/double-tap.js';
 import { onEveryGesture } from '#plassa/gesture.js';
 import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
+import { waitForTap } from '#plassa/tap-start.js';
 import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { bootLines } from '#plassa/boot-lines.js';
@@ -276,5 +277,7 @@ $('play').disabled = false;
 requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)
+  // the tap the music needs (tap-start.js), as Pop's: the title and the five figures big; the row fades, the title glides home
+  waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, art: $('row'), title: document.querySelector('.memory-title') });
   setTimeout(() => { $('boot').hidden = true; }, 400); // kept, still: the error card comes up in it
 });

@@ -31,6 +31,7 @@
   "lost.title": "Ops! Il gioco si è fermato",
   "lost.text": "Il telefono ha smesso di mostrare il gioco in 3D. Chiudi del tutto il browser e riaprilo.",
   "play": "Gioca",
+  "home.tap": "Tocca per giocare",
   "menu": "Menu",
   "next.num": "Livello {n} di {total}",
   "next.cards": "{n} carte",

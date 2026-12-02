@@ -38,6 +38,12 @@ for (const { page, manifest, start, button } of apps) {
 // the splash shows only the title, the figures and «Toca per jugar»: the install button comes in with the home
 const popCss = read('src/jocs/games/pop/style.css');
 for (const state of ['sp-home', 'sp-in']) assert(popCss.includes(`.${state} #menu-install`), `Pop's .${state} covers #menu-install`);
+// Memory and Lane wait for the same tap (tap-start.js): the corner holding their install button stays out until it
+for (const [game, corner] of [['memory', '#home .memory-tools'], ['lane', '.home-cover .corner-r']]) {
+  assert(read(`src/jocs/games/${game}/main.js`).includes('waitForTap('), `${game}: its home waits for the tap`);
+  const css = read(`src/jocs/games/${game}/style.css`);
+  for (const state of ['sp-home', 'sp-in']) assert(css.includes(`.${state} ${corner}`), `${game}'s .${state} covers ${corner} (#menu-install)`);
+}
 
 // plural forms: a child process per language, as the language is chosen once per page
 const words = lang => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `

@@ -32,6 +32,7 @@
   "lost.title": "Ups! Jocul s-a oprit",
   "lost.text": "Telefonul nu mai afișează jocul în 3D. Închide complet browserul și deschide-l din nou.",
   "play": "Joacă",
+  "home.tap": "Atinge și joacă",
   "menu": "Meniu",
   "next.num": "Nivelul {n} din {total}",
   "next.cards": "Cărți: {n}",

@@ -31,6 +31,7 @@
   "lost.title": "Ups! El joc s’ha aturat",
   "lost.text": "El mòbil ha deixat de mostrar el joc en 3D. Tanca el navegador del tot i torna’l a obrir.",
   "play": "Juga",
+  "home.tap": "Toca per jugar",
   "menu": "Menú",
   "next.num": "Nivell {n} de {total}",
   "next.cards": "{n} cartes",

@@ -31,6 +31,7 @@
   "lost.title": "Ups! Das Spiel wurde angehalten",
   "lost.text": "Dein Handy zeigt das Spiel nicht mehr in 3D. Schließe den Browser ganz und öffne ihn wieder.",
   "play": "Spielen",
+  "home.tap": "Tippen zum Spielen",
   "menu": "Menü",
   "next.num": "Stufe {n} von {total}",
   "next.cards": "{n} Karten",

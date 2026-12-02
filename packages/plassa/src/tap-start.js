@@ -3,7 +3,7 @@
 // that out); the tap starts the music (onGo, inside the gesture), the art and the button fade where they are, the title
 // glides to its place on the home (first, last, invert, play) and <body class="sp-in"> brings the rest in.
 // Enter or Space on the focused button counts too (sheet-keys.js): a key press has no pointerup.
-export function waitForTap({ label, onGo, into, art, title, onIn = () => {} }) { // onIn: the home whole, its fade in done
+export function waitForTap({ label, onGo, into, art = null, title, onIn = () => {} }) { // onIn: the home whole, its fade in done
   const btn = Object.assign(document.createElement('button'), { type: 'button', id: 'tap-start', className: 'btn btn-primary btn-big', textContent: label }); // the game's main button (base.css), its colour
   into.append(btn); // where the home's main button sits
   document.body.classList.add('sp-home');
@@ -16,7 +16,8 @@ export function waitForTap({ label, onGo, into, art, title, onIn = () => {} }) {
     // in one frame took 104-109 ms; apart, neither passed 40 (LAN probe, 10 Nov 2026)
     requestAnimationFrame(() => {
       const hide = { duration: 120, easing: 'ease-in', fill: 'forwards' }; // short: the whole tap → home in ~0.45 s (it read as slow at ~1 s on an iPhone)
-      const fades = [art, btn].map(el => el.animate([{ opacity: 1 }, { opacity: 0 }], hide));
+      // no art (Lane: the title alone over the blurred road): the button's fade leads
+      const fades = [art ?? btn, btn].map(el => el.animate([{ opacity: 1 }, { opacity: 0 }], hide));
       fades[0].finished.then(() => {
         const a = title.getBoundingClientRect();
         btn.remove();

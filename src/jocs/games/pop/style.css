@@ -59,7 +59,7 @@ dialog .feedback-field { border-color: color-mix(in srgb, var(--accent) 60%, tra
 .c-play-row > #menu-best { grid-column: 1 / -1; }
 #play { order: 1; } /* under the board's button */
 #help { order: 2; width: clamp(60px, 7dvh, 88px); height: clamp(60px, 7dvh, 88px); font: 800 clamp(26px, 3dvh, 36px)/1 'Baloo 2', system-ui, sans-serif; } /* .btn-big's height */
-#tap-start { grid-column: 1 / -1; } /* the first screen's one button, the whole row */
+.c-play-row > #tap-start { grid-column: 1 / -1; } /* the first screen's one button, the whole row */
 #menu-best .go { display: none; }
 
 #end-name { text-decoration: none; } /* a link to mulassa.cat's name sheet, drawn as the sheet's buttons */
@@ -86,7 +86,6 @@ dialog .feedback-field { border-color: color-mix(in srgb, var(--accent) 60%, tra
 
 /* The home waits for the tap (tap-start.js): the title big, the live figures and mulassa.cat's gold button, one group in the
    middle over the blurred board; the rest of the home comes in after the tap */
-@keyframes sp-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
 .sp-home .c-hero { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2dvh, 24px); padding: calc(var(--sat) + clamp(24px, 6dvh, 56px)) var(--m) calc(var(--sab) + clamp(32px, 8dvh, 72px)); } /* the title on top, the button at the bottom, the figures in the middle of what is left */
 .sp-home .c-text { display: contents; }
 .sp-home .pop-title { width: min(1100px, 100vw - 4 * var(--m), 62dvh); } /* by the height: a 2560×1440 screen gets its share */
@@ -94,13 +93,11 @@ dialog .feedback-field { border-color: color-mix(in srgb, var(--accent) 60%, tra
 .sp-home .c-art canvas { --k: 1.35; } /* bigger while they wait */
 .sp-home .c-play-row { order: 3; }
 .sp-home .c-pitch, .sp-home .c-top:not(#x), .sp-home .c-play-row > :not(#tap-start), .sp-home #back, .sp-home #menu-music, .sp-home #menu-install, .sp-home #settings, .sp-home #help { display: none; }
-#tap-start { animation: sp-breathe 1.6s ease-in-out infinite; } /* Plassa's main button (tap-start.js), as wide as Juga after it, breathing while it waits */
 /* after the tap: what was hidden comes in, a little after the title and the figures have started to move */
 .sp-in .c-pitch, .sp-in .c-top, .sp-in .c-play-row > *, .sp-in #back, .sp-in #menu-music, .sp-in #menu-install, .sp-in #settings, .sp-in #help { animation: sp-fade .3s ease-out .05s both; } /* with tap-start.js's 120 ms and 350 ms glide: the home whole in ~0.45 s */
 /* the live figures fade where they wait (tap-start.js), then in on the home (a canvas glided while resized looked warped) */
 .sp-in .c-art { animation: sp-fade .3s ease-out both; }
-@keyframes sp-fade { from { opacity: 0; translate: 0 8px; } }
-@media (prefers-reduced-motion: reduce) { #tap-start, .sp-in .home * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sp-in .home * { animation: none !important; } } /* #tap-start: game.css */
 /* the level step (level-step.js): the main game's segmented levels (level-seg.css) in Pop's sheet */
 .level-sheet { --sel-muted: #e8d8b8; text-align: center; }
 .level-sheet h2 { margin: 0 0 16px; }

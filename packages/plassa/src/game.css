@@ -73,6 +73,11 @@ a.exit:focus-visible .exit-tip { animation: none; opacity: 1; }
 @media (hover: hover) { a.exit:hover .exit-tip { animation: none; opacity: 1; } } /* a tap leaves :hover on a touch screen: the tip stuck up */
 @keyframes exit-tip { 0% { opacity: 0; translate: -8px -50%; scale: .9; } 3% { opacity: 1; translate: 0 -50%; scale: 1.08; } 5%, 58% { opacity: 1; translate: 0 -50%; scale: 1; } 60%, 100% { opacity: 0; translate: 0 -50%; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { a.exit.more .exit-dot::after { animation: none; } @keyframes exit-tip { 0% { opacity: 0; } 3%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } } }
+/* the home's first screen (tap-start.js): its one button breathes while it waits; each game's .sp-in brings the rest in with sp-fade */
+@keyframes sp-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
+@keyframes sp-fade { from { opacity: 0; translate: 0 8px; } }
+#tap-start { animation: sp-breathe 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #tap-start { animation: none; } }
 /* the board sheet: the top 50, your row lit */
 .board-sheet { display: flex; flex-direction: column; gap: 12px; width: min(400px, 100%); }
 .board-list { min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 60%, transparent) transparent; }

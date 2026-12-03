@@ -193,7 +193,17 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       // no gap and the end still in view (a fast flick): the next one; the observer only fires on a change
       const l = $('board-list');
       if (!p.s.near.length && l.scrollHeight - l.scrollTop - l.clientHeight < 240) loadMore();
-    } catch { if (p.req === boardReq) { p.busy = false; p.failed = true; status(); if (keys) (p.s.near.length ? p.gapBtn : p.more.querySelector('button'))?.focus(); } }
+    } catch {
+      if (p.req !== boardReq) return;
+      const list = $('board-list');
+      const atEnd = !p.s.near.length && list.scrollHeight - list.scrollTop - list.clientHeight <= 1;
+      p.busy = false;
+      p.failed = true;
+      status();
+      // The retry can wrap onto more lines than the loading text.
+      if (atEnd) list.scrollTop = list.scrollHeight;
+      if (keys) (p.s.near.length ? p.gapBtn : p.more.querySelector('button'))?.focus();
+    }
   }
   // the scroll that centres the own row in the list, or null with none
   function meTop() {
@@ -215,8 +225,8 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     jump.classList.toggle('off', seen && list.scrollTop < 4);
   }
   function jumpTo() {
-    const top = $('board-jump').dataset.to === 'top' ? 0 : meTop() ?? 0;
-    $('board-list').scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
+    const toTop = $('board-jump').dataset.to === 'top';
+    $('board-list').scrollTo({ top: toTop ? 0 : meTop() ?? 0, behavior: toTop || reduced() ? 'instant' : 'smooth' });
   }
   function closeBoard() { boardReq++; moreSeen?.disconnect(); pages = null; $('board-menu').hidden = true; focusBack(); }
 

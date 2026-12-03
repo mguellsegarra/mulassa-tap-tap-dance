@@ -136,3 +136,16 @@ Read-only issue inspection (organization `ondori`, project `mulassa-tap-tap-danc
 - A commit holds only that task's changes, never another agent's. `git commit -- <paths>` is not enough: it takes every edit in those files, and another agent may have touched them since you last looked. Right before committing, re-read `git diff` for each path and check the index with `git diff --cached --stat`; if a file mixes work, stage only your hunks (`git apply --cached`) and commit the index. Before any push, check that `git show --stat` matches what the owner confirmed.
 - Several agents may edit the same files at once: use targeted edits (no whole-file rewrites), re-read right before editing,
   and stay out of areas another agent owns. Put new code in the module that owns the concern (see `docs/agents/structure.md`) — `main.js` does not grow.
+
+## UI copy punctuation
+
+- **Drop the final full stop from short UI text.** Apply this across the main game, every mini-game, shared UI and
+  public-facing pages, in every language. Labels, taglines, card blurbs, hints, captions, toasts and brief status messages
+  omit the closing `.` or `。`, even if the text contains more than one sentence. For example, «Atrapa la Mulassa.
+  Evita els Dracs.» becomes «Atrapa la Mulassa. Evita els Dracs». Keep punctuation between sentences, abbreviation
+  periods, question marks, exclamation marks and ellipses. Use normal punctuation in long explanatory paragraphs,
+  help and privacy prose, documentation and SEO text (titles, metadata, JSON-LD and `llms.txt`).
+- **Check this before handing off any UI change.** Review new and edited copy and any text newly shown by the change,
+  including reused strings, every locale, and matching inline or generated fallbacks. Read the rendered text in
+  context when strings are joined so that a period separating sentences stays in place. Apply the same check in
+  code review.

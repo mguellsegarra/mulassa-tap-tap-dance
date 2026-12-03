@@ -6,17 +6,21 @@ import { createRun } from '../../src/jocs/games/lane/run.js';
 // a repeatable run: the same rows every time
 const seeded = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-test('the speed eases up to 40 m/s at 60 s, then creeps up to 48 and stays there', () => {
-  let last = 0;
-  for (let t = 0; t <= 400; t += .5) {
-    const v = speedAt(t);
-    assert(v >= last && v <= 48, `${v} m/s at ${t} s`);
-    last = v;
+test('v5 follows the old curve through 220 s, then climbs by 0.10 m/s each second', () => {
+  for (let t = 0; t <= 220; t += .25) {
+    const old = Math.min(48, 40 - 26 * (1 - Math.min(1, t / 60)) ** 1.3 + .05 * Math.max(0, t - 60));
+    assert.equal(speedAt(t), old);
   }
-  assert.equal(speedAt(60), 40);
-  assert(speedAt(120) > 42 && speedAt(120) < 44, 'a long run keeps getting faster, slowly');
-  assert.equal(speedAt(400), 48);
-  assert(speedAt(45) < 38, 'still climbing at 45 s: the difficulty comes from the phrases, not the speed (owner, 1 Dec 2026)');
+  for (const [t, expected] of [[219.99, 47.9995], [220, 48], [220.01, 48.001], [300, 56], [600, 86], [1200, 146]]) {
+    assert(Math.abs(speedAt(t) - expected) < 1e-9, `speed at ${t} s`);
+  }
+});
+
+test('at the cap speed a head-on hit cannot tunnel past the runner in one tick', () => {
+  const run = newRun(seeded(1));
+  run.elapsed = 1200 - 1 / 120;
+  run.things.push({ kind: 'catala', lane: 1, wide: false, d: PLAYER_AT + HIT_ARC });
+  assert(step(run, 1 / 120, 0).some(e => e.type === 'hit'));
 });
 
 // one thing alone on the road, straight at her: the bump events it gives as she runs over it

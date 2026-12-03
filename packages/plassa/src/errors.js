@@ -165,6 +165,7 @@ if (w) {
     const timing = {};
     for (const key of ['visibleMs', 'phaseMs']) if (Number.isFinite(failure[key]) && failure[key] >= 0) timing[key] = Math.min(300000, Math.round(failure[key]));
     if (/^(error|rejection|resource:[A-Z]{1,12})$/.test(failure.cause)) timing.cause = failure.cause; // only the games' watchdog (plassa/boot-watchdog.js) sets it
+    if (typeof failure.step === 'string' && /^[a-z]{1,12}$/.test(failure.step)) timing.step = failure.step; // a game's boot step, a word from its own code
     errors.report('boot-failed', { phase, reason, ...timing });
     errors.start();
   };

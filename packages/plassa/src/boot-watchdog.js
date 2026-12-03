@@ -9,7 +9,8 @@
     var boot = document.getElementById('boot'), W = window.__gameBootWords || {};
     if (shown || !boot) return;
     shown = true;
-    window.__mulassaBootFailure = { phase: 'init', reason: reason || 'startup', cause: cause, visibleMs: seen }; /* plassa/errors.js reports it */
+    /* step: the boot's await it was on (window.__gameBootStep, set by the game's main.js), to tell where a deadline stalled */
+    window.__mulassaBootFailure = { phase: 'init', reason: reason || 'startup', cause: cause, step: window.__gameBootStep, visibleMs: seen }; /* plassa/errors.js reports it */
     if (window.__mulassaReportBoot) window.__mulassaReportBoot();
     root.classList.remove('ready');
     boot.className = 'cover fail';

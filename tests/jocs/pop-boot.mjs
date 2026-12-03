@@ -70,6 +70,11 @@ for (const [fire, cause] of [[q => q.listeners.error({ target: { tagName: 'LINK'
     vm.runInNewContext(bridge, { w, errors: { report: (kind, tags) => events.push(tags), start() {} } });
     assert.equal(events[0].cause, sent, `forwarded cause for ${cause}`);
   }
+  for (const [step, sent] of [['warm', 'warm'], [undefined, undefined], ['Warm up', undefined], ['x'.repeat(13), undefined]]) {
+    const events = [], w = { __mulassaBootFailure: { phase: 'init', reason: 'deadline', step } };
+    vm.runInNewContext(bridge, { w, errors: { report: (kind, tags) => events.push(tags), start() {} } });
+    assert.equal(events[0].step, sent, `forwarded step for ${step}`);
+  }
   const crumbs = [], w = { __gameBootSkipped: ['IMG', 'https://x.test/private'] };
   vm.runInNewContext(bridge, { w, errors: { report() {}, start() {}, breadcrumb: (kind, data) => crumbs.push([kind, { ...data }]) } });
   assert.deepEqual(crumbs, [['boot-resource-failed', { tag: 'IMG' }]], 'skipped files become breadcrumbs, tag names only');
@@ -82,6 +87,7 @@ assert.equal(p.boot.className, 'cover', 'an error once the home is up is not a b
 { // 30 s on screen with no home: the card; time hidden does not count
   let t = 0;
   const q = page({ clock: { now: () => t } });
+  q.win.__gameBootStep = 'fonts'; // a game's main.js marks each await of its boot
   const tick = (hidden = false) => { q.win.document.hidden = hidden; t += 1000; q.timers.shift()(); };
   for (let s = 0; s < 20; s++) tick(true);
   for (let s = 0; s < 29; s++) tick();
@@ -89,6 +95,7 @@ assert.equal(p.boot.className, 'cover', 'an error once the home is up is not a b
   tick(); tick();
   assert.equal(q.boot.className, 'cover fail', 'past 30 s on screen: the card');
   assert.equal(q.win.__mulassaBootFailure.reason, 'deadline');
+  assert.equal(q.win.__mulassaBootFailure.step, 'fonts', 'the boot step the game had reached (window.__gameBootStep)');
 }
 
 // the figures' portraits (help.js, the HUD's chip): one file each, no longer drawn on the player's device

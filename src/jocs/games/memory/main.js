@@ -259,6 +259,7 @@ if (import.meta.env.DEV) window.__memory = { get game() { return game; }, get ru
 mountMainSheets();
 setupGameInstall('menu-install');
 await yieldBoot();
+window.__gameBootStep = 'board'; // where a stalled boot stood, for its report (plassa/boot-watchdog.js)
 board = await createBoard($('scene')); // no WebGL: the base's card is up (gpu-guard.js rendererOrCard)
 // Registered after WebGLRenderer so Three.js clears _isContextLost before our restored redraw runs.
 guardGpu([$('scene')], {
@@ -270,14 +271,18 @@ guardGpu([$('scene')], {
   },
   dead: () => { errors.report('webgl-not-restored', { game: 'memory' }); window.__gameFail?.(t('lost.title'), t('lost.text'), 'webgl-not-restored'); },
 });
+window.__gameBootStep = 'warm';
 await board.warm();
 deals = createDeals(board);
 deals.warm(LEVELS[doneCount()]);
 addEventListener('resize', layout);
 await yieldBoot();
 prepareAudio();
+window.__gameBootStep = 'fonts';
 await document.fonts.ready;
+window.__gameBootStep = 'sheets';
 await sheets.warm();
+window.__gameBootStep = 'lines';
 await lines.finished();
 booted = true;
 sheets.syncHome();

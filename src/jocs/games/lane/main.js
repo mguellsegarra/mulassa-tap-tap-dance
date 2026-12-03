@@ -49,6 +49,7 @@ await yieldBoot();
 const renderer = rendererOrCard(() => new THREE.WebGLRenderer({ canvas, antialias: !LOW, powerPreference: 'high-performance' }));
 await yieldBoot();
 const chrome = createLaneChrome(['pause-menu', 'end-menu', 'board-menu', 'card-menu', 'credits-menu']);
+window.__gameBootStep = 'world'; // where a stalled boot stood, for its report (plassa/boot-watchdog.js)
 const world = await createWorld(scene, renderer, (p, snap) => chrome.sync(p, camera.fov, snap));
 await yieldBoot();
 const mula = createRunners(); // the Mulassa or the Bou, turn by turn (figures.js)

@@ -1,75 +1,85 @@
-// The Gegant de la Porra and the Geganta, Valls's gegants (1947), as Valls's own rubber toys show them (Casa Bonifàs),
-// the dress they wore until 2024: chunky voxels facing the Mulassa (+z), few pieces, each one there to be told apart from afar.
-// Him: a gold crown, black hair and beard, the porra (a spiked silver mace) over his right shoulder, a camel tunic with a
-// striped chevron yoke and Valls's arms, dark green sleeves, a gold scalloped hem over grey, a dark green skirt, a sword at his
-// left hand, a crimson cape edged in gold. Her: a silver crown on a gold band, two dark braids, white sleeves, a burgundy
-// bodice with gold scrolls, a burgundy panel down a gold pleated skirt, a navy cape edged in gold, a white bouquet.
+// The Gegant de la Porra and the Geganta, Valls's gegants (1947), in the dress they wear since Corpus 2024 (Carlos Morillo and
+// Paula Briones's design, sewn by Folk al Biaix): chunky voxels facing the Mulassa (+z), few pieces, each one there to be told
+// apart from afar; their torsos in bold blocks, the small embroidery left out (owner, 3 Dec 2026).
+// Him: a silver crown with red stones over a red cap, black hair and beard, the porra (a spiked mace) over his right shoulder,
+// a yellow-green capelet with a terracotta band and a silver medallion, a navy tunic with Valls's arms, a leather belt, a gold
+// tabard, a grey skirt, a green hem with red crosses on gold, a sword in a navy scabbard at his left hand, a red cape edged
+// in fur. Her: a gold crown with silver stars over a white veil, two long braids tied in red, a burgundy yoke with a silver
+// brooch, a lace bodice, a blue satin sash with its bow and tails, a terracotta skirt with a white embroidered band, a beige
+// underskirt, a green damask cape lined in black, a lace handkerchief in her right hand, a pink bouquet in her left.
 import * as THREE from 'three';
 import { Vox } from '../../../scene/models/voxel.js';
 import { solid } from './solid.js';
+import { GOLD, SILVER, LACE, CRIMSON, anchor, face } from './gegants-parts.js';
+import { lladrefaves, gegantona } from './gegantons.js';
 
-const GOLD = '#d9a93a', EYE = '#2a1a12';
-// where a lantern hangs (lanterns.js): a point at a fist's underside, in the figure's own frame
-function anchor(g, x, y, z) {
-  const hand = new THREE.Object3D();
-  hand.position.set(x, y, z);
-  g.add(hand);
-  return hand;
-}
-
-// a face's front details on a head whose front is at z = f
-function face(v, y, f, { brow, lip, nose }) {
-  for (const s of [-1, 1]) {
-    v.box(s * .17, y + .5, f, .16, .08, .04, '#f6f1ea', 0).box(s * .17, y + .51, f + .01, .08, .06, .04, EYE, 0); // eye, the pupil inside the white's rim
-    v.box(s * .17, y + .62, f, .2, .05, .04, brow, 0);
+// a cape open at the front: steps of [y0, y1, half-width], wider toward the ground, each a back and two sides that come round to
+// z = front. Inside, the lining; down the opening, an edge w wide; round the foot, hem bands [colour, height] from the ground up.
+// Lining, edge and hem sit a hair off the cloth's own planes: no two faces of different colours share one (solid.js)
+const CAPE_BACK = -.66;
+function cape(v, steps, { cloth, lining, edge, w, hem, front }) {
+  const mid = (front + CAPE_BACK) / 2, deep = front - CAPE_BACK;
+  for (const [y0, y1, hw] of steps) {
+    const h = y1 - y0;
+    v.box(0, y0, CAPE_BACK, hw * 2, h, .12, cloth, 0).box(0, y0, CAPE_BACK + .08, hw * 2 - .6, h - .01, .02, lining, 0);
+    for (const s of [-1, 1]) {
+      v.box(s * (hw - .15), y0, mid, .3, h, deep, cloth, 0).box(s * (hw - .315), y0, mid, .03, h - .01, deep, lining, 0);
+      v.box(s * (hw - .32 + w / 2), y0 - .02, front, w, h, .06, edge, 0);
+    }
   }
-  v.box(0, y + .3, f, .12, .2, .08, nose, 0);
-  v.box(0, y + .2, f, .2, .05, .04, lip, 0);
-}
-// a crown: a band with gems and a ring of points; tall: the Geganta's silver one, higher and closed
-function crown(v, y, w, { band, top, tall = false }) {
-  v.box(0, y, 0, w, .24, w * .9, band, .02);
-  for (const [x, c] of [[-.3, '#c0283c'], [0, '#3f9a5a'], [.3, '#c0283c']]) v.box(x * w, y + .07, w * .45, .1, .1, .03, c, 0);
-  const h = tall ? .5 : .3;
-  v.box(0, y + .24, 0, w * .86, h * .5, w * .78, top, .02);
-  for (const [x, z] of [[-.4, .4], [0, .42], [.4, .4], [-.42, 0], [.42, 0], [-.4, -.4], [0, -.42], [.4, -.4]]) v.box(x * w, y + .24, z * w * .9, .14, h, .12, top, 0);
-  if (!tall) for (const x of [-.4, 0, .4]) v.box(x * w, y + .24 + h, w * .38, .1, .1, .1, '#c0283c', 0); // a stone on each front point
+  let [y, , hw] = steps[0];
+  for (const [colour, h] of hem) {
+    v.box(0, y, CAPE_BACK, hw * 2 + .02, h, .14, colour, 0);
+    for (const s of [-1, 1]) v.box(s * (hw - .15), y, mid, .32, h, deep + .02, colour, 0);
+    y += h;
+  }
 }
 
 function porra() { // the Gegant de la Porra
-  const v = new Vox(), skin = '#d4a07a', hair = '#16110f', camel = '#c9a56a', green = '#3f4a26', cape = '#7e1626', grey = '#8d9098';
-  // the dark green skirt with a gold ornament and gold hem, the grey band and the tunic's gold scallops over it
-  v.box(0, 0, 0, 1.3, .08, 1.1, GOLD, 0).box(0, .08, 0, 1.28, 1.02, 1.08, green, .02);
-  v.box(0, .3, .55, .26, .3, .02, GOLD, 0).box(0, .38, .56, .12, .14, .02, green, 0);
-  v.box(0, 1.1, 0, 1.3, .3, 1.1, grey, .02);
-  for (const x of [-.48, -.16, .16, .48]) v.box(x, 1.28, .56, .24, .2, .03, GOLD, 0);
-  // the camel tunic with a gold scroll, the belt, the striped chevron yoke, Valls's arms on a gold pendant
-  v.box(0, 1.4, 0, 1.24, 1.9, 1.06, camel, .02).box(0, 1.4, 0, 1.28, .12, 1.1, GOLD, 0);
-  v.box(-.2, 1.65, .54, .34, .1, .02, GOLD, 0).box(-.28, 1.75, .54, .1, .3, .02, GOLD, 0);
-  v.box(0, 2.3, 0, 1.28, .14, 1.1, '#4a1c22', 0);
-  for (const x of [-.36, -.12, .12, .36]) v.box(x, 2.32, .56, .1, .1, .02, GOLD, 0);
-  for (let k = 0; k < 4; k++) v.box(0, 2.62 + k * .16, .54, 1.0 - k * .22, .1, .02, k % 2 ? GOLD : '#6b4a2b', 0); // the chevrons, narrowing
-  v.box(0, 2.5, .56, .2, .2, .02, GOLD, 0).box(0, 2.54, .57, .12, .12, .02, '#f2ede3', 0).box(0, 2.58, .58, .12, .04, .02, '#c0283c', 0);
-  // the sword, held upright by his left hand: a burgundy scabbard banded in gold
-  v.box(.3, .7, .62, .12, 1.8, .1, '#4a1c22', 0);
-  for (const y of [.7, 1.3, 2.3]) v.box(.3, y, .62, .14, .08, .12, GOLD, 0);
-  v.box(.3, 2.5, .62, .3, .08, .1, GOLD, 0).box(.3, 2.58, .62, .1, .2, .1, GOLD, 0);
-  // the arms: wide camel sleeves over dark green; his left hand on the sword, his right up at his chest with the porra
-  for (const s of [-1, 1]) v.box(s * .82, 1.9, .05, .36, 1.3, .44, camel, .02).box(s * .82, 1.9, .27, .38, .12, .04, GOLD, 0);
-  v.box(.3, 2.0, .7, .26, .26, .26, skin, 0).box(.56, 2.0, .45, .4, .22, .3, green, 0);
-  v.box(-.56, 2.56, .45, .4, .24, .3, green, 0).box(-.42, 2.6, .74, .26, .26, .26, skin, 0); // forward of his chest: the lantern hangs clear
-  // the crimson cape behind him and down his sides, edged and scrolled in gold
-  v.box(0, .12, -.62, 1.86, 3.2, .12, cape, .02);
-  for (const s of [-1, 1]) v.box(s * .92, .12, -.2, .3, 3.2, .84, cape, .02).box(s * .8, .12, .22, .06, 3.2, .06, GOLD, 0).box(s * 1.075, .5, -.1, .02, .5, .34, GOLD, 0);
-  v.box(0, 3.2, 0, 1.56, .2, 1.04, camel, .02); // his shoulders
+  const v = new Vox(), skin = '#d4a07a', hair = '#16110f', navy = '#1f2e52', lime = '#b3c13a', terra = '#c96a4a', damask = '#c79a3c', cream = '#efe2b4';
+  const grey = '#6c7079', red = '#b3202c', fur = '#5b3a26', leather = '#5a3b28';
+  // the hem: green, a gold band of red crosses in green medallions with navy between them, green; the grey skirt over it
+  v.box(0, 0, 0, 1.42, .14, 1.22, lime, .02).box(0, .14, 0, 1.4, .4, 1.2, GOLD, .02).box(0, .54, 0, 1.42, .1, 1.22, lime, .02);
+  for (const x of [-.48, -.16, .16, .48]) v.box(x, .22, .6, .22, .24, .02, '#2f7a4a', 0).box(x, .31, .6, .16, .06, .04, CRIMSON, 0).box(x, .26, .6, .06, .16, .04, CRIMSON, 0);
+  for (const x of [-.32, 0, .32]) v.box(x, .2, .6, .06, .28, .02, navy, 0);
+  v.box(0, .64, 0, 1.34, .62, 1.14, grey, .03);
+  // the gold tabard over the grey, a pale band along its foot; the leather belt
+  v.box(0, 1.26, 0, 1.36, 1.0, 1.16, damask, .02).box(0, 1.2, 0, 1.38, .1, 1.2, cream, 0).box(0, 2.26, 0, 1.4, .2, 1.2, leather, .02);
+  // the navy tunic with Valls's arms, large: a red lozenge crossed in white
+  v.box(0, 2.46, 0, 1.24, .74, 1.06, navy, .02);
+  [.1, .22, .34, .46, .34, .22, .1].forEach((w, k) => v.box(0, 2.5 + k * .065, .53, w, .065, .02, CRIMSON, 0));
+  v.box(0, 2.7, .53, .36, .055, .04, LACE, 0);
+  // the sword at his left: a silver hilt under his hand, a navy scabbard tipped in gold
+  v.box(.3, .74, .64, .12, 1.18, .1, '#27407e', 0).box(.3, .74, .64, .14, .26, .12, GOLD, 0);
+  v.box(.3, 1.92, .64, .46, .08, .1, SILVER, 0).box(.3, 2.26, .7, .1, .1, .1, GOLD, 0);
+  // the arms: navy sleeves, and the wide hanging sleeves, lined in brown, edged in gold
+  for (const s of [-1, 1]) {
+    v.box(s * .74, 1.96, .05, .3, 1.15, .44, navy, .02);
+    v.box(s * .78, 1.5, .14, .34, .5, .4, '#5a4636', .03).box(s * .78, 1.44, .14, .38, .06, .42, GOLD, 0);
+  }
+  v.box(.54, 2.0, .45, .4, .22, .3, navy, 0).box(.47, 1.97, .71, .08, .28, .28, LACE, 0).box(.3, 1.99, .71, .26, .26, .26, skin, 0); // his left hand on the hilt
+  // his right up at his shoulder with the porra, forward of his chest: the lantern hangs clear
+  v.box(-.66, 2.62, .45, .36, .24, .3, navy, 0).box(-.74, 2.64, .74, .08, .3, .28, LACE, 0).box(-.57, 2.66, .74, .26, .26, .26, skin, 0);
+  // the red cape from under the capelet to the ground, round his arms, edged in fur
+  cape(v, [[0, 1.1, 1.2], [1.1, 2.2, 1.12], [2.2, 3.1, 1.04]], { cloth: red, lining: '#8c1822', edge: fur, w: .16, hem: [[fur, .16]], front: .3 });
+  // the capelet over his shoulders, drooping at their ends: a terracotta band, yellow-green up to the neck, the silver
+  // medallion at his chest
+  v.box(0, 3.1, 0, 2.2, .14, 1.24, terra, .02).box(0, 3.24, 0, 1.96, .14, 1.14, lime, .02).box(0, 3.38, 0, 1.4, .1, .8, lime, .02);
+  for (const s of [-1, 1]) v.box(s * 1.04, 2.97, 0, .2, .14, 1.26, terra, .02);
+  v.box(0, 3.05, .63, .26, .26, .04, GOLD, 0).box(0, 3.1, .64, .16, .16, .04, '#eceef2', 0);
   // neck, head, the long black hair and the full beard
   v.box(0, 3.4, 0, .32, .16, .32, skin, 0).box(0, 3.5, 0, .86, .96, .78, skin, .01);
   v.box(0, 3.2, -.36, 1.0, 1.32, .26, hair, 0);
-  for (const s of [-1, 1]) v.box(s * .47, 3.2, -.05, .12, 1.26, .66, hair, 0);
+  for (const s of [-1, 1]) v.box(s * .47, 3.2, -.05, .12, 1.27, .66, hair, 0);
   v.box(0, 4.34, 0, .92, .16, .84, hair, 0);
-  v.box(0, 3.26, .36, .8, .54, .14, hair, 0).box(0, 3.76, .4, .44, .08, .08, hair, 0);
+  v.box(0, 3.26, .36, .8, .54, .14, hair, 0).box(0, 3.76, .4, .44, .08, .06, hair, 0);
   face(v, 3.5, .4, { brow: hair, lip: '#7a2a22', nose: '#c4906a' });
-  crown(v, 4.42, .96, { band: GOLD, top: GOLD });
+  // the crown: the red cap and its rolled rim, a silver band with Valls's roundel, eight points each tipped with a red stone
+  v.box(0, 4.43, 0, 1.02, .1, .92, red, .02).box(0, 4.52, 0, .94, .22, .86, SILVER, .02).box(0, 4.74, 0, .7, .24, .62, '#8c1822', .02);
+  v.box(0, 4.56, .43, .14, .14, .02, CRIMSON, 0).box(0, 4.61, .43, .12, .04, .04, LACE, 0);
+  for (const x of [-.39, 0, .39]) for (const z of [-.36, 0, .36]) {
+    if (x || z) v.box(x, 4.74, z, .16, .16, .14, SILVER, 0).box(x, 4.9, z, .1, .12, .1, SILVER, 0).box(x, 5.02, z, .08, .08, .08, CRIMSON, 0);
+  }
   // the porra: a spiked mace over his right shoulder, its head up beside his own; mid grey, so it reads against the sky
   const g = new THREE.Group(), rod = new Vox(), metal = '#a7adb6', spike = '#5f6670';
   rod.box(0, 0, 0, .12, 1.5, .12, metal, 0).box(0, -.1, 0, .16, .12, .16, spike, 0);
@@ -78,44 +88,80 @@ function porra() { // the Gegant de la Porra
     [.22, 1.8, -.22], [-.22, 1.8, -.22], [.22, 1.32, .22], [-.22, 1.32, .22]];
   for (const [x, y, z] of spikes) rod.box(x, y - .06, z, .12, .12, .12, spike, 0);
   const mace = solid(rod);
-  mace.position.set(-.44, 2.72, .74); // its butt inside the fist: the lantern hangs under it
-  mace.rotation.set(-.25, 0, .5);
+  mace.position.set(-.57, 2.78, .78); // its butt inside the fist: the lantern hangs under it
+  mace.rotation.set(-.12, 0, .42); // clear of the capelet's corner
   g.add(solid(v), mace);
-  return { g, hand: anchor(g, -.42, 2.6, .86) }; // the lantern's cord over the fist, ahead of the porra's butt
+  return { g, hand: anchor(g, -.57, 2.66, .86) }; // the lantern's cord over the fist, ahead of the porra's butt
 }
 
 function geganta() {
-  const v = new Vox(), skin = '#f0cdb0', hair = '#2e1e16', gold = '#e2b64a', gold2 = '#c99a32', wine = '#7a1f38', navy = '#22306a', white = '#f6f2ea';
-  // the gold pleated skirt (darker pleats), the burgundy panel down its front with a gold scroll
-  v.box(0, 0, 0, 1.36, 2.3, 1.16, gold, .02);
-  for (const x of [-.56, -.4, .4, .56]) v.box(x, .04, .585, .06, 2.2, .02, gold2, 0);
-  v.box(0, .4, .585, .34, 1.9, .02, wine, 0).box(0, .9, .595, .14, .8, .02, GOLD, 0).box(0, .5, .595, .12, .12, .02, white, 0);
-  // the burgundy bodice with gold scrolls and its pointed waist, the white blouse at her neck
-  v.box(0, 2.3, 0, 1.12, .9, .98, wine, .02).box(0, 2.22, .5, .3, .12, .02, wine, 0);
-  for (const s of [-1, 1]) v.box(s * .2, 2.5, .5, .1, .5, .02, GOLD, 0).box(s * .3, 2.84, .5, .18, .08, .02, GOLD, 0);
-  v.box(0, 3.1, .3, .7, .16, .3, white, 0);
-  // white sleeves; her right hand open, her left with the white bouquet
-  for (const s of [-1, 1]) v.box(s * .66, 1.9, .1, .3, 1.24, .4, white, .02);
-  v.box(-.66, 1.9, .5, .26, .24, .36, white, .02).box(-.66, 1.88, .78, .24, .24, .2, skin, 0); // her right forearm forward, the lantern's fist
-  v.box(.6, 1.9, .42, .24, .24, .24, skin, 0);
-  for (const [x, y, z] of [[.56, 1.66, .62], [.72, 1.7, .6], [.62, 1.82, .66], [.5, 1.78, .58]]) v.box(x, y, z, .18, .16, .16, white, .03);
-  v.box(.58, 1.62, .66, .1, .1, .1, '#5c8f3a', 0);
-  // the navy cape behind and down her sides, edged and scrolled in gold
-  v.box(0, .12, -.66, 1.86, 3.2, .12, navy, .02);
-  for (const s of [-1, 1]) v.box(s * .9, .12, -.24, .34, 3.2, .8, navy, .02).box(s * .76, .12, .18, .06, 3.2, .06, GOLD, 0).box(s * 1.075, .5, -.16, .02, .6, .36, GOLD, 0);
-  v.box(0, 3.16, 0, 1.4, .16, .96, white, .02); // her shoulders
-  // neck, head, her dark hair and its two braids down her front, earrings
+  const v = new Vox(), skin = '#f0cdb0', hair = '#5c3b24', plait = '#8a6238', twist = '#6b4a2c', wine = '#8c2236', white = '#f6f2ea', coral = '#d4644c', fold = '#b9503c';
+  const beige = '#d9c096', trim = '#8ea2ba', satin = '#5d8db4', shade = '#4a7aa3', green = '#7fa650', scroll = '#55833c', star = '#e3e6ec', ink = '#17151a', pink = '#e88fb0';
+  // the beige underskirt hemmed in terracotta; over it the white embroidered band, red and gold, and its fringe
+  v.box(0, 0, 0, 1.46, .6, 1.26, beige, .02).box(0, 0, 0, 1.48, .12, 1.28, coral, 0).box(0, .12, 0, 1.48, .04, 1.28, trim, 0);
+  v.box(0, .6, 0, 1.4, .36, 1.2, white, .02).box(0, .6, 0, 1.42, .05, 1.22, trim, 0).box(0, .915, 0, 1.42, .05, 1.22, trim, 0);
+  for (const x of [-.44, 0, .44]) v.box(x, .7, .6, .2, .12, .02, '#d9534a', 0).box(x, .82, .6, .1, .05, .02, '#d9534a', 0);
+  for (const x of [-.63, -.22, .22, .63]) v.box(x, .7, .6, .12, .14, .02, GOLD, 0).box(x, .74, .6, .06, .06, .04, '#4f74ad', 0);
+  for (let x = -.63, k = 0; x < .66; x += .14, k++) v.box(x, .52, .64, .07, .09, .04, k % 2 ? coral : trim, 0);
+  // the terracotta skirt and its folds
+  v.box(0, .96, 0, 1.3, 1.34, 1.12, coral, .02);
+  for (const x of [-.56, .24, .4, .56]) v.box(x, 1.0, .56, .04, 1.2, .02, fold, 0);
+  // the bodice, in a few bold pieces: plain grey-rose lace (cloth, never a pale face under her own) under the burgundy yoke and
+  // its silver clasp
+  v.box(0, 2.3, 0, 1.12, .9, .98, '#c9bcc3', .02).box(0, 2.76, 0, 1.14, .56, 1.0, wine, .02);
+  v.box(0, 3.02, .5, .14, .14, .04, SILVER, 0).box(0, 3.32, 0, .46, .05, .46, white, 0);
+  // the blue satin sash, its bow at her right and its two tails
+  v.box(0, 2.2, 0, 1.32, .2, 1.14, satin, .02);
+  v.box(-.26, 2.17, .6, .14, .26, .1, shade, 0).box(-.44, 2.19, .6, .22, .24, .06, '#76a3c8', 0).box(-.08, 2.19, .6, .22, .24, .06, '#76a3c8', 0);
+  v.box(-.18, 1.4, .6, .2, .78, .04, satin, 0).box(-.4, 1.72, .6, .14, .46, .04, shade, 0);
+  // white sleeves; her right forearm forward with the lace handkerchief (behind the fist: the lantern hangs ahead of it)
+  for (const s of [-1, 1]) v.box(s * .6, 1.9, .06, .2, 1.27, .4, white, .02);
+  v.box(-.72, 2.12, .5, .26, .24, .36, white, .02).box(-.72, 2.12, .8, .24, .24, .2, skin, 0);
+  v.box(-.72, 1.82, .73, .3, .32, .04, white, 0).box(-.72, 1.66, .73, .16, .16, .04, white, 0);
+  // her left hand with the pink bouquet and its ribbons
+  v.box(.6, 1.9, .46, .24, .24, .24, skin, 0);
+  for (const [x, y, z, c] of [[.5, 2.14, .6, pink], [.7, 2.16, .58, '#d86a94'], [.6, 2.28, .62, pink]]) v.box(x, y, z, .18, .15, .16, c, .03);
+  v.box(.54, 1.3, .6, .07, .62, .04, CRIMSON, 0).box(.64, 1.4, .6, .07, .52, .04, white, 0);
+  // the green damask cape, wider toward the ground, lined in black, a white cord down its edges and round its foot
+  const steps = [[.5, 1.3, 1.18], [1.3, 2.1, 1.08], [2.1, 2.8, .98], [2.8, 3.32, .9]], front = .3;
+  cape(v, steps, { cloth: green, lining: ink, edge: white, w: .07, hem: [[ink, .08], [white, .06]], front });
+  for (const [y0, y1, hw] of steps) for (let y = y0 + .2, r = 0; y < y1 - .16; y += .26, r++) { // the damask's darker scrolls, row by row
+    for (const s of [-1, 1]) {
+      const x = s * (hw - .09 - (r % 2) * .06);
+      v.box(x, y, front, .08, .1, .02, scroll, 0).box(x - s * .05, y + .1, front, .08, .08, .02, scroll, 0);
+      v.box(s * hw, y, -.3 + (r % 2) * .3, .02, .16, .1, scroll, 0);
+    }
+    for (let x = -hw + .35 + (r % 2) * .3; x < hw - .2; x += .6) v.box(x, y, CAPE_BACK - .06, .1, .16, .02, scroll, 0);
+  }
+  // neck, head, her brown hair parted under the veil, earrings; the two long braids from under it, out by her sleeves, tied in red
   v.box(0, 3.3, 0, .3, .2, .3, skin, 0).box(0, 3.46, 0, .82, .96, .76, skin, .01);
-  v.box(0, 3.46, -.34, .9, 1.0, .18, hair, 0).box(0, 4.3, 0, .9, .16, .82, hair, 0);
+  v.box(0, 4.32, 0, .86, .12, .8, hair, 0);
   for (const s of [-1, 1]) {
-    v.box(s * .45, 3.7, 0, .08, .7, .7, hair, 0).box(s * .44, 3.66, .2, .06, .1, .06, '#d8dce2', 0);
-    for (let k = 0; k < 6; k++) v.box(s * .4, 2.42 + k * .18, .52, .14, .16, .1, k % 2 ? hair : '#4a3226', 0);
+    v.box(s * .43, 3.7, .12, .06, .64, .54, hair, 0).box(s * .46, 3.6, .3, .06, .12, .06, SILVER, 0);
+    v.box(s * .52, 3.3, .42, .12, .18, .28, plait, 0);
+    for (let k = 0; k < 3; k++) v.box(s * .52, 2.62 + k * .25, .56, .14, .25, .12, k % 2 ? twist : plait, 0);
+    v.box(s * .52, 2.54, .57, .2, .08, .14, CRIMSON, 0).box(s * .52, 2.38, .56, .1, .16, .1, plait, .03);
   }
   face(v, 3.46, .39, { brow: hair, lip: '#c0283c', nose: '#e6bd9e' });
-  crown(v, 4.38, .86, { band: GOLD, top: '#c9ccd2', tall: true });
+  // the white veil from under the crown, wider step by step down to her shoulders (open round her neck), a point down each,
+  // a fall down her back
+  for (const [y0, y1, hw] of [[4.1, 4.5, .57], [3.8, 4.1, .65], [3.56, 3.8, .75]]) v.box(0, y0, -.16, hw * 2, y1 - y0, .76, white, .02);
+  v.box(0, 3.32, -.36, 1.74, .24, .36, white, .02).box(0, 2.82, -.76, 1.5, .54, .08, white, 0).box(0, 2.52, -.76, 1.0, .3, .08, white, 0);
+  for (const s of [-1, 1]) {
+    v.box(s * .54, 3.32, .06, .66, .24, .48, white, .02);
+    v.box(s * .71, 3.2, .3, .42, .14, .1, white, 0).box(s * .8, 3.06, .3, .24, .14, .1, white, 0).box(s * .86, 2.94, .3, .12, .12, .1, white, 0);
+  }
+  // the crown: a gold band with Valls's roundel and pearls, a red cushion, five silver stars on their stems
+  v.box(0, 4.5, 0, .9, .26, .84, GOLD, .02).box(0, 4.76, 0, .6, .1, .56, '#a8242e', .02);
+  v.box(0, 4.56, .42, .14, .14, .02, CRIMSON, 0).box(0, 4.61, .42, .12, .04, .04, white, 0);
+  for (const x of [-.34, -.2, .2, .34]) v.box(x, 4.6, .42, .06, .06, .03, white, 0);
+  for (const [x, z, h] of [[-.32, .3, .3], [0, .32, .56], [.32, .3, .38], [-.18, -.2, .62], [.2, -.2, .46]]) {
+    v.box(x, 4.76, z, .05, h + .17, .05, star, 0).box(x, 4.7 + h, z, .12, .12, .12, star, 0);
+    v.box(x, 4.73 + h, z, .34, .06, .06, star, 0).box(x, 4.73 + h, z, .06, .06, .34, star, 0);
+  }
   const g = new THREE.Group();
   g.add(solid(v));
-  return { g, hand: anchor(g, -.66, 1.88, .88) };
+  return { g, hand: anchor(g, -.72, 2.12, .9) };
 }
 
 // The pair, a lane apart (half: each one's x, in their own units, so that sized they stand on the two lanes), turning and swaying
@@ -135,86 +181,6 @@ export function gegants(half) {
       b.rotation.y = -a.rotation.y;
     },
   };
-}
-
-// The Gegantons de la Ciutat, smaller and big-headed, as Casa Bonifàs's rubber toys show them (the owner's photos, 1 Dec 2026).
-// The Lladrefaves (Robafaves): a black face with red lips, white wig curls, a purple tricorn with a black badge, a big white
-// lace jabot, a sage green coat with yellow flame-shaped facings and cuffs, a beige waistcoat with purple buttons, long black
-// trousers, black hands holding a black whip. The Gegantona: a black face with red lips and gold earrings, black curly hair
-// under a white lace cap with a mauve bow, a mauve jacket with yellow flame-shaped facings, a high white lace collar, a pale
-// blue front laced with four mauve bows, white lace cuffs, a pink and red bouquet, a pale blue skirt in small flowers with a
-// yellow badge and hem.
-const BLACK_SKIN = '#2a2220';
-function lladrefaves() {
-  const v = new Vox(), green = '#6f9a62', yellow = '#ecd23a', purple = '#7a3f7a', lace = '#f4f1ea', beige = '#cbb28a';
-  // long black trousers to the shoes, white-soled
-  for (const s of [-1, 1]) v.box(s * .2, 0, .1, .3, .08, .44, '#e9e5dd', 0).box(s * .2, .08, .08, .28, .14, .4, '#1a1a1a', 0).box(s * .2, .22, 0, .3, .9, .34, '#1d1b1e', 0);
-  // the sage green coat, open on the beige waistcoat and a white shirt, its yellow flame facings down the front
-  v.box(0, 1.0, -.04, 1.04, 1.5, .78, green, .02).box(0, .98, 0, 1.08, .1, .82, yellow, 0);
-  v.box(0, 1.1, .36, .4, .2, .06, lace, 0).box(0, 1.3, .36, .4, .9, .08, beige, 0);
-  for (const y of [1.4, 1.6, 1.8]) v.box(0, y, .41, .08, .06, .02, purple, 0); // its buttons
-  for (const s of [-1, 1]) {
-    v.box(s * .28, 1.3, .37, .12, 1.18, .08, yellow, 0); // the facings
-    for (const [y, w] of [[2.2, .2], [1.95, .16], [1.7, .12]]) v.box(s * (.34 + w / 2), y, .37, w, .12, .06, yellow, 0); // their flames
-    v.box(s * .66, 1.56, .04, .3, .9, .36, green, .02).box(s * .66, 1.44, .04, .34, .26, .4, yellow, 0); // sleeves, yellow cuffs
-    v.box(s * .62, 1.36, .14, .28, .1, .32, lace, .03); // lace at the wrist
-  }
-  v.box(-.22, 1.5, .5, .22, .22, .22, BLACK_SKIN, 0).box(.22, 1.5, .42, .22, .22, .22, BLACK_SKIN, 0); // his hands, the lantern's forward
-  v.box(.22, 1.46, .54, .06, .54, .06, '#151515', 0).box(.22, .86, .54, .05, .62, .05, '#151515', 0).box(.3, .82, .54, .2, .05, .05, '#151515', 0); // the whip: its handle up, its lash hanging
-  // the big white lace jabot, frilled down to his chest
-  v.box(0, 1.84, .4, .5, .6, .1, lace, .03).box(0, 2.2, .42, .62, .26, .1, lace, .03);
-  v.box(0, 2.46, 0, 1.12, .12, .8, green, .02); // his shoulders
-  // the head: black face, red lips, the wig's white curls at the sides and behind
-  v.box(0, 2.58, 0, .8, .9, .74, BLACK_SKIN, .01);
-  face(v, 2.58, .38, { brow: '#121010', lip: '#d8484a', nose: '#1d1716' });
-  for (const s of [-1, 1]) for (const y of [2.66, 2.92]) v.box(s * .45, y, -.04, .16, .24, .5, lace, .02);
-  v.box(0, 2.66, -.4, .76, .7, .1, lace, 0);
-  // the purple tricorn, its brim turned up all round, a black badge in front
-  v.box(0, 3.48, 0, 1.3, .1, 1.1, purple, 0).box(0, 3.58, 0, .86, .3, .76, purple, .02);
-  for (const s of [-1, 1]) v.box(s * .62, 3.58, -.06, .1, .22, .9, purple, 0);
-  v.box(0, 3.58, .52, .9, .2, .08, purple, 0).box(0, 3.62, .57, .3, .1, .02, '#151515', 0);
-  const g = new THREE.Group();
-  g.add(solid(v));
-  return { g, hand: anchor(g, -.22, 1.5, .62) };
-}
-
-function gegantona() {
-  const v = new Vox(), mauve = '#9c4a80', yellow = '#ecd23a', blue = '#c9dbe8', lace = '#f4f1ea';
-  // the pale blue skirt in small flowers, its yellow hem and the yellow badge in front
-  v.box(0, 0, 0, 1.34, .1, 1.14, yellow, 0).box(0, .1, 0, 1.3, 1.3, 1.1, blue, .02); // up into the jacket
-  v.box(0, .2, .56, .44, .4, .02, yellow, 0).box(0, .28, .57, .26, .24, .02, blue, 0);
-  const sprigs = [[-.45, .82], [-.1, .74], [.4, .8], [-.48, .3], [.46, .4], [-.36, .56], [.34, .14], [-.36, .12], [.1, .7]];
-  sprigs.forEach(([x, y], i) => v.box(x, y, .56, .08, .08, .02, ['#e07a9a', '#b5577a', '#7a9a6a'][i % 3], 0));
-  for (const s of [-1, 1]) for (const [z, y] of [[.25, .6], [-.2, .8], [.05, .3]]) v.box(s * .66, y, z, .02, .08, .08, '#b5577a', 0);
-  // the mauve jacket, its tails behind, the pale blue front laced with mauve bows, the yellow flame facings
-  v.box(0, 1.0, 0, 1.4, .46, 1.18, mauve, .02).box(0, 1.4, 0, .98, .96, .8, mauve, .02).box(0, .8, -.5, 1.1, .7, .3, mauve, .02); // flared over the hips
-  v.box(0, 1.44, .41, .3, .84, .04, blue, 0);
-  for (const y of [1.5, 1.7, 1.9, 2.08]) v.box(0, y, .44, .34, .1, .04, mauve, 0).box(0, y + .02, .47, .08, .06, .02, '#7a3a66', 0);
-  for (const s of [-1, 1]) {
-    v.box(s * .26, 1.56, .41, .1, .74, .04, yellow, 0);
-    for (const [y, w] of [[2.16, .2], [1.94, .14]]) v.box(s * (.31 + w / 2), y, .41, w, .1, .04, yellow, 0);
-    v.box(s * .62, 1.5, .04, .3, .86, .38, mauve, .02).box(s * .6, 1.36, .14, .38, .16, .4, lace, .03); // sleeves, lace cuffs
-  }
-  v.box(.34, 1.42, .68, .22, .22, .22, BLACK_SKIN, 0).box(-.34, 1.42, .4, .22, .22, .22, BLACK_SKIN, 0); // the lantern's hand forward
-  v.box(.44, 1.44, .43, .24, .2, .44, mauve, .02); // its forearm
-  // the bouquet in her right hand: pink and red roses on white, a pink ribbon
-  for (const [x, y, z, c] of [[-.34, 1.66, .5, '#f0a0b4'], [-.44, 1.74, .44, '#c8362e'], [-.22, 1.76, .5, '#f0a0b4'], [-.36, 1.84, .4, '#f4f1ea'], [-.3, 1.58, .58, '#c8362e']]) {
-    v.box(x, y, z, .16, .14, .14, c, .03);
-  }
-  v.box(-.33, 1.36, .58, .08, .24, .04, '#f0a0b4', 0); // its ribbon
-  v.box(0, 2.24, .2, .6, .26, .44, lace, .03); // the high lace collar
-  v.box(0, 2.36, 0, 1.06, .1, .8, mauve, .02); // her shoulders
-  // the head: black face, red lips, gold earrings, the black curls, the white lace cap with its mauve bow
-  v.box(0, 2.46, 0, .78, .88, .72, BLACK_SKIN, .01);
-  face(v, 2.46, .37, { brow: '#121010', lip: '#d8484a', nose: '#1d1716' });
-  for (const s of [-1, 1]) v.box(s * .405, 2.62, .16, .05, .14, .06, '#d9a93a', 0);
-  v.box(0, 2.68, -.4, .94, .84, .2, '#141212', .03);
-  for (const s of [-1, 1]) for (const y of [2.84, 3.06]) v.box(s * .46, y, -.08, .18, .22, .6, '#141212', .03);
-  v.box(0, 3.28, -.04, .92, .2, .84, '#141212', .03);
-  v.box(0, 3.4, -.06, .84, .14, .76, lace, .02).box(0, 3.46, .2, .4, .16, .16, mauve, 0);
-  const g = new THREE.Group();
-  g.add(solid(v));
-  return { g, hand: anchor(g, .34, 1.42, .8) };
 }
 
 // One of them alone in its lane, swaying as in the pair: k, a phase so two apart never sway together

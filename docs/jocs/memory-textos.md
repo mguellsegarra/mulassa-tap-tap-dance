@@ -19,7 +19,6 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | `entities` | Elements de | Inici, sobre els noms de les entitats | 30 caràcters |
 | `play` | Juga | Botó d'inici | 12 caràcters |
 | `levels` | Nivells | Títol de la secció de nivells i botó per tornar al selector | 12 caràcters |
-| `levels.sub` | fes-los per ordre | A la dreta de «Nivells» | 20 caràcters |
 | `locked` | nivell bloquejat | El lector de pantalla ho afegeix al número i al nom d'un nivell que encara no es pot jugar | — |
 | `free.name` | Sorpresa | Títol de la partida lliure al selector i durant el joc | 12 caràcters |
 | `free.sub` | figures noves cada cop | A la dreta de «Sorpresa» | 24 caràcters, 1 línia a 320 px |

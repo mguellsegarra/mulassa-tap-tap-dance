@@ -1,5 +1,6 @@
 // Composition root: builds the pieces and wires them to the page. The rules are game.js, the 3D board.js, the levels
 // figures.js, the sheets sheets.js, the sound audio.js; the page's life (keys, sound, errors, updates, GPU, boot) is Plassa's.
+import '../../../platform/polyfills.js'; // first: the card back (card-art.js) draws with canvas roundRect, missing before Safari 16
 import { LEVELS } from './figures.js';
 import { createDeals } from './decks.js';
 import { mountMainSheets } from '../../main-sheets.js';

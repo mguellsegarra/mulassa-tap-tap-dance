@@ -32,7 +32,7 @@ export function createEditor(el, { first, end, parts, balloons, melody, both = '
     const inside = notes.filter(v => inBalloon(v[0])).map(v => v[0]);
     if (inside.length) out.push(`${inside.length} notes dins d’un globus (temps ${inside[0]}–${inside.at(-1)}): el joc no les mostra`);
     if (!notes.some(v => v[0] === end && v[3])) out.push(`Falta el ${both} final (temps ${end})`);
-    el.warn.textContent = [...new Set(out)].slice(0, 8).join(' · ') || 'Cap avís: compleix les regles del joc.';
+    el.warn.textContent = [...new Set(out)].slice(0, 8).join(' · ') || 'Cap avís: compleix les regles del joc';
     el.warn.dataset.ok = String(!out.length);
   }
 

@@ -19,5 +19,5 @@ try {
   frame();
   window.__bou={audio,rig:stage.rig,timing:BOU_TIMING,pose:bouPose,seek(t){audio.currentTime=t;stage.render(t);}};
 } catch(error) {const el=document.querySelector('#error');el.hidden=false;el.textContent="No s'ha pogut preparar el ball: "+error.message;console.error(error);}
-audio.addEventListener('error',()=>{const el=document.querySelector('#error');el.hidden=false;el.textContent="No s'ha pogut carregar la música aprovada.";});
+audio.addEventListener('error',()=>{const el=document.querySelector('#error');el.hidden=false;el.textContent="No s'ha pogut carregar la música aprovada";});
 window.addEventListener('pagehide',()=>{audio.pause();cancelAnimationFrame(raf);stage?.dispose();},{once:true});

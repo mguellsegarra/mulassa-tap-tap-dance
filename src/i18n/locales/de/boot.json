@@ -20,7 +20,7 @@
   "boot.joke.heura": "Bei Heura einen Blumenstrauß bestellen, um den Bou zu erobern…",
   "boot.joke.aliga": "El Vallenc steckt man, dass die Àliga und der Drac ein Paar sind…",
   "boot.fail.title": "Ups! Laden fehlgeschlagen",
-  "boot.fail.text": "Lade die Seite neu und versuch’s noch mal.",
+  "boot.fail.text": "Lade die Seite neu und versuch’s noch mal",
   "boot.fail.retry": "Noch mal versuchen",
-  "boot.locale.failed": "Die Sprache konnte nicht geladen werden. Das Spiel erscheint auf Katalanisch."
+  "boot.locale.failed": "Die Sprache konnte nicht geladen werden. Das Spiel erscheint auf Katalanisch"
 }

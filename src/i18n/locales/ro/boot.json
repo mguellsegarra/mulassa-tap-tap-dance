@@ -20,7 +20,7 @@
   "boot.joke.heura": "Comandăm un buchet de flori de la Heura ca să cucerim Bou-ul…",
   "boot.joke.aliga": "Îi dăm pont ziarului El Vallenc că Àliga și Drac au o relație…",
   "boot.fail.title": "Ups! Nu s-a încărcat",
-  "boot.fail.text": "Reîncarcă pagina și încearcă din nou.",
+  "boot.fail.text": "Reîncarcă pagina și încearcă din nou",
   "boot.fail.retry": "Încearcă din nou",
-  "boot.locale.failed": "Limba nu s-a încărcat. Se afișează în catalană."
+  "boot.locale.failed": "Limba nu s-a încărcat. Se afișează în catalană"
 }

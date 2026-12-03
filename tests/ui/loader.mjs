@@ -253,7 +253,7 @@ console.log('loader contracts ok');
   assert(b.shown(), 'a download that stalls for two visible minutes shows a recoverable error');
   assert(b.loader.innerHTML.includes(MULASSA_SVG.replace('class="mula-load"', 'class="mula-load sad"')), 'the pre-bundle error reuses the full artwork in its sad pose');
   assert.equal(b.loader.parts.h1.textContent, 'Ups! No s’ha pogut carregar');
-  assert.equal(b.loader.parts.p.textContent, 'Refresca la pàgina per tornar-ho a provar.');
+  assert.equal(b.loader.parts.p.textContent, 'Refresca la pàgina per tornar-ho a provar');
   assert(b.loader.innerHTML.includes('class="btn btn-primary">Torna-ho a provar</button>'), 'the retry is the normal primary button');
   assert(!b.loader.hidden && b.loader.attrs['aria-busy'] === 'false');
   b.loader.parts.button.onclick(); assert.equal(b.reloads, 1, 'the retry reloads');

@@ -111,7 +111,7 @@ function laneMix(track) {
     track.audio.audioPage({ hearing: () => active?.track === track });
     withLaneSettings(() => track.audio.music.setOn(true));
     track.audio.wake();
-    if (!track.mix) throw new Error('No s’ha pogut obrir la sortida de Lane.');
+    if (!track.mix) throw new Error('No s’ha pogut obrir la sortida de Lane');
     delete track.mix.ctx.createGain;
     return track.mix;
   } finally { window.AudioContext = previous; }

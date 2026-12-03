@@ -20,7 +20,7 @@
   "boot.joke.heura": "Heurari lore-sorta bat eskatzen, Bou-a konkistatzeko…",
   "boot.joke.aliga": "El Vallenc egunkariari filtratzen Àliga eta Drac maiteminduta daudela…",
   "boot.fail.title": "Ene! Ezin izan da kargatu",
-  "boot.fail.text": "Freskatu orria berriro saiatzeko.",
+  "boot.fail.text": "Freskatu orria berriro saiatzeko",
   "boot.fail.retry": "Saiatu berriro",
-  "boot.locale.failed": "Ezin izan da hizkuntza kargatu. Katalanez erakusten da."
+  "boot.locale.failed": "Ezin izan da hizkuntza kargatu. Katalanez erakusten da"
 }

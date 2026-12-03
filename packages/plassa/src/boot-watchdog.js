@@ -17,7 +17,7 @@
     boot.innerHTML = '<div class="art">' + document.getElementById('boot-art').innerHTML.replace('class="mula-load"', 'class="mula-load sad"') + '</div>'
       + '<div class="sheet" role="alert"><h2></h2><p class="result-sub"></p><div class="sheet-actions"><button type="button" class="btn btn-primary"></button></div></div>';
     boot.querySelector('h2').textContent = title || W.title || 'Ups! No s’ha pogut carregar'; // i18n-ok: the page's Catalan until the game's words load
-    boot.querySelector('p').textContent = text || W.text || 'Refresca la pàgina per tornar-ho a provar.'; // i18n-ok: as above
+    boot.querySelector('p').textContent = text || W.text || 'Refresca la pàgina per tornar-ho a provar'; // i18n-ok: as above
     boot.querySelector('button').textContent = W.retry || 'Torna-ho a provar';
     boot.querySelector('button').onclick = function () { location.reload(); };
   };

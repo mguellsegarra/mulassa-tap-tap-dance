@@ -17,14 +17,14 @@
 </head>
 <body>
   <h1>Mulassa Lane — Live Band &amp; Songs Review</h1>
-  <p>Plays the real <code>music.js</code> runner progression (<code>speedAt</code>) across the 7 festa tunes with selectable band styles.</p>
+  <p>Plays the real <code>music.js</code> runner progression (<code>speedAt</code>) across the 7 festa tunes with selectable band styles</p>
   <div class="row" id="bands"></div>
   <div class="row" id="songs"></div>
   <div class="row">
     <button class="alt" id="dur" data-secs="65">Duration: 65 s</button>
     <button class="alt" id="stop">Stop</button>
   </div>
-  <pre id="status">Ready.</pre>
+  <pre id="status">Ready</pre>
 
   <script type="module">
     import { createBand as createLane } from '/src/jocs/games/lane/band.js';
@@ -84,7 +84,7 @@
         status.textContent = `Playing ${SONGS[id].title} [${BANDS[activeBand].label}] (${seconds} s)…`;
         liveTimer = setInterval(() => {
           const el = liveCtx.currentTime - started;
-          if (el >= seconds - 2) { player.crash(); clearInterval(liveTimer); liveTimer = 0; status.textContent = 'Finished.'; }
+          if (el >= seconds - 2) { player.crash(); clearInterval(liveTimer); liveTimer = 0; status.textContent = 'Finished'; }
           else player.tick(speedAt(el));
         }, 50);
       };
@@ -95,7 +95,7 @@
       seconds = seconds === 65 ? 90 : seconds === 90 ? 30 : 65;
       durBtn.textContent = `Duration: ${seconds} s`;
     };
-    document.getElementById('stop').onclick = () => { stopLive(); status.textContent = 'Stopped.'; };
+    document.getElementById('stop').onclick = () => { stopLive(); status.textContent = 'Stopped'; };
 
     // Headless OfflineAudioContext renderer -> base64 PCM WAV + per-10s RMS stats
     window.renderOffline = async (songId, secs = 65, bandId = 'lane', sampleRate = 44100) => {

@@ -20,7 +20,7 @@
   "boot.joke.heura": "Bou의 마음을 얻으려고 Heura에 꽃다발을 주문하는 중…",
   "boot.joke.aliga": "El Vallenc에 Àliga와 Drac의 열애설을 제보하는 중…",
   "boot.fail.title": "앗! 불러오지 못했어요",
-  "boot.fail.text": "페이지를 새로고침해서 다시 해봐요.",
+  "boot.fail.text": "페이지를 새로고침해서 다시 해봐요",
   "boot.fail.retry": "다시 시도",
-  "boot.locale.failed": "언어를 불러오지 못해 카탈루냐어로 표시해요."
+  "boot.locale.failed": "언어를 불러오지 못해 카탈루냐어로 표시해요"
 }

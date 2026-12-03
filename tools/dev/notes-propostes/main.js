@@ -313,7 +313,7 @@ $('download').onclick = () => { const a = document.createElement('a'); a.href = 
 $('load').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.notes)) throw new Error('no notes'); base = d.base ?? base; setMine(d.notes); setVersion('meva'); }
-  catch { $('copied').textContent = 'Aquest fitxer no és un JSON de notes.'; }
+  catch { $('copied').textContent = 'Aquest fitxer no és un JSON de notes'; }
   e.target.value = '';
 };
 let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* a broken save starts afresh */ }

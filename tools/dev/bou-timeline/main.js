@@ -303,6 +303,6 @@ function frame() {
   catch { status.textContent = 'Sense servidor: els canvis no es desaran'; status.className = 'err'; }
   apply(); rebuild(); tl.fit(); frame();
   notesCall().catch(() => { notesBox.innerHTML = '<p class="err">Les notes necessiten el servidor de desenvolupament.</p>'; });
-  loadWave().catch(e => flash(`No s'ha pogut carregar la música (${e.message}).`));
+  loadWave().catch(e => flash(`No s'ha pogut carregar la música (${e.message})`));
   window.__bouTimeline = { audio, api, edits: () => edits, keys: () => keys }; // (agent checks)
 })();

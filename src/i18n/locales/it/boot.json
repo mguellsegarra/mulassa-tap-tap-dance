@@ -20,7 +20,7 @@
   "boot.joke.heura": "Ordino un mazzo di fiori da Heura per conquistare il Bou…",
   "boot.joke.aliga": "Soffio a El Vallenc che l’Àliga e il Drac si frequentano…",
   "boot.fail.title": "Ops! Caricamento fallito",
-  "boot.fail.text": "Ricarica la pagina per riprovare.",
+  "boot.fail.text": "Ricarica la pagina per riprovare",
   "boot.fail.retry": "Riprova",
-  "boot.locale.failed": "Impossibile caricare la lingua. Il gioco è in catalano."
+  "boot.locale.failed": "Impossibile caricare la lingua. Il gioco è in catalano"
 }

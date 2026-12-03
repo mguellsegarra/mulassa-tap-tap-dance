@@ -72,7 +72,7 @@ for (const m of $$('.music')) m.addEventListener('click', () => {
 // Juga and the way back: a toast instead of a game or a navigation
 const toast = document.querySelector('.mock-toast');
 const say = text => { toast.querySelector('span').textContent = text; toast.hidden = false; };
-for (const b of $$('.play')) b.addEventListener('click', () => { how.hidden = true; document.body.classList.add('playing'); say('Maqueta: aquí començaria la partida.'); });
+for (const b of $$('.play')) b.addEventListener('click', () => { how.hidden = true; document.body.classList.add('playing'); say('Maqueta: aquí començaria la partida'); });
 for (const a of $$('.back')) a.addEventListener('click', e => { e.preventDefault(); say('Maqueta: aniria a mulassa.cat/#jocs'); });
 toast.querySelector('button').addEventListener('click', () => { toast.hidden = true; document.body.classList.remove('playing'); });
 

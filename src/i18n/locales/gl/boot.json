@@ -20,7 +20,7 @@
   "boot.joke.heura": "Encargando un ramo de flores á Heura para conquistar o Bou…",
   "boot.joke.aliga": "Filtrándolle a El Vallenc que a Àliga e o Drac andan de noivos…",
   "boot.fail.title": "Ups! Non se puido cargar",
-  "boot.fail.text": "Actualiza a páxina para tentalo de novo.",
+  "boot.fail.text": "Actualiza a páxina para tentalo de novo",
   "boot.fail.retry": "Téntao de novo",
-  "boot.locale.failed": "Non se puido cargar o idioma. Móstrase en catalán."
+  "boot.locale.failed": "Non se puido cargar o idioma. Móstrase en catalán"
 }

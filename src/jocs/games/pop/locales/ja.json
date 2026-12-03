@@ -75,7 +75,7 @@
   "rotate.phoneSub": "縦向きで遊ぼう",
   "rotate.tabletSub": "横向きで遊ぼう",
   "fail.title": "あれっ、読み込めませんでした",
-  "fail.text": "ページを更新して、もう一度試してね。",
+  "fail.text": "ページを更新して、もう一度試してね",
   "fail.retry": "もう一度",
   "fail.webglTitle": "あれっ、ゲームを表示できません",
   "fail.webglText": "このブラウザーでは3Dゲームを表示できません。ブラウザーを完全に閉じて開き直してね。だめなら、更新するか、ChromeかSafariで開いてね。",

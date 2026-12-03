@@ -20,7 +20,7 @@
   "boot.joke.heura": "On commande un bouquet chez Heura pour séduire le Bou…",
   "boot.joke.aliga": "On souffle à El Vallenc que l’Àliga et le Drac sortent ensemble…",
   "boot.fail.title": "Oups ! Le chargement a échoué",
-  "boot.fail.text": "Actualise la page pour réessayer.",
+  "boot.fail.text": "Actualise la page pour réessayer",
   "boot.fail.retry": "Réessaie",
-  "boot.locale.failed": "Impossible de charger la langue. Le jeu s’affiche en catalan."
+  "boot.locale.failed": "Impossible de charger la langue. Le jeu s’affiche en catalan"
 }

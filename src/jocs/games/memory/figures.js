@@ -16,14 +16,14 @@ export const LEVELS = [
     f('gegant-antonet', 'Antonet'), f('geganta-angelina', 'Angelina')] },
   { id: 'gegants', figures: [ // i18n-ok: figure names, the same in every language
     // i18n-ok: figure names, the same in every language
-    f('gegant-calcot', 'Gegant del Calçot'), f('gegant-campanar', 'Gegant del Campanar'), f('elionor', "Elionor d'Aragó"), f('pere-lusignan', 'Pere de Lusignan'),
+    f('gegant-calcot', 'Gegant del Calçot'), f('gegant-campanar', 'Gegant del Campanar'), f('elionor', 'Elionor d’Aragó'), f('pere-lusignan', 'Pere de Lusignan'),
     f('pau-galceran', 'Pau Galceran'), f('isabel-galceran', 'Isabel de Galceran'), f('gegant-antonet', 'Antonet'), f('geganta-angelina', 'Angelina'),
     // i18n-ok: figure names, the same in every language
     f('gegant-porra', 'Gegant de la Porra'), f('geganta', 'Geganta'), f('vella-quaresma', 'Vella Quaresma'),
     // i18n-ok: figure names, the same in every language
     f('carnaval-porra', 'Gegant de la Porra de Carnaval'), f('carnaval-geganta', 'Geganta de Carnaval')] },
   { id: 'nans-gegants', figures: [
-    f('nan-alcalde', 'Alcalde'), f('nan-jaia', 'Jaia'), f('nan-dona-ullet', "Dona de l'Ullet"), f('nan-barret-verd', 'Barret Verd'),
+    f('nan-alcalde', 'Alcalde'), f('nan-jaia', 'Jaia'), f('nan-dona-ullet', 'Dona de l’Ullet'), f('nan-barret-verd', 'Barret Verd'), // i18n-ok: figure names, the same in every language
     f('nan-sabater', 'Sabater'), f('nan-catala', 'Català'), f('nan-noia-maca', 'Noia Maca'), f('nan-arlequi', 'Arlequí'), // i18n-ok: figure names, the same in every language
     f('nan-armats', 'Armats'), f('nan-regidors', 'Regidors'),
     f('gegant-porra', 'Gegant de la Porra'), f('geganta', 'Geganta'), f('lladrefaves', 'Lladrefaves'), f('gegantona', 'Gegantona')] }, // i18n-ok: figure names, the same in every language

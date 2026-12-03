@@ -425,5 +425,10 @@
   "ui.code.open": "Obre GitHub",
   "ui.news.title": "Ara, minijocs!",
   "ui.games.tip": "Més jocs!",
-  "ui.news.text": "El primer minijoc: toca Mulasses vermelles i desactiva bombes!"
+  "ui.news.text": "El primer minijoc: toca Mulasses vermelles i desactiva bombes!",
+  "ui.news.twoGames": "Dos jocs nous!",
+  "ui.news.laneDesc": "Corre cap a Valls sense xocar.",
+  "ui.news.memoryDesc": "Fes parelles amb el Seguici.",
+  "ui.news.play": "Juga",
+  "ui.news.playGame": "Juga a {name}"
 }

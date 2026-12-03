@@ -425,5 +425,10 @@
   "ui.code.open": "Abrir GitHub",
   "ui.news.title": "Agora, minixogos!",
   "ui.games.tip": "Máis xogos!",
-  "ui.news.text": "O primeiro minixogo: toca as Mulassas vermellas e desactiva bombas!"
+  "ui.news.text": "O primeiro minixogo: toca as Mulassas vermellas e desactiva bombas!",
+  "ui.news.twoGames": "Dous xogos novos!",
+  "ui.news.laneDesc": "Corre cara a Valls sen chocar.",
+  "ui.news.memoryDesc": "Fai parellas coas figuras do cortexo.",
+  "ui.news.play": "Xoga",
+  "ui.news.playGame": "Xoga a {name}"
 }

@@ -436,5 +436,10 @@
   "ui.code.open": "Deschide GitHub",
   "ui.news.title": "Acum, minijocuri!",
   "ui.games.tip": "Alte jocuri!",
-  "ui.news.text": "Primul mini-joc: atinge Mulassele roșii și dezamorsează bombele!"
+  "ui.news.text": "Primul mini-joc: atinge Mulassele roșii și dezamorsează bombele!",
+  "ui.news.twoGames": "Două jocuri noi!",
+  "ui.news.laneDesc": "Aleargă spre Valls fără ciocniri.",
+  "ui.news.memoryDesc": "Găsește perechile din alai.",
+  "ui.news.play": "Joacă",
+  "ui.news.playGame": "Joacă {name}"
 }

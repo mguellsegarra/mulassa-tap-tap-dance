@@ -447,5 +447,10 @@
   "ui.code.open": "Відкрити GitHub",
   "ui.news.title": "А тепер мініігри!",
   "ui.games.tip": "Ще ігри!",
-  "ui.news.text": "Перша мінігра: тисни на червоних Mulassa та знешкоджуй бомби!"
+  "ui.news.text": "Перша мінігра: тисни на червоних Mulassa та знешкоджуй бомби!",
+  "ui.news.twoGames": "Дві нові ігри!",
+  "ui.news.laneDesc": "Біжи до Valls без зіткнень.",
+  "ui.news.memoryDesc": "Знайди пари фігур із ходи.",
+  "ui.news.play": "Грати",
+  "ui.news.playGame": "Грати в {name}"
 }

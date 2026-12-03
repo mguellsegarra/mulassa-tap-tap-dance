@@ -425,5 +425,10 @@
   "ui.code.open": "Ouvrir GitHub",
   "ui.news.title": "Place aux mini-jeux !",
   "ui.games.tip": "Autres jeux !",
-  "ui.news.text": "Le premier mini-jeu : touche les Mulassas rouges et désamorce les bombes !"
+  "ui.news.text": "Le premier mini-jeu : touche les Mulassas rouges et désamorce les bombes !",
+  "ui.news.twoGames": "Deux nouveaux jeux !",
+  "ui.news.laneDesc": "Cours vers Valls sans te cogner.",
+  "ui.news.memoryDesc": "Forme les paires du cortège.",
+  "ui.news.play": "Joue",
+  "ui.news.playGame": "Joue à {name}"
 }

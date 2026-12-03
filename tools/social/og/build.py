@@ -78,16 +78,23 @@ SQUARE = {
     'og-memory-1x1': (f"""<div class="bg" style="background-image:url(../../tools/social/og/memory-board-1x1.jpg)"></div><style>.shade{{background:linear-gradient(#000a,#0000 45%)}}</style>""", 'MEMORY'),
 }
 
-def page(art, word, h):
+# Smaller copies of the square compositions for the in-game Novetats sheet.
+NEWS_POSTERS = {
+    'news-lane': SQUARE['og-lane-1x1'],
+    'news-memory': SQUARE['og-memory-1x1'],
+}
+
+def page(art, word, h, show_pill):
+    pill = '<div class="pill">mulassa.cat</div>' if show_pill else ''
     return f"""<!doctype html><html lang="ca" style="--h:{h}px"><meta charset="utf-8"><style>{CSS}</style><body class="{'sq' if h == 1200 else ''}">{art}<div class="shade"></div>
-<div class="logo">{LOGO}{f'<div class="word {word.split()[0].lower()}">{word}</div>' if word else ''}</div><div class="pill">mulassa.cat</div></body></html>"""
+<div class="logo">{LOGO}{f'<div class="word {word.split()[0].lower()}">{word}</div>' if word else ''}</div>{pill}</body></html>"""
 
 OUT.mkdir(parents=True, exist_ok=True)
-SIZES = {**{n: (a, w, 630) for n, (a, w) in PAGES.items()}, **{n: (a, w, 1200) for n, (a, w) in SQUARE.items()}}
+SIZES = {**{n: (a, w, 630) for n, (a, w) in PAGES.items()}, **{n: (a, w, 1200) for n, (a, w) in (SQUARE | NEWS_POSTERS).items()}}
 ONLY = [a for a in sys.argv[1:] if not a.startswith('--')]
 SIZES = {n: v for n, v in SIZES.items() if not ONLY or n in ONLY}
 for name, (art, word, h) in SIZES.items():
-    (OUT / f'{name}.html').write_text(page(art, word, h))
+    (OUT / f'{name}.html').write_text(page(art, word, h, show_pill=name not in NEWS_POSTERS))
 if '--html' in sys.argv:
     sys.exit(0)
 with tempfile.TemporaryDirectory() as profile:
@@ -96,6 +103,8 @@ with tempfile.TemporaryDirectory() as profile:
         # headless: never a window over the owner's (AGENTS.md); the fonts load from files, the budget lets them settle
         subprocess.run([CHROME, '--headless=new', '--hide-scrollbars', f'--user-data-dir={profile}', f'--window-size=1200,{h}',
                         '--virtual-time-budget=3000', f'--screenshot={png}', (OUT / f'{name}.html').as_uri()], check=True, capture_output=True)
+        if name in NEWS_POSTERS:
+            subprocess.run(['sips', '-z', '540', '540', str(png)], check=True, capture_output=True)
         # shortcut: sips is macOS's (the square at 80: the three figures' at 85 went past 300 KB); on another system convert with any tool at JPEG quality 85
         subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80' if h == 1200 else '85', str(png), '--out', str(ROOT / 'public' / f'{name}.jpg')], check=True, capture_output=True)
         print(f'public/{name}.jpg')

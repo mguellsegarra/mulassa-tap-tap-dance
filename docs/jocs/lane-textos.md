@@ -9,7 +9,7 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 | Clau | Text actual | Context | Límit |
 | --- | --- | --- | --- |
 | `lane` | Mulassa Lane | Nom del joc: igual a tots els idiomes | — |
-| `laneDesc` | Esquiva les figures de Valls. | Sota el nom a la targeta i al destacat del selector | 1 línia a 320 px, com `popDesc` |
+| `laneDesc` | Corre cap a Valls sense xocar. | Sota el nom a la targeta i al destacat del selector | 1 línia a 320 px, com `popDesc` |
 
 ## El joc (`src/jocs/games/lane/locales/<lang>.json`)
 
@@ -37,7 +37,7 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 
 | On | Text actual | Context |
 | --- | --- | --- |
-| `<title>` | Mulassa Lane \| Esquiva les figures de Valls | Per als cercadors |
+| `<title>` | Mulassa Lane \| Corre cap a Valls sense xocar | Per als cercadors |
 | `description`, `og:description`, `twitter:description`, JSON-LD, `llms.txt` | La Mulassa i el Bou tradicional s'alternen en les curses cap a Valls. Esquiva els Nans de la Ciutat, els Gegants i els Gegantons. | A cada partida corre una de les dues figures. S'alternen d'una partida a l'altra. |
 | `og:title`, `twitter:title` | Mulassa Lane · Corre cap a Valls | Vista prèvia en compartir |
 | `og:image:alt`, `twitter:image:alt` | Logotip de Mulassa Lane. La Mulassa corre cap als Gegants per la carretera, amb el distintiu de mulassa.cat al peu. | Descriu `og-lane.jpg`: el logo MULASSA LANE, els Gegants a la carretera, la Mulassa i el distintiu mulassa.cat |

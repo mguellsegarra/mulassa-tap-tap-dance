@@ -414,5 +414,10 @@
   "ui.code.open": "打开GitHub",
   "ui.news.title": "迷你游戏来啦！",
   "ui.games.tip": "更多游戏！",
-  "ui.news.text": "第一个迷你游戏：点击红色Mulassa，拆除炸弹！"
+  "ui.news.text": "第一个迷你游戏：点击红色Mulassa，拆除炸弹！",
+  "ui.news.twoGames": "两款新游戏！",
+  "ui.news.laneDesc": "跑向Valls，别撞上。",
+  "ui.news.memoryDesc": "给游行队伍里的偶人配对。",
+  "ui.news.play": "开始",
+  "ui.news.playGame": "开始玩{name}"
 }

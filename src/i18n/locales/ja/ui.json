@@ -414,5 +414,10 @@
   "ui.code.open": "GitHubを開く",
   "ui.news.title": "ミニゲーム登場！",
   "ui.games.tip": "ほかのゲームも！",
-  "ui.news.text": "最初のミニゲーム：赤いMulassaをタップして爆弾を解除しよう！"
+  "ui.news.text": "最初のミニゲーム：赤いMulassaをタップして爆弾を解除しよう！",
+  "ui.news.twoGames": "新しいゲームが2つ！",
+  "ui.news.laneDesc": "ぶつからずにVallsへ走ろう。",
+  "ui.news.memoryDesc": "パレードの人形で絵合わせ！",
+  "ui.news.play": "あそぶ",
+  "ui.news.playGame": "{name}であそぶ"
 }

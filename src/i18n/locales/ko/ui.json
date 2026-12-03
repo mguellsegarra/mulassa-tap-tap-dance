@@ -414,5 +414,10 @@
   "ui.code.open": "GitHub 열기",
   "ui.news.title": "미니게임이 왔어요!",
   "ui.games.tip": "다른 게임도!",
-  "ui.news.text": "첫 미니게임: 빨간 Mulassa를 누르고 폭탄을 해체해요!"
+  "ui.news.text": "첫 미니게임: 빨간 Mulassa를 누르고 폭탄을 해체해요!",
+  "ui.news.twoGames": "새 게임 2개!",
+  "ui.news.laneDesc": "부딪히지 말고 Valls로 달려요.",
+  "ui.news.memoryDesc": "축제 인형의 짝을 찾아요!",
+  "ui.news.play": "시작",
+  "ui.news.playGame": "{name} 시작"
 }

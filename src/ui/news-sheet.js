@@ -7,7 +7,25 @@ import { createSeenNotices } from '../services/seen-notices.js';
 const SEEN_KEY = 'news-seen';
 export const NEWS = [
   { id: 'jocs-1', title: 'ui.news.title', text: 'ui.news.text', games: [{ id: 'pop', name: 'Mulassa Pop' }] }, // a game's name is its brand, the same in every language
+  { id: '1.5.0', title: 'ui.news.twoGames', games: [
+    { id: 'lane', name: 'Mulassa Lane', desc: 'ui.news.laneDesc' },
+    { id: 'memory', name: 'Mulassa Memory', desc: 'ui.news.memoryDesc' },
+  ] },
 ];
+
+function newsGameCard(template, game) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const img = card.querySelector('img');
+  img.src = `/news-${game.id}.jpg`;
+  img.alt = game.name; // the poster carries the game's name in its logo: no title under it
+  card.querySelector('p').textContent = tr(game.desc);
+  const link = card.querySelector('a');
+  link.id = `news-play-${game.id}`;
+  link.href = `/jocs/${game.id}/`;
+  link.setAttribute('aria-label', tr('ui.news.playGame', { name: game.name }));
+  link.querySelector('span').textContent = tr('ui.news.play');
+  return card;
+}
 
 export function setupNews({ focusIn, store, played, onGames, service = null, notices = createSeenNotices({ service, kv: store }), force = false, doc = document, news = NEWS }) {
   const by = id => doc.getElementById(id), menu = by('news-menu');
@@ -51,8 +69,12 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
       if (!force && !played()) { markAll(owner); return false; }
       const n = unseen[unseen.length - 1];
       by('news-title').textContent = tr(n.title);
-      by('news-text').textContent = tr(n.text);
+      const cards = !n.text;
+      menu.classList?.toggle('news-with-cards', cards);
+      menu.setAttribute?.('aria-describedby', cards ? 'news-where' : 'news-text');
+      by('news-text').textContent = cards ? '' : tr(n.text);
       by('news-pics').replaceChildren(...n.games.map(g => { // the game's still, its name under it in the game's colour
+        if (cards) return newsGameCard(by('news-card-template'), g);
         const fig = doc.createElement('figure'), img = doc.createElement('img'), name = doc.createElement('figcaption');
         img.src = `/jocs/menu/cards/${g.id}.jpg`; img.alt = ''; img.width = 600; img.height = 750;
         name.className = `news-${g.id}`; name.textContent = g.name;
@@ -61,7 +83,7 @@ export function setupNews({ focusIn, store, played, onGames, service = null, not
       }));
       if (!force) markAll(owner);
       back = onBack;
-      menu.showModal(); spot(); focusIn(menu, 'news-go');
+      menu.showModal(); spot(); focusIn(menu, cards ? `news-play-${n.games[0].id}` : 'news-go');
       return true;
     },
   };

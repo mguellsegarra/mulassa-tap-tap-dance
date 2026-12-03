@@ -425,5 +425,10 @@
   "ui.code.open": "GitHub öffnen",
   "ui.news.title": "Jetzt Minispiele!",
   "ui.games.tip": "Mehr Spiele!",
-  "ui.news.text": "Das erste Minispiel: Tippe rote Mulasses an und entschärfe Bomben!"
+  "ui.news.text": "Das erste Minispiel: Tippe rote Mulasses an und entschärfe Bomben!",
+  "ui.news.twoGames": "Zwei neue Spiele!",
+  "ui.news.laneDesc": "Renn nach Valls ohne Crash.",
+  "ui.news.memoryDesc": "Finde die Paare im Festzug.",
+  "ui.news.play": "Spielen",
+  "ui.news.playGame": "{name} spielen"
 }

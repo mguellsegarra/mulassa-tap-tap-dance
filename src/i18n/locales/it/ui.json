@@ -425,5 +425,10 @@
   "ui.code.open": "Apri GitHub",
   "ui.news.title": "Ecco i minigiochi!",
   "ui.games.tip": "Più giochi!",
-  "ui.news.text": "Il primo minigioco: tocca le Mulassa rosse e disinnesca le bombe!"
+  "ui.news.text": "Il primo minigioco: tocca le Mulassa rosse e disinnesca le bombe!",
+  "ui.news.twoGames": "Due nuovi giochi!",
+  "ui.news.laneDesc": "Corri verso Valls senza sbattere.",
+  "ui.news.memoryDesc": "Abbina le figure del corteo.",
+  "ui.news.play": "Gioca",
+  "ui.news.playGame": "Gioca a {name}"
 }

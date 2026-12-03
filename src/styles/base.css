@@ -277,8 +277,8 @@ kbd { display: inline-block; min-width: 14px; padding: 0 4px; border: 1px solid 
 #news-menu .sheet-actions { margin: 0; }
 .news-pics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
 .news-pics figure { position: relative; display: grid; gap: 6px; margin: 0; min-width: 0; }
-.news-pics img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 40%; border-radius: 12px; }
-@media (max-height: 600px) { .news-pics img { aspect-ratio: 16 / 7; } } /* a short phone keeps the button on screen */
+.news-pics figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 40%; border-radius: 12px; }
+@media (max-height: 600px) { .news-pics figure img { aspect-ratio: 16 / 7; } } /* a short phone keeps the button on screen */
 .news-pics figcaption { margin-top: 6px; font: 800 28px/1.1 'Baloo 2', system-ui, sans-serif; color: #f5c518; text-wrap: balance; }
 /* the game's name in its own colour: Mulassa Pop's pink (src/jocs/games/pop/style.css --accent), Baloo as its POP */
 .news-pics .news-pop { color: #ff7ac6; }
@@ -288,6 +288,26 @@ kbd { display: inline-block; min-width: 14px; padding: 0 4px; border: 1px solid 
 /* the corner button itself, smaller: same disc, gold edge, glows (select-chrome.css :is(#free, …)) and glyph */
 .news-free { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--button-border); border-radius: 50%; color: var(--button-text); }
 .news-free svg { width: 22px; height: 22px; fill: currentColor; }
+/* Release news with several games: the same ribbon, backdrop and shortcut hint. Each game is a column as wide as its
+   square poster (which carries the game's logo, so it gets all the width), its name and line centred under it, and a
+   small «Juga» at the foot of the column, level with its neighbour's whatever the lines wrap to. */
+.sheet.hint-menu#news-menu.news-with-cards { padding: 14px 16px 12px; } /* the hint ends 18 px from the edge, as the sides */
+#news-menu.news-with-cards :is(#news-text, .sheet-actions) { display: none; }
+#news-menu.news-with-cards .sheet-body { gap: 14px; }
+#news-menu.news-with-cards .sheet-body > .notice-ribbon { margin: 0 0 -8px; }
+#news-menu.news-with-cards .news-pics { gap: 12px; }
+.news-card { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.news-card-img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+.news-card-desc { max-width: 150px; margin: 10px 0; font: 600 14px/1.25 'Baloo 2', system-ui, sans-serif; color: #e8d8b8; text-wrap: balance; } /* 150 px: both lines wrap alike in the wider columns too */
+#news-menu .news-card-go { display: flex; align-items: center; justify-content: center; width: auto; min-height: 44px; margin-top: auto; padding: 0 20px 0 16px; font-size: 16px; }
+.news-card-go.btn > svg { width: 16px; height: 16px; margin: -1px 6px 0 0; fill: currentColor; stroke: none; }
+@media (max-height: 600px), (max-width: 359px) { /* a short or narrow phone: both games, the hint and the × on one screen */
+  .sheet.hint-menu#news-menu.news-with-cards { padding: 12px 14px 10px; }
+  #news-menu.news-with-cards .sheet-body { gap: 12px; }
+  .news-card-desc { margin: 8px 0; font-size: 13px; line-height: 1.2; }
+  #news-menu.news-with-cards .news-where { padding: 8px 10px 8px 8px; gap: 10px; font-size: 13px; }
+  #news-menu.news-with-cards .news-free { width: 36px; height: 36px; }
+}
 #free-hint-menu .hint-icon { animation: rotate-hint 1.6s ease-in-out infinite reverse; } @media (prefers-reduced-motion: reduce) { #free-hint-menu .hint-icon { animation: none; } } /* the phone turns upright → sideways, as the photo cover's does */
 .captcha-text { margin: 0 0 16px; font-size: 16px; line-height: 1.35; color: #e8d8b8; text-wrap: balance; }
 .captcha-box { display: flex; justify-content: center; min-height: 65px; }

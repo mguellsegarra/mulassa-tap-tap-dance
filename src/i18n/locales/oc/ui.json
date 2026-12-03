@@ -425,5 +425,10 @@
   "ui.code.open": "Daurís GitHub",
   "ui.news.title": "Ara, minijòcs!",
   "ui.games.tip": "Mai de jòcs!",
-  "ui.news.text": "Eth prumèr minijòc: tòca es Mulasses ròies e desactiva es bombes!"
+  "ui.news.text": "Eth prumèr minijòc: tòca es Mulasses ròies e desactiva es bombes!",
+  "ui.news.twoGames": "Dus jòcs naui!",
+  "ui.news.laneDesc": "Cor entà Valls sense trucar.",
+  "ui.news.memoryDesc": "Tròba es parelhs deth seguici.",
+  "ui.news.play": "Jòga",
+  "ui.news.playGame": "Jòga a {name}"
 }

@@ -425,5 +425,10 @@
   "ui.code.open": "Open GitHub",
   "ui.news.title": "Mini-games are here!",
   "ui.games.tip": "More games!",
-  "ui.news.text": "The first mini-game: tap red Mulasses and defuse bombs!"
+  "ui.news.text": "The first mini-game: tap red Mulasses and defuse bombs!",
+  "ui.news.twoGames": "Two new games!",
+  "ui.news.laneDesc": "Run to Valls without crashing.",
+  "ui.news.memoryDesc": "Match the parade figures.",
+  "ui.news.play": "Play",
+  "ui.news.playGame": "Play {name}"
 }

@@ -18,6 +18,7 @@
   27.2): the owner's iPad is the reference.
 - URL params (dev hosts only; on public hosts `Q` in `src/core/flags.js` keeps only `PUBLIC_FLAGS`: `?perf`, `?hide`, `?vp` and `?figura`, to diagnose a player's device on mulassa.cat or beta. `?repte` and `?lang` are real features that read their own search):
   - `?mute` silent; `?autoplay` plays itself (`&jitter=<ms>` presses every note that many ms early or late, deterministic: ~70 ms is BÉ on NORMAL, 300 misses); `?from=N` start at N s; `?still` the Mulassa doesn't dance on the selector; `?offset=ms` sync offset.
+  - `?novetats` forces the latest games announcement in the selector greeting queue without marking it seen. Use `?mock&novetats` for a local preview.
   - `?view=side|front|back|top` fixed camera, no HUD; `?camdrac=segueix` the play camera follows the Drac's heading (the old behaviour).
   - `?figura=<key>` the selector opens on that figure if it is playable (`mulassa`, `drac`, `bou`; a key whose figure is still in `UNRELEASED_IDS` is ignored), also on public hosts; `?repte=<pct>-<diff>[-<key>]` a friend's challenge link, also on public hosts.
   - `?festiu=0` the Mulassa's dance without the extra festive sway; `?nobou` the Bou's colla and plaça without the Bou; `?lletres` the helpers' W/N/S/E letters; `?clicks` a tick on every note (sync by ear); `?rawclock` the old stepped audio clock (A/B); `?representation=off` the original crowd cast.

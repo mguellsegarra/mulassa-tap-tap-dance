@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MAT } from '../../../scene/models/voxel.js';
 
 const CLOUD_K = 1.8; // between the sun and the town, so clouds pass behind the campanar
+const CLOUD_LIMIT = 62 * CLOUD_K, CLOUD_FADE = 4 * CLOUD_K;
 const PLACES = [[-38, 20, -86], [-10, 27, -94], [18, 17, -78], [42, 24, -90], [-58, 15, -80], [58, 13, -76]];
 
 // A soft cloud: round puffs in a row, smooth-shaded, with a flat belly that fades from white to a sky grey. One merged
@@ -50,28 +51,40 @@ export function createLaneClouds(scene, r, renderer) {
   });
   const clouds = PLACES.map(([x, y, z], i) => {
     const group = new THREE.Group();
-    group.add(cloud(r, daylight), nightCloud(i, night));
+    const day = daylight.clone(), dusk = night.clone();
+    group.add(cloud(r, day), nightCloud(i, dusk));
     group.position.set(x * CLOUD_K, 5.2 + (y - 5.2) * CLOUD_K, 8.8 + (z - 8.8) * CLOUD_K);
     group.scale.setScalar(CLOUD_K);
-    group.userData.drift = .4 + .5 * r();
+    const drift = (.4 + .5 * r()) * CLOUD_K;
     scene.add(group);
-    return group;
+    return { group, day, dusk, drift };
   });
+  let nightMix = 0;
+  function paint({ group, day, dusk }) {
+    // A wide shot can see both ends of the drift. Recycle the bank only across fully faded edges.
+    const fade = THREE.MathUtils.smoothstep(CLOUD_LIMIT - Math.abs(group.position.x), 0, CLOUD_FADE);
+    day.opacity = (1 - nightMix) * fade;
+    dusk.opacity = nightMix * fade;
+    day.visible = day.opacity > 0;
+    dusk.visible = dusk.opacity > 0;
+  }
+  for (const bank of clouds) paint(bank);
   return {
     illuminate(palette) {
       // By blue hour the broad underside of the daytime cumulus has faded into the sky.
-      const t = THREE.MathUtils.smoothstep(palette.stars, 0, .35);
-      daylight.color.copy(palette.cloud);
-      daylight.opacity = 1 - t;
-      daylight.visible = t < 1;
-      night.color.copy(palette.cloud);
-      night.opacity = t;
-      night.visible = t > 0;
+      nightMix = THREE.MathUtils.smoothstep(palette.stars, 0, .35);
+      for (const bank of clouds) {
+        bank.day.color.copy(palette.cloud);
+        bank.dusk.color.copy(palette.cloud);
+        paint(bank);
+      }
     },
     advance(dt) {
-      for (const c of clouds) {
-        c.position.x += c.userData.drift * CLOUD_K * dt;
-        if (c.position.x > 62 * CLOUD_K) c.position.x = -62 * CLOUD_K;
+      for (const bank of clouds) {
+        const { group, drift } = bank;
+        group.position.x += drift * dt;
+        if (group.position.x > CLOUD_LIMIT) group.position.x -= 2 * CLOUD_LIMIT;
+        paint(bank);
       }
     },
   };

@@ -307,7 +307,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
     <button id="settings-install" type="button" class="btn btn-secondary" hidden data-i18n="html.installTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7.5M8.8 11.3 12 14.5l3.2-3.2M10.5 18.5h3"/></svg>Instal·la l’app<span class="sub" data-i18n="html.installSub">Juga des de la pantalla d’inici</span></button>
     <!-- the prompt after a run (src/ui/board-ui.js): on = it opens by itself; off = «No m’ho tornis a recordar» -->
     <!-- only once the prompt is off («No m’ho tornis a recordar»): a way back (src/ui/board-ui.js syncPromptRow) -->
-    <div id="settings-prompt-row" class="switch-row setting-row" hidden><span data-i18n="html.settingsPromptLabel">Proposta de publicar<span class="sub" data-i18n="html.settingsPromptSub">Desactivada: no surt en acabar el ball</span></span><button id="settings-prompt" type="button" class="btn btn-secondary btn-small" data-i18n="html.settingsPrompt">Activa</button></div>
+    <div id="settings-prompt-row" class="switch-row setting-row" hidden><span data-i18n="html.settingsPromptLabel">Proposta de publicar<span class="sub" data-i18n="html.settingsPromptSub">No es mostra en acabar el ball</span></span><button id="settings-prompt" type="button" class="btn btn-secondary btn-small" data-i18n="html.settingsPrompt">Activa</button></div>
     <!-- «Sobre el joc»: the repo (public soon) and Buy Me a Coffee; plain links, new tab -->
     <div id="settings-about" class="settings-about">
       <p data-i18n="html.rich.aboutMade">Fet amb carinyo <svg class="about-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2 3.6 13A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 8.4 6.4z"/></svg> <span data-i18n="html.rich.aboutAi">i molta IA</span> <span class="about-place" data-i18n="html.rich.aboutPlace">a Valls <img class="about-campanar" src="/campanar-valls.svg" alt="" width="29" height="65"></span><span class="sub" data-i18n="html.rich.aboutSmile">Si t’ha fet somriure, <a class="about-coffee" href="https://buymeacoffee.com/mguellsegarra" target="_blank" rel="noopener" data-i18n="html.rich.aboutCoffee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5v2.5M12 2.5v2.5"/></svg>convida’m a un cafè</a></span></p>
@@ -476,7 +476,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
       <!-- consent: nothing is sent until Publica -->
       <!-- the statistics' notice too (docs/rankings/strategy.md §7): publishing is the first upload for a new profile -->
       <p id="publish-about" class="publish-note" data-i18n="html.rich.publishAbout">El sobrenom, el resultat i els totals de les teves estadístiques seran públics. <button id="publish-privacy" type="button" class="btn btn-link btn-small" data-privacy-open aria-haspopup="dialog" data-i18n="html.common.privacy">Privadesa</button></p>
-      <p id="publish-temp" class="publish-hint" hidden data-i18n="html.publishTemp">Aquest navegador no deixa desar dades: el perfil només durarà mentre tinguis la pàgina oberta.</p>
+      <p id="publish-temp" class="publish-hint" hidden data-i18n="html.publishTemp">Com que aquest navegador no desa dades, el perfil només durarà mentre la pàgina sigui oberta.</p>
       <p id="publish-device" class="publish-hint" hidden></p>
       <!-- a new player on a new phone: their profile is elsewhere (src/ui/board-ui.js → src/ui/profile-ui.js «Recupera») -->
       <button id="publish-recover" type="button" class="btn btn-link btn-small" aria-haspopup="dialog" hidden data-i18n="html.rich.publishRecover">Tens un perfil amb el correu confirmat? Recupera’l</button>
@@ -804,7 +804,7 @@ addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = 
 <dialog id="feedback-thanks" class="sheet" tabindex="-1" aria-labelledby="feedback-thanks-title" aria-describedby="feedback-thanks-text">
   <button id="feedback-thanks-close" type="button" data-i18n-attr="aria-label:html.attr.close" class="sheet-x" aria-label="Tanca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="sheet-body">
-  <h2 id="feedback-thanks-title" data-i18n="html.feedbackThanksTitle">Rebut! Gràcies 🧡</h2>
+  <h2 id="feedback-thanks-title" data-i18n="html.feedbackThanksTitle">Rebut! Gràcies</h2>
   <p id="feedback-thanks-text" class="feedback-thanks-text" data-i18n="html.feedbackThanksText">El missatge ja és a la bústia.</p>
   </div>
 </dialog>

@@ -18,7 +18,8 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 | `title` | Mulassa Lane | Pestanya del navegador | — |
 | `canvas` | El camí cap a Valls | Nom del llenç 3D per al lector de pantalla | — |
 | `back`, `more` | Torna als jocs, Més jocs! | Botó de la cantonada i la bombolla que convida a més jocs | Com Pop |
-| `home.pitch` | Toca un costat o llisca el dit per esquivar les figures. | Inici, sota el logo. Les figures que cal esquivar són els Nans de la Ciutat, els Gegants i els Gegantons | 2 línies a 320 px |
+| `home.pitch` | Toca un costat o llisca per esquivar les figures. | Inici, sota el logo, amb punter principal tàctil (`pointer: coarse`) | 2 línies a 320 px |
+| `home.pitchKeyboard` | Prem les fletxes per esquivar les figures. | Inici, sota el logo, amb la resta de dispositius. També funcionen A i D | 2 línies a 320 px |
 | `play` | Juga | Botó d'inici | 12 caràcters |
 | `home.creditsOpen` | Crèdits | Botó d'inici al mòbil, davant de les tres marques, i títol del menú de crèdits. El CSS afegeix els dos punts al botó | 1 paraula, màxim 12 caràcters |
 | `home.credits` | Figures de | Inici, sota els botons, davant de dues entitats amb la seva marca: «Ajuntament de Valls» i «UAF» (noms propis, no es tradueixen). No diu «col·laboració»: no hi ha cap acord confirmat amb l'Ajuntament | 1 línia a 375 px amb les dues entitats |

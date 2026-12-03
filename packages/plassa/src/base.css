@@ -23,9 +23,10 @@ a.btn:not(.btn-compact, .btn-link, [hidden]) { display: grid; place-content: cen
 .btn-primary { background: var(--button-gold-bg); color: var(--ink); }
 .btn-primary .sub { color: color-mix(in srgb, var(--ink) 70.2%, transparent); }
 .btn-secondary { background: var(--button-bg); border-color: var(--button-border); color: var(--button-text); } /* = the plain .btn, spelled out: gold edge, never filled */
-.btn-link { display: inline-block; width: auto; min-height: 40px; padding: 4px 12px; border-color: transparent; background: none; color: var(--muted); font-size: 16px; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 40%, transparent); text-underline-offset: 3px; }
+.btn-link { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 40px; padding: 4px 12px; border-color: transparent; background: none; color: var(--muted); font-size: 16px; text-align: center; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 40%, transparent); text-underline-offset: 3px; }
 .btn-link:active { transform: none; }
 .btn-link::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 100%; min-height: 44px; translate: 0 -50%; } /* touch slop: a 44 px target whatever the text's height */
+p .btn-link { display: inline; min-height: 0; padding: 0 2px; }
 p .btn-link::after { display: none; } /* a link inside a sentence: its slop would cover the lines around it (WCAG 2.5.8 exempts inline targets) */
 /* .btn-big: a game home's buttons, as tall as the tap that starts it (tap-start.js); the sheets keep .btn's 48 px */
 .btn-big { min-height: var(--btn-big-h, clamp(60px, 7dvh, 88px)); font-size: var(--btn-big-font, clamp(22px, 2.6dvh, 32px)); } /* a tall screen gets a bigger one; a phone stays at 60 */

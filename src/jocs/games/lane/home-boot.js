@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { music, unlock } from './sound.js';
 
 export async function warmRunMaterials(fade, crashFx, draw) {
+  window.__gameBootStep = 'warm'; // where a stalled boot stood (plassa/boot-watchdog.js); main.js marks 'world' before
   crashFx.warm(true);
   for (const opacity of [.5, 1]) {
     fade(opacity);
@@ -17,6 +18,7 @@ export async function warmRunMaterials(fade, crashFx, draw) {
 
 // Paint the selected runner, current sky and distance counter together once under the loading cover.
 export async function rehearseRun(menu, hud, draw) {
+  window.__gameBootStep = 'rehearse';
   menu.hidden = true;
   hud.hidden = false;
   draw();
@@ -29,11 +31,15 @@ export async function prepareHome(lines, rankingUI, roadView, isHome) {
   const sheetsLoad = settings().catch(() => null);
   const sheetsCode = Promise.race([sheetsLoad, new Promise(go => setTimeout(go, 4000, null))]);
   await yieldBoot();
+  window.__gameBootStep = 'music';
   await music.prepare();
+  window.__gameBootStep = 'fonts';
   await document.fonts.ready;
+  window.__gameBootStep = 'ranking';
   await Promise.race([rankingUI.sync().catch(() => {}), new Promise(go => setTimeout(go, 1500))]);
   const sheets = await sheetsCode;
   await yieldBoot(); // mounting the dialogs and painting them each gets its own frame
+  window.__gameBootStep = 'sheets';
   await sheets?.warm();
   await yieldBoot();
   let coverGone;
@@ -46,6 +52,7 @@ export async function prepareHome(lines, rankingUI, roadView, isHome) {
     },
   });
   await yieldBoot(); // paint the actual invitation before the loading cover starts fading
+  window.__gameBootStep = 'lines';
   await lines.finished();
   await new Promise(requestAnimationFrame);
   arm();

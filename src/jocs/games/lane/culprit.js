@@ -31,8 +31,7 @@ export function createViewport({ renderer, camera, world, pixelRatio, isRunning,
     const w = innerWidth, h = innerHeight, aspect = w / h, dpr = pixelRatio(w, h);
     if (force || w !== lastW || h !== lastH || dpr !== lastDpr) {
       lastW = w; lastH = h; lastDpr = dpr;
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(w, h, false);
+      renderer.setDrawingBufferSize(w, h, dpr);
     }
     camera.aspect = aspect;
     baseFov = aspect < .62 ? 68 : aspect < .9 ? 60 : 52;

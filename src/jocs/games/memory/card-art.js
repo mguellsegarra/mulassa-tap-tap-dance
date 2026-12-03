@@ -4,7 +4,8 @@ const W = 480, H = 640, CAPTION = 160; // a tall caption: on a 320 px phone's la
 const canvasOf = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 
 export function paintFront(c, { name }, picture) {
-  const g = c.getContext('2d'), panel = H - CAPTION;
+  // The face is a WebGL upload source. A CPU canvas avoids allocating another GPU surface per figure.
+  const g = c.getContext('2d', { willReadFrequently: true }), panel = H - CAPTION;
   if (!g || g.isContextLost?.()) return c;
   const scale = Math.max(W / picture.width, panel / picture.height), w = picture.width * scale, h = picture.height * scale;
   g.drawImage(picture, (W - w) / 2, (panel - h) / 2, w, h);

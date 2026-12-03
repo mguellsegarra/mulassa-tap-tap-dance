@@ -40,6 +40,7 @@ for (const id of LANE) {
 
   // the tempo: its opening at the start, its peak at the top of the ramp, rising all the way
   assert.equal(bpmAt(song, speedAt(0)), song.bpm[0]);
+  assert.equal(bpmAt(song, speedAt(1200)), bpmAt(song, 48), `${id}: the late climb leaves the music at its peak tempo`);
   assert.ok(Math.abs(bpmAt(song, speedAt(60)) - song.bpm[1]) < 1e-9);
   assert.ok(bpmAt(song, speedAt(30)) > bpmAt(song, speedAt(10)), `${id}: the tempo does not rise`);
 

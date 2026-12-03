@@ -394,7 +394,7 @@
   "ui.entity.typeRequired": "请选择你以什么身份联系。",
   "ui.entity.nameRequired": "请填写colla或机构名称。",
   "ui.feedback.cancel": "暂时不了",
-  "ui.confirm.title": "验证你的邮箱",
+  "ui.confirm.title": "验证邮箱",
   "ui.confirm.heart": "给角色送上你的爱心需要有已验证邮箱的个人档案。",
   "ui.confirm.feedback": "给留言箱留言需要有已验证邮箱的个人档案。这样我们才能回复你。",
   "ui.confirm.material": "提供资料需要有已验证邮箱的个人档案。这样我们才能回复你。",

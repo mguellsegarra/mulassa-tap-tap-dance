@@ -12,11 +12,11 @@ const TOWARDS = 7; // m/s: what comes also walks towards her
 // her body's back clears it before she gets there; owner, 2 Dec 2026), HIT_X across
 export const HIT_ARC = 1.6, HIT_BACK = .6, HIT_X = 1.35;
 
-// Speed against the time played: from 14 m/s, easing up to TOP at RAMP s, reached late (owner, 1 Dec 2026): at 40 m/s a Nan
-// is over the horizon only ~.6 s before her, so the difficulty grows with the phrases. Then it keeps climbing slowly (CREEP m/s
-// a second) up to MAX, so a long run never settles (43 m/s at 2 min, MAX at ~3 min).
-const TOP = 40, RAMP = 60, CREEP = .05, MAX = 48;
-export const speedAt = t => Math.min(MAX, TOP - (TOP - 14) * (1 - Math.min(1, t / RAMP)) ** 1.3 + CREEP * Math.max(0, t - RAMP));
+// Variant B (owner, 3 Dec 2026): keep the opening ramp and creep, then accelerate harder from 48 m/s at 220 s.
+const TOP = 40, RAMP = 60, CREEP = .05, KNEE_SPEED = 48, ACCEL = .10;
+const KNEE_S = RAMP + (KNEE_SPEED - TOP) / CREEP;
+export const speedAt = t => Math.min(KNEE_SPEED, TOP - (TOP - 14) * (1 - Math.min(1, t / RAMP)) ** 1.3 + CREEP * Math.max(0, t - RAMP))
+  + ACCEL * Math.max(0, t - KNEE_S);
 
 // What comes. `wide` things stand between two lanes and close both.
 // The Nans de la Ciutat (nans.js NANS, the same ids); the Gegantons and the Gegants (gegants.js) alone, apart or (the
@@ -127,9 +127,10 @@ function nextPhrase(run) {
   run.rows = rows;
 }
 // The lanes `mask` leaves free, or null if it would be a dead end: from EVERY lane free in the row before, one of them is within
-// reach in the time between the two rows (or since it came over the horizon, if less).
+// reach in the time between the two rows (or since it came over the horizon, if less). After the knee, keep the same
+// row repair rules as at 48 m/s even as the real warning shrinks. Otherwise the generator would eventually clear every row.
 function fits(run, mask, time, closing) {
-  const reach = Math.min(2, Math.floor((Math.min(time, SEEN / closing) - REACT) / MOVE + 1e-9)), free = [0, 1, 2].filter(l => mask[l] === '.');
+  const reach = Math.min(2, Math.floor((Math.min(time, SEEN / Math.min(closing, KNEE_SPEED + TOWARDS)) - REACT) / MOVE + 1e-9)), free = [0, 1, 2].filter(l => mask[l] === '.');
   return run.free.every(f => free.some(l => Math.abs(l - f) <= reach)) ? free : null;
 }
 function spawnRow(run, out, time, closing) {

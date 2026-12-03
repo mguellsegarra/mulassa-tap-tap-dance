@@ -43,7 +43,11 @@ function alcaldessa() {
   hand.position.copy(p.hand.c).add(new THREE.Vector3(.065, 0, -.05));
   hand.quaternion.copy(vara.quaternion);
   f.add(hand);
-  return { g: p.g, lanterns: [{ hand, width: .12 }], tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
+  // the waving arm's pivot inside the jacket's shoulder, as the former mayor's below: its end buried through the whole wave,
+  // which stops at 2.5 rad, the sleeve clear of her pearl
+  p.arms[1].position.x += .125;
+  p.arms[1].position.y -= .1;
+  return { g: p.g, lanterns: [{ hand, width: .12 }], tick: t => { p.arms[1].rotation.z = -2.25 + Math.sin(t * 5) * .25; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
 }
 
 // The second epic (owner, 2 Dec 2026): Valls's former mayor, named only so (locales figure.exalcalde). Tall and broad, white
@@ -64,8 +68,13 @@ function exalcalde() {
   }
   p.torso.add(solid(extra));
   p.arms[0].rotation.z = .14; // his resting arm just clear of the belly's widest step (half .295 at 0.27 m under the shoulder)
+  // the raised arm's pivot inside the jacket's shoulder: the shared pivot sits 7 cm outside the torso for a hanging arm, and
+  // raised there the sleeve's end hung off the shoulder's corner. Its end is now buried through the whole wave, which
+  // stops at 2.5 rad: further up, a sleeve from this pivot would cut into the beard
+  p.arms[1].position.x += .13;
+  p.arms[1].position.y -= .07;
   p.g.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) o.material = MAT; });
-  return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
+  return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.25 + Math.sin(t * 5) * .25; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
 }
 
 // sized to her, the game's measure (~2.3 m to her ears), each kind a clear step under or over her: the Gegants ~3.2 m, the

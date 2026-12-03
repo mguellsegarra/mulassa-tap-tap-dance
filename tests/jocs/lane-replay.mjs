@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANE_SIM } from '../../tools/jocs/lane-sim.mjs';
 import { createRun, RUN_VERSION, TICKS_PER_S, MAX_RUN_S } from '../../src/jocs/games/lane/run.js';
+import { LANES, midX, HIT_X } from '../../src/jocs/games/lane/rules.js';
 import { botMove } from '../../src/jocs/games/lane/autoplay.js';
 import { verifyRun, MAX_TICKS } from '../../supabase/functions/lane-score/verify.js';
 
@@ -28,6 +29,28 @@ function play(seed, rnd = seeded(seed)) {
 }
 function seeded(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+// A perfect-information driver sees rows at spawn, before they come over the horizon.
+let maxAlive = 0, lateFigures = 0;
+const cap = createRun({ seed: 1, on(e) {
+  if (e.type === 'spawn' && !e.thing.flat && cap.game.elapsed > 1100) lateFigures++;
+} });
+while (!cap.game.over) {
+  const first = cap.game.things.find(t => !t.flat && t.d > -2);
+  if (first) {
+    const open = [cap.lane, ...[0, 1, 2].filter(l => l !== cap.lane)
+      .sort((a, b) => Math.abs(a - cap.lane) - Math.abs(b - cap.lane))].find(l =>
+      !cap.game.things.some(t => !t.flat && t.d === first.d && Math.abs(midX(t) - LANES[l]) < HIT_X + (t.wide ? LANES[2] / 2 : 0)));
+    if (open !== undefined && open !== cap.lane) cap.move(Math.sign(open - cap.lane));
+  }
+  cap.until(cap.ticks + 2);
+  maxAlive = Math.max(maxAlive, cap.game.things.length);
+}
+assert.equal(cap.ticks, MAX_TICKS);
+assert.equal(cap.metres, 103822);
+assert(maxAlive <= 20 && lateFigures >= 50, 'the road stays bounded and still has obstacle rows at the cap');
+const full = { v: 5, seed: cap.seed, ticks: cap.ticks, moves: cap.log, metres: cap.metres };
+assert.deepEqual(verifyRun(full), { ok: true, seed: cap.seed, metres: cap.metres, ticks: MAX_TICKS });
+
 let long = null;
 for (const seed of [1, 7, 42, 99, 2026, 4294967295]) {
   const body = play(seed);
@@ -48,6 +71,7 @@ no({ ...long, moves: moves.map((m, i) => (i === 1 ? 2 : m)) }, 'invalid', 'a dir
 no({ ...long, moves: [5, 1, 4, 1] }, 'invalid', 'moves out of order');
 no({ ...long, v: RUN_VERSION + 1 }, 'version');
 no({ ...long, v: 2 }, 'version'); // a run from before the epics left the rules (epics.js): its rows were others
+no({ ...full, v: 4 }, 'version'); // a run from before the late acceleration
 no({ ...long, v: 3 }, 'version'); // a run from before the rear grace (rules.js HIT_BACK): a late slide hit then
 no({ ...long, seed: -1 }, 'invalid');
 no({ ...long, seed: 2 ** 32 }, 'invalid');

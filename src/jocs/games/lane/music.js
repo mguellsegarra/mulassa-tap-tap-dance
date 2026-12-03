@@ -11,7 +11,7 @@ import { speedAt } from './rules.js';
 
 const STEP = .5; // the grid: half a beat, as Pop's
 const AHEAD = .15, LEAD = .03; // s laid out ahead of the audio clock (short: little is queued past a crash); the least a note is ahead
-const SLOW = speedAt(0), FAST = speedAt(60); // her speed at the start and at the top of the ramp
+const SLOW = speedAt(0), FAST = speedAt(60), TEMPO_LIMIT = 48; // her speed at the start and at the top of the ramp
 const LEVEL_AT = [2, 8, 14, 20].map(speedAt); // the speeds a level comes in at, by run seconds (compressed so every pre-level plays a full phrase before the ~650–700 m festival)
 // the timbal by half beat of a bar: alone it carries the pulse; under the kick it only answers
 const TIMBAL = [[.85, 0, .5, .45, .8, 0, .5, .55], [0, 0, 0, .4, 0, 0, .45, .5]];
@@ -20,8 +20,8 @@ const FESTIVAL_M = 620;
 const LEVEL = 1.02; // lifts a run above the menu while keeping festival true peaks <= -1 dBTP across all songs (owner, 2 Dec 2026)
 
 export const levelOf = (speed, metres = 0) => { const n = LEVEL_AT.reduce((n, at) => n + (speed >= at), 0); return n + (n === 4 && metres >= FESTIVAL_M); };
-// the tune's tempo for her speed: its opening tempo at the start, its peak at the top of the ramp, a little more with the creep
-export const bpmAt = (song, speed) => song.bpm[0] + (song.bpm[1] - song.bpm[0]) * (speed - SLOW) / (FAST - SLOW);
+// the tune's tempo for her speed: its opening tempo at the start, its peak at the top of the ramp, a little more with the creep. Keep that peak tempo on the late climb.
+export const bpmAt = (song, speed) => song.bpm[0] + (song.bpm[1] - song.bpm[0]) * (Math.min(speed, TEMPO_LIMIT) - SLOW) / (FAST - SLOW);
 // the next position played (Pop's conductor.js): past the end, back to the loop's start; a skipped stretch is jumped
 export const wrapBeat = (pos, f) => (pos >= f.loopEnd ? wrapBeat(pos - f.loopEnd + f.loopStart, f)
   : pos >= f.skipFrom && pos < f.skipTo ? pos - f.skipFrom + f.skipTo : pos);

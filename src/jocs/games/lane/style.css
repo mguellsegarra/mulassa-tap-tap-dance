@@ -5,7 +5,7 @@
 :root { --accent: #ff8a3d; --button-border: #ff8a3d; --button-gold-bg: linear-gradient(180deg, #ffb27a 0%, #ff8a3d 55%, #e8681c 100%); --button-bg: #262a33e8; --ink: #2a1405; --button-text: #fff4ea; --sheet-color: #2c3039; --sheet-bg: linear-gradient(#3d424e, #262a33); --sheet-radius: 24px; --page-edge: #262a33; --page-bg: #262a33; --boot-bg: radial-gradient(ellipse 110% 42% at 50% 42%, #ff9a52, #e8681c) #e8681c; --boot-tile: #2a140524; --boot-card: #2a140573; --game: #ff8a3d; --score: #ff8a3d; } /* --score: the board's points, orange, not mulassa.cat's lilac */
 canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; touch-action: none; }
 /* the distance big at the top, in Baloo as every text (owner, 1 Dec 2026); the pause in the corner */
-#hud { position: fixed; z-index: 2; top: calc(var(--sat) + 12px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
+#hud { position: fixed; z-index: 2; top: calc(var(--sat) + 16px); left: 16px; right: 16px; display: grid; grid-template-columns: var(--round-size, 44px) 1fr var(--round-size, 44px); align-items: start; pointer-events: none; }
 #hud[hidden] { display: none; }
 #hud button { pointer-events: auto; }
 #hud-mid { display: flex; justify-content: center; }
@@ -66,8 +66,9 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 .home-cover:has(#menu-top:not([hidden])) .sheet::before { flex-grow: 1; } /* Top 3 shown: keep the whole stack cohesive at the foot instead of leaving a hole above «Juga» */
 .home-cover:has(#menu-top:not([hidden])) .sheet-actions { margin: 0; }
 .home-cover .sheet-actions .btn { display: flex; align-items: center; justify-content: center; gap: 8px; } /* the podium beside «Rànquing», never over it */
+.home-cover .sheet-actions .btn > svg { margin: 0; } /* flex centres the icon and owns the gap: drop .btn > svg's inline offset */
 @media (max-height: 699px) { .home-cover:not(:has(#menu-top:not([hidden]))) .sheet-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* no Top 3 yet: «Juga» and «Rànquing» side by side */
-@media (max-height: 699px) and (max-width: 359px) { .home-cover #menu-best { padding-inline: 6px; } .home-cover #menu-best .podium { display: none; } } /* half a 320 px row: the word alone, room for CJK */
+@media (max-height: 699px) and (max-width: 399px) { .home-cover #menu-best { padding-inline: 8px; } .home-cover #menu-best .podium { display: none; } } /* half a narrow phone row (320–375 px): the word alone fits Classificação / ランキング on one line */
 .home-cover:has(#menu-top:not([hidden])) #menu-best { display: none; } /* the Top 3's head opens the board, as Pop's */
 .home-info { display: flex; flex-direction: column; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px 16px 16px; border-radius: 16px; background: #262a33d9; }
 .home-info .pitch { margin: 0; font-size: 16px; line-height: 1.3; color: var(--button-text); text-wrap: balance; }
@@ -164,3 +165,5 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
     .ready[data-dim] .edge-dim { display: block; }
   }
 }
+.pitch-touch { display: none; } /* the home's hint: swipe or tap on touch screens, the arrows elsewhere */
+@media (pointer: coarse) { .pitch-touch { display: inline; } .pitch-keyboard { display: none; } }

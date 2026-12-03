@@ -24,7 +24,10 @@ function audio(preparing = false) {
     out.connect(ctx.destination);
     const music = ctx.createGain();
     music.gain.value = 1.8;
-    music.connect(out);
+    // the bass 9 dB down below 150 Hz: at ×1.8 it made a phone's speaker buzz (owner, S10, 3 Dec 2026)
+    const bass = Object.assign(ctx.createBiquadFilter(), { type: 'lowshelf' });
+    bass.frequency.value = 150; bass.gain.value = -9;
+    music.connect(bass).connect(out);
     life = createPageAudio(ctx, out, { hearing }); // 'ambient' on idle menus with music off so iOS never pauses other apps
     loop = createMenuMusic(ctx, music, { url, loop: loopAt });
     return true;

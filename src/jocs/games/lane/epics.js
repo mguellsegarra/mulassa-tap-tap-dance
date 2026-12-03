@@ -9,8 +9,8 @@ export const EPICS = [ // the Alcaldessa first: on a Nan both may take, she does
   { kind: 'alcaldessa', from: 1200, share: [.05, .45], rest: [500, 110], sure: 2000 },
   { kind: 'exalcalde', from: 800, share: [.04, .25], rest: [600, 150], sure: 1600 },
 ];
-// GAP: m between two different ones. A rest over the ~69 m a thing lives on the road at top speed keeps one of each alive at
-// most, so road.js's pool never builds one mid-run.
+// GAP: m between two different ones. While a walking figure crosses the 78.6 m road span, the runner covers less than that.
+// Each epic rests at least 110 m, so road.js only needs one pooled view of each.
 export const PEAK = 3500, GAP = [150, 80], CURVE = 1.2, SALT = 0xA1CA1DE5;
 const lerp = ([a, b], p) => a + (b - a) * p;
 const ramp = (d, from) => Math.min(1, Math.max(0, (d - from) / (PEAK - from))) ** CURVE;

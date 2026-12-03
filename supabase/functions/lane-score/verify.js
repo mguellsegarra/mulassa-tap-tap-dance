@@ -3,9 +3,12 @@
 // Plain JS, for Deno and for the tests (tests/jocs/lane-replay.mjs). docs/jocs/lane-ranking.md.
 import { createRun, RUN_VERSION, TICKS_PER_S, MAX_RUN_S, MAX_RUN_MOVES } from './sim/run.js';
 
+import { speedAt } from './sim/rules.js';
+
 export const MAX_BYTES = 128 * 1024; // the body, read before it is parsed
 export const MAX_TICKS = MAX_RUN_S * TICKS_PER_S; // a run's cap (run.js): the replay's work is bounded by this
-// metres: at most 48 m/s for the run's 20 minutes (rules.js MAX, run.js MAX_RUN_S) is 57.6 km
+// Cheap precheck. Replay and lane_record check the tighter bound for this run's duration.
+const MAX_METRES = Math.floor(speedAt(MAX_RUN_S) * MAX_RUN_S);
 const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const no = error => ({ ok: false, error });
 
@@ -14,7 +17,7 @@ export function verifyRun(body) {
   if (!body || typeof body !== 'object') return no('invalid');
   const { v, seed, ticks, moves, metres } = body;
   if (v !== RUN_VERSION) return no('version');
-  if (!int(seed, 0, 2 ** 32 - 1) || !int(ticks, 1, MAX_TICKS) || !int(metres, 0, 60000) || !Array.isArray(moves) || moves.length % 2
+  if (!int(seed, 0, 2 ** 32 - 1) || !int(ticks, 1, MAX_TICKS) || !int(metres, 0, MAX_METRES) || !Array.isArray(moves) || moves.length % 2
     || moves.length > MAX_RUN_MOVES * 2) return no('invalid');
   const run = createRun({ seed });
   for (let j = 0, last = 0; j < moves.length; j += 2) {

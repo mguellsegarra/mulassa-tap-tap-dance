@@ -3,7 +3,7 @@
 // same metres. The log is the lane changes only: pairs [tick, dir] (dir 0 left, 1 right), each made after `tick` steps.
 import { newRun, step, seeded, LANES } from './rules.js';
 
-export const RUN_VERSION = 4; // bump whenever a change here or in rules.js changes what a log scores
+export const RUN_VERSION = 5; // bump whenever a change here or in rules.js changes what a log scores
 export const TICKS_PER_S = 120;
 const DT = 1 / TICKS_PER_S, SLIDE = 14; // how fast she slides into her lane, per second
 // a run ends on its own here, under the server's limits (verify.js), so a long one is never refused

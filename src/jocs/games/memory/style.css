@@ -8,10 +8,10 @@
 /* The board's room: the HUD on top, the cards in what is left (main.js reads #area) */
 #page { position: fixed; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; gap: 12px;
   padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px); pointer-events: none; }
-#hud { display: flex; gap: 8px; align-items: stretch; width: 100%; max-width: 560px; margin: 0 auto; pointer-events: auto; }
-.stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: var(--round-size); text-align: center; font-size: 14px; font-weight: 600; line-height: 1; color: var(--muted); } /* the level's name, its moves under it: centred between music and back */
-.stat strong { max-width: 100%; font: 800 20px/1 'Baloo 2', system-ui, sans-serif; color: var(--button-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 360px) { .stat strong { font-size: 18px; } }
+#hud { display: flex; gap: 8px; align-items: center; width: 100%; box-sizing: border-box; padding: 4px 4px 0; pointer-events: auto; } /* 12 + 4 = 16 px, matching the covers' corner buttons */
+.stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--round-size); text-align: center; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--muted); } /* the level's name, its moves under it: centred between music and back */
+.stat strong { max-width: 100%; margin-block: -2px; font: 800 20px/1.4 'Baloo 2', system-ui, sans-serif; color: var(--button-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { .stat strong { font-size: 18px; } }
 #hud .round-btn { flex: none; }
 #hud[inert] { opacity: 0; } /* no game yet: kept in the layout, so #area is measured as it will be */
 #area { flex: 1; min-height: 0; }
@@ -23,43 +23,42 @@
 .card-btn[aria-disabled="true"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* The home */
-#home { padding-top: calc(var(--sat) + 16px + var(--round-size) + 12px); } /* the sheet clear of the corner buttons */
+#home { padding-top: calc(var(--sat) + 16px + var(--round-size) + 16px); } /* the sheet clear of the corner buttons, equal to .cover's 16 px foot */
 /* the home and the level's name lie straight on the felt (board.js soft): no tint, so the table never changes under them;
    the level's name still blurs the cards dropping in */
 #home, #levels-menu, #free-pick-menu { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #next-menu { background: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 /* The pickers (levels and Sorpresa): corner back button clear of the sheet */
-#levels-menu, #free-pick-menu { padding-top: calc(var(--sat) + 16px + var(--round-size) + 12px); }
+#levels-menu, #free-pick-menu { padding-top: calc(var(--sat) + 16px + var(--round-size) + 16px); }
 .corner-back { position: absolute; top: calc(var(--sat) + 16px); left: calc(var(--sal) + 16px); display: grid; place-items: center; }
-.corner-back svg { width: 22px; height: 22px; }
-#levels-menu .levels-sheet { display: grid; gap: 16px; padding: 20px 16px; width: min(400px, 100%); text-align: center; } /* the id: the base's .cover .sheet sets 360 px */
-#free-pick-menu .free-pick-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 16px; width: min(380px, 100%); text-align: center; }
-.pick-title { display: grid; gap: 4px; }
+#levels-menu .levels-sheet { display: grid; gap: 16px; padding: 18px 16px 20px; width: min(400px, 100%); text-align: center; } /* the id: the base's .cover .sheet sets 360 px */
+#free-pick-menu .free-pick-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 16px 20px; width: min(380px, 100%); text-align: center; }
+.pick-title { display: grid; gap: 2px; }
 .pick-title h2 { margin: 0; hyphens: auto; overflow-wrap: anywhere; }
-.pick-title .result-sub { margin: 0; }
-#level-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.level-tile { position: relative; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0; padding: 6px; border: 2px solid var(--accent); border-radius: 10px; background: var(--button-bg); color: var(--button-text); text-align: left; font: inherit; cursor: pointer; }
+.pick-title .result-sub { margin: 0; line-height: 1.25; }
+#level-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.level-tile { position: relative; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0; padding: 6px; border: 2px solid var(--accent); border-radius: var(--button-radius); background: var(--button-bg); color: var(--button-text); text-align: left; font: inherit; cursor: pointer; }
 .level-tile img { flex: none; width: 48px; height: 48px; border-radius: 6px; object-fit: cover; }
-.level-tile span { display: grid; gap: 2px; min-width: 0; }
-.level-tile b { font-size: 14px; line-height: 1.1; overflow-wrap: break-word; }
-@media (max-width: 360px) { .level-tile { gap: 6px; padding: 5px; } .level-tile img { width: 36px; height: 36px; } .level-tile b { font-size: 13px; } .level-tile small { font-size: 11px; } }
-.level-tile small { font-size: 12px; white-space: nowrap; color: var(--muted); }
+.level-tile span { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.level-tile b { font-size: 14px; line-height: 1.15; hyphens: auto; overflow-wrap: break-word; }
+.level-tile.done b::before { content: ''; float: right; width: 8px; height: 8px; } /* keeps the first line clear of the corner stamp */
+@media (max-width: 359px) { #levels-menu { padding-inline: 12px; } #levels-menu .levels-sheet { padding-inline: 12px; } #level-grid { gap: 8px; } .level-tile { gap: 5px; padding: 5px 4px 5px 5px; } .level-tile img { width: 32px; height: 32px; border-radius: 5px; } .level-tile b { font-size: 12px; } .level-tile.done b::before { width: 11px; height: 10px; } .level-tile small { font-size: 11px; } .level-tile.done::after { top: -5px; right: -5px; width: 18px; height: 18px; font-size: 11px; } }
+.level-tile small { font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .level-tile:disabled { border-color: color-mix(in srgb, var(--accent) 30%, transparent); cursor: default; }
 .level-tile:disabled img { filter: grayscale(1) brightness(.45); }
 .level-tile:disabled span { opacity: .5; }
 .level-tile.done::after { content: '✓'; position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--ink); font-size: 13px; font-weight: 800; } /* the level's stamp */
 /* Sorpresa's three size tiles */
 .pick-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.level-tile.pick-num { flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 76px; padding: 10px 6px; text-align: center; }
+.level-tile.pick-num { flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 76px; padding: 8px 6px 10px; text-align: center; }
 .level-tile.pick-num b { font-size: 28px; line-height: 1; }
 .level-tile.pick-num small { line-height: 1; }
-#hud-back svg { width: 22px; height: 22px; }
 #back { top: calc(var(--sat) + 16px); left: calc(var(--sal) + 16px); }
 .memory-tools { display: flex; gap: 8px; position: absolute; top: calc(var(--sat) + 16px); right: calc(var(--sar) + 16px); }
 #home .home-sheet { display: grid; gap: 16px; padding: 20px; text-align: center; }
 .home-actions { display: grid; gap: 12px; }
-.home-lv { justify-self: center; margin-block: -6px; } /* the link's 40 px box around 15 px of text: its slack off the gaps */
-.memory-title { --word: #5ee0a8; display: grid; justify-items: center; margin: 0; container-type: inline-size; } /* glint and word: Plassa's game.css */
+.home-lv { justify-self: center; margin: -4px 0 -12px; } /* the link's 40 px box around 15 px of text: balances action gap and sheet foot */
+.memory-title { --word: #5ee0a8; display: grid; justify-items: center; margin: -2.5% 0 -2%; container-type: inline-size; } /* glint and word: Plassa's game.css; percentages trim the SVG's top air and MEMORY's descender box */
 .memory-title .logo-box, .memory-title .logo { width: 100%; }
 #row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 #row img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
@@ -67,8 +66,8 @@
 #play { margin: 0; }
 /* the entities under the home's sheet: plain cream chips (the cards' frame), each with its mark */
 #home .entities { width: min(360px, 100%); margin-top: 4px; text-align: center; }
-.entities p { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-#entity-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.entities p { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+#entity-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 340px; margin: 0 auto; } /* 2 per row on phones instead of a 3-chip bulge and a 1-chip orphan */
 .entity { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #2a1a10; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; }
 .entity svg, .entity img.escut { flex: none; width: auto; height: 14px; fill: #e73449; }
 .entity svg.pessigolla { --jester: #1b171c; aspect-ratio: 845 / 628; }
@@ -77,15 +76,15 @@
 #next-menu .next-sheet h2 { margin: 0; font-size: 32px; color: var(--accent); }
 #next-menu .next-sheet .result-sub { margin: 0; }
 /* a short screen: the figures shrink (a row without them left the home bare) */
-@media (max-height: 720px) { #row { width: 80%; margin: 0 auto; } #home .home-sheet { gap: 12px; padding: 16px; } .home-actions { gap: 8px; } .memory-title { width: 72%; margin: 0 auto; } }
-@media (max-height: 600px) { #row { width: 72%; } #home .home-sheet { gap: 8px; padding: 12px 16px; } .memory-title { width: 54%; } .home-actions .btn-big { min-height: 52px; font-size: 20px; } .home-actions .btn:not(.btn-big):not(.btn-link) { min-height: 44px; font-size: 16px; } }
+@media (max-height: 680px) { #row { width: 80%; margin: 0 auto; } #home .home-sheet { gap: 12px; padding: 16px; } .home-actions { gap: 8px; } .home-lv { margin: -4px 0 -14px; } .memory-title { width: 72%; margin: -1.8% auto -1.4%; } }
+@media (max-height: 600px) { #row { width: 72%; } #home .home-sheet { gap: 8px; padding: 12px 16px; } .home-lv { margin: -6px 0 -14px; } .memory-title { width: 54%; margin: -1.35% auto -1.1%; } .home-actions .btn-big { min-height: 52px; font-size: 20px; } .home-actions .btn:not(.btn-big):not(.btn-link) { min-height: 44px; font-size: 16px; } }
 @media (max-width: 359px) { .home-actions .btn-big { padding-inline: 12px; font-size: 18px; } .home-actions .btn-big > svg { margin-right: 8px; } } /* narrow phones: keep long single words (de «Überraschungsrunde») on one line beside the icon */
 
 /* The home waits for the tap (tap-start.js), as Pop's: the title big on the felt, the five figures under it and the gold button
    at the bottom; after the tap the sheet's card and the rest come in */
 .sp-home #home { padding: calc(var(--sat) + clamp(24px, 6dvh, 56px)) 16px calc(var(--sab) + clamp(32px, 8dvh, 72px)); }
 .sp-home #home .home-sheet { display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 4dvh, 40px); width: min(560px, 100%); height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
-.sp-home .memory-title { width: min(100%, 52dvh); margin-top: auto; } /* the title and the figures one group in the middle of what the button leaves */
+.sp-home .memory-title { width: min(100%, 52dvh); margin: auto 0 0; } /* the title and the figures one group in the middle of what the button leaves */
 .sp-home #row { width: 100%; }
 .sp-home #tap-start { width: min(100%, 380px); margin: auto 0 0; }
 .sp-home #pitch, .sp-home .home-actions, .sp-home #home .entities, .sp-home #back, .sp-home #home .memory-tools { display: none; }
@@ -96,14 +95,16 @@
 
 /* A big window: the home and the pickers grow with it (the sheets' phone size left them small in a desktop's middle) */
 @media (min-width: 900px) and (min-height: 700px) {
-  #home .home-sheet { width: min(460px, 100%); }
-  #home .entities { width: min(460px, 100%); }
-  #levels-menu .levels-sheet { width: min(580px, 100%); gap: 20px; padding: 24px 20px; }
-  #free-pick-menu .free-pick-sheet { width: min(460px, 100%); gap: 20px; padding: 24px 20px; }
-  #level-grid { gap: 12px; }
+  #levels-menu .levels-sheet { width: min(580px, 100%); gap: 20px; padding: 22px 20px 24px; }
+  #free-pick-menu .free-pick-sheet { width: min(460px, 100%); gap: 20px; padding: 22px 20px 24px; }
   .level-tile { gap: 12px; padding: 8px; }
   .level-tile img { width: 68px; height: 68px; }
-  .level-tile.pick-num { min-height: 92px; } .level-tile.pick-num b { font-size: 36px; }
+  .level-tile.pick-num { min-height: 92px; padding: 8px 6px 12px; } .level-tile.pick-num b { font-size: 36px; }
   .level-tile b { font-size: 18px; }
   .level-tile small { font-size: 14px; }
+}
+@media (min-width: 900px) and (min-height: 740px) {
+  #home .home-sheet { width: min(460px, 100%); }
+  #home .entities { width: min(460px, 100%); }
+  #entity-row { max-width: none; }
 }

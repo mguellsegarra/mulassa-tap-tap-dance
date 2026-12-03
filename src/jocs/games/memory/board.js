@@ -180,6 +180,8 @@ export async function createBoard(canvas) {
         if (b.right - b.left <= rect.width && b.bottom - b.top <= rect.height) hi = d; else lo = d;
       }
       const b = place(hi);
+      // Keep enough depth precision to separate the artwork from the stock on distant boards.
+      camera.near = hi / 10;
       camera.setViewOffset(W, H, (b.left + b.right) / 2 - (rect.left + rect.right) / 2, (b.top + b.bottom) / 2 - (rect.top + rect.bottom) / 2, W, H);
       camera.updateMatrixWorld();
       draw();

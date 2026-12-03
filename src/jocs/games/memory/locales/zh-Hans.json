@@ -1,5 +1,5 @@
 {
-  "title": "Mulassa Memory",
+  "title": "Mulassa Memory | 给游行队伍里的偶人配对",
   "music": "音乐",
   "back": "返回游戏列表",
   "back.home": "返回首页",
@@ -7,7 +7,7 @@
   "moves.count": {
     "other": "{n}步"
   },
-  "entities": "游戏中的偶人来自",
+  "entities": "卡牌中的团体",
   "home.pitch": "找出成对的牌。",
   "level.primers": "初识偶人",
   "level.bestiari": "节庆百兽",
@@ -23,12 +23,12 @@
   "rotate.tablet": "转动平板",
   "rotate.phoneSub": "竖屏开始游戏",
   "rotate.tabletSub": "横屏开始游戏",
-  "fail.title": "哎呀，加载失败了",
+  "fail.title": "加载失败了",
   "fail.text": "刷新页面再试一次。",
   "fail.retry": "重试",
-  "fail.webglTitle": "哎呀，游戏无法显示",
+  "fail.webglTitle": "游戏无法显示",
   "fail.webglText": "你的浏览器无法显示3D游戏。请完全关闭浏览器后重新打开；如果还不行，请更新浏览器或用Chrome、Safari打开。",
-  "lost.title": "哎呀，游戏停止了",
+  "lost.title": "游戏停止了",
   "lost.text": "手机无法再显示3D游戏了。请完全关闭浏览器后重新打开。",
   "play": "开始",
   "play.level": "玩第{n}关",

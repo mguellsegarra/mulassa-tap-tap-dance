@@ -14,7 +14,7 @@ const MUTE_URL = new URLSearchParams(location.search).has('mute'); // ?mute: sil
 let on = !MUTE_URL && musicPref.get(), playing = false, ctx = null, out = null, life = null, loop = null, broken = false;
 const hearing = () => on || playing;
 
-function audio() {
+function audio(preparing = false) {
   if (ctx) return true;
   if (broken) return false;
   try {
@@ -23,20 +23,28 @@ function audio() {
     out = ctx.createGain();
     out.connect(ctx.destination);
     const music = ctx.createGain();
-    music.gain.value = .25; // well under the cards' sounds, as Lane's under her steps (the owner, 1 Dec 2026)
+    music.gain.value = 1.8;
     music.connect(out);
     life = createPageAudio(ctx, out, { hearing }); // 'ambient' on idle menus with music off so iOS never pauses other apps
     loop = createMenuMusic(ctx, music, { url, loop: loopAt });
     return true;
   } catch (e) {
-    errors.report('audio-unavailable', { name: errorName(e) }); // a silent game instead, told once
-    broken = true;
+    if (!preparing) { // a browser that requires activation gets another try inside the gesture
+      errors.report('audio-unavailable', { name: errorName(e) });
+      broken = true;
+    }
     ctx?.close?.()?.catch?.(() => {});
     ctx = null;
     return false;
   }
 }
 
+// Open the output device under the loading cover. Resume and playback still belong to the gesture.
+export function prepareAudio() {
+  if (!ctx && on && audio(true) && ctx.state === 'running') {
+    ctx.suspend().catch(e => errors.report('audio-suspend-failed', { name: errorName(e) }));
+  }
+}
 export const musicOn = () => on;
 // active play keeps the context awake for card SFX even when music is off; leaving to menus with music off hushes it
 export function setPlayingAudio(active) {
@@ -64,7 +72,7 @@ function note(freq, at = 0, length = .18, level = .22) {
   if (ctx?.state !== 'running') return;
   const t = ctx.currentTime + at, env = ctx.createGain();
   env.gain.setValueAtTime(0, t);
-  env.gain.linearRampToValueAtTime(level, t + .008);
+  env.gain.linearRampToValueAtTime(level * .5, t + .008);
   env.gain.exponentialRampToValueAtTime(.0001, t + length);
   env.connect(out);
   for (const [mult, amp] of [[1, 1], [2, .3]]) {

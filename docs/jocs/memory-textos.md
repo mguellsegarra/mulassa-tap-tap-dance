@@ -16,7 +16,7 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | --- | --- | --- | --- |
 | `title` | Mulassa Memory | Pestanya del navegador | — |
 | `home.pitch` | Troba les parelles. | Inici, sota el logo | 2 línies a 320 px |
-| `entities` | Amb les figures de | Inici, sobre els noms de les entitats | 30 caràcters |
+| `entities` | Elements de | Inici, sobre els noms de les entitats | 30 caràcters |
 | `play` | Juga | Botó d'inici | 12 caràcters |
 | `levels` | Nivells | Títol de la secció de nivells i botó per tornar al selector | 12 caràcters |
 | `levels.sub` | fes-los per ordre | A la dreta de «Nivells» | 20 caràcters |

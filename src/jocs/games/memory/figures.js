@@ -17,9 +17,11 @@ export const LEVELS = [
   { id: 'gegants', figures: [ // i18n-ok: figure names, the same in every language
     // i18n-ok: figure names, the same in every language
     f('gegant-calcot', 'Gegant del Calçot'), f('gegant-campanar', 'Gegant del Campanar'), f('elionor', "Elionor d'Aragó"), f('pere-lusignan', 'Pere de Lusignan'),
-    f('pau-galceran', 'Pau de Galceran'), f('isabel-galceran', 'Isabel de Galceran'), f('gegant-antonet', 'Antonet'), f('geganta-angelina', 'Angelina'),
+    f('pau-galceran', 'Pau Galceran'), f('isabel-galceran', 'Isabel de Galceran'), f('gegant-antonet', 'Antonet'), f('geganta-angelina', 'Angelina'),
     // i18n-ok: figure names, the same in every language
-    f('gegant-porra', 'Gegant de la Porra'), f('geganta', 'Geganta'), f('vella-quaresma', 'Vella Quaresma'), f('carnaval-porra', 'Porra de Carnaval'), f('carnaval-geganta', 'Geganta de Carnaval')] },
+    f('gegant-porra', 'Gegant de la Porra'), f('geganta', 'Geganta'), f('vella-quaresma', 'Vella Quaresma'),
+    // i18n-ok: figure names, the same in every language
+    f('carnaval-porra', 'Gegant de la Porra de Carnaval'), f('carnaval-geganta', 'Geganta de Carnaval')] },
   { id: 'nans-gegants', figures: [
     f('nan-alcalde', 'Alcalde'), f('nan-jaia', 'Jaia'), f('nan-dona-ullet', "Dona de l'Ullet"), f('nan-barret-verd', 'Barret Verd'),
     f('nan-sabater', 'Sabater'), f('nan-catala', 'Català'), f('nan-noia-maca', 'Noia Maca'), f('nan-arlequi', 'Arlequí'), // i18n-ok: figure names, the same in every language
@@ -27,12 +29,13 @@ export const LEVELS = [
     f('gegant-porra', 'Gegant de la Porra'), f('geganta', 'Geganta'), f('lladrefaves', 'Lladrefaves'), f('gegantona', 'Gegantona')] }, // i18n-ok: figure names, the same in every language
   { id: 'gegantons', figures: [
     // i18n-ok: figure names, the same in every language
-    f('manotes-arlequi', 'Manotes Arlequí'), f('bruixa-ursula', 'Bruixa Úrsula'), f('ogre-grifoll', 'Grifoll'), f('ogre-gironella', 'Gironella'), f('ogre-pauetet', 'Pauetet'),
+    f('manotes-arlequi', 'Arlequí de la Pessigolla'), f('bruixa-ursula', 'Bruixa Úrsula'), f('ogre-grifoll', 'Grifoll'), f('ogre-gironella', 'Gironella'), f('ogre-pauetet', 'Pauetet'),
     // i18n-ok: figure names, the same in every language
     f('carmen-bombera', 'Carmen la Bombera'), f('avia-carme', 'Àvia Carme'), f('bandoler-pera', 'Bandoler La Pera'), f('pere-gros', 'Pere el Gros'), f('margarida-lusignan', 'Margarida de Lusignan'),
     f('astaroth', 'Astaroth'), f('manotes-milionari', 'Milionari'), f('manotes-bruixot', 'Bruixot'), f('home-nassos', 'Home dels Nassos')] },
   { id: 'seguici', cards: 30, figures: [mulassa, drac, bouTradicional, os, aliga, basilisc, lleo, bouValls,
     f('nans-valls', 'Nans'), f('gegants-ciutat-valls', 'Gegants'), f('cavallets-valls', 'Cavallets'), f('diables-valls', 'Diables'),
+    // i18n-ok: figure names, the same in every language
     f('gitanes-valls', 'Gitanes'), f('primera-valls', 'Ball de la Primera'), f('moixiganga-valls', 'Moixiganga'),
     // i18n-ok: figure names, the same in every language
     f('aligons-valls', 'Aligons'), f('colla-vella-valls', 'Colla Vella'), f('colla-joves-valls', 'Colla Joves')] },

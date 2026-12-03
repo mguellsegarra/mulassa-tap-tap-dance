@@ -1,5 +1,5 @@
 {
-  "title": "Mulassa Memory",
+  "title": "Mulassa Memory | パレードの人形で絵合わせ！",
   "music": "音楽",
   "back": "ゲーム一覧に戻る",
   "back.home": "はじめにもどる",
@@ -7,7 +7,7 @@
   "moves.count": {
     "other": "{n}手"
   },
-  "entities": "登場する人形の所属団体",
+  "entities": "登場する団体",
   "home.pitch": "ペアをそろえよう。",
   "level.primers": "はじめの人形たち",
   "level.bestiari": "祭りの獣たち",
@@ -23,12 +23,12 @@
   "rotate.tablet": "タブレットを回してね",
   "rotate.phoneSub": "縦向きで遊ぼう",
   "rotate.tabletSub": "横向きで遊ぼう",
-  "fail.title": "あれっ、読み込めませんでした",
+  "fail.title": "読み込めませんでした",
   "fail.text": "ページを更新して、もう一度試してね。",
   "fail.retry": "もう一度",
-  "fail.webglTitle": "あれっ、ゲームを表示できません",
+  "fail.webglTitle": "ゲームを表示できません",
   "fail.webglText": "このブラウザーでは3Dゲームを表示できません。ブラウザーを完全に閉じて開き直してね。だめなら、更新するか、ChromeかSafariで開いてね。",
-  "lost.title": "あれっ、ゲームが止まりました",
+  "lost.title": "ゲームが止まりました",
   "lost.text": "スマホでゲームを3D表示できなくなりました。ブラウザーを完全に閉じて開き直してね。",
   "play": "あそぶ",
   "play.level": "ステージ{n}であそぶ",

@@ -2,6 +2,7 @@
 import { LEVELS, pictureOf } from './figures.js';
 import { renderLevels, doneCount } from './levels.js';
 import { escutImg, escutFallback } from '../../../ui/escuts.js';
+import { COLLA_VELLA, COLLA_JOVES } from '../../../ui/badge-art.js';
 import { UAF_FLAME } from '../../../ui/uaf-logo.js';
 import { PESSIGOLLA_MARK } from '../../../ui/pessigolla-logo.js';
 import { TURBA_MARK, CALCOT_MARK } from '../../../ui/bou-valls-logos.js';
@@ -13,13 +14,16 @@ export const COVERS = ['home', 'free-pick-menu', 'levels-menu', 'done-menu', 'fr
 
 export function renderHomeArt() {
   $('row').innerHTML = LEVELS[1].figures.slice(0, 5).map(x => `<img src="${pictureOf(x)}" alt="">`).join('');
-  // the entities whose figures the cards show, each with the mark the main game credits it with; proper names, never translated
+  // the organisations represented on the cards; proper names, never translated
   const entities = [
     [escutImg('valls'), 'Ajuntament de Valls'], // i18n-ok: proper names
+    ['', 'Central Cultural de Valls'], // i18n-ok: proper names
     [UAF_FLAME, 'Unió Anelles de la Flama'], // i18n-ok: proper names
     [PESSIGOLLA_MARK, 'La Pessigolla'], // i18n-ok: proper names
     [TURBA_MARK, 'La Turba'], // i18n-ok: proper names
+    [COLLA_VELLA, 'Colla Vella dels Xiquets de Valls'], // i18n-ok: proper names
     [CALCOT_MARK, 'El Calçot'], // i18n-ok: proper names
+    [COLLA_JOVES, 'Colla Joves Xiquets de Valls'], // i18n-ok: proper names
   ];
   $('entity-row').innerHTML = entities.map(([mark, name]) => `<span class="entity">${mark}<span>${name}</span></span>`).join('');
   escutFallback($('entity-row'));
@@ -37,7 +41,9 @@ export function createSheets({ onBare, onPlayLevel }) {
 
   function syncHome() {
     const done = doneCount();
-    $('play-label').textContent = done > 0 && done < LEVELS.length ? t('play.level', { n: done + 1 }) : t('play');
+    const allDone = done >= LEVELS.length;
+    $('play-label').textContent = allDone ? t('home.levels') : done > 0 ? t('play.level', { n: done + 1 }) : t('play');
+    $('home-levels').hidden = allDone;
     $('pitch').textContent = t('home.pitch');
   }
   function bare(id) {

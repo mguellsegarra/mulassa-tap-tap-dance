@@ -3,10 +3,22 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createGame, bestGrid, CARD } from '../../src/jocs/games/memory/game.js';
 import { LEVELS, pictureOf } from '../../src/jocs/games/memory/figures.js';
+import { createDeals } from '../../src/jocs/games/memory/decks.js';
 
 const figs = ['a', 'b'].map(name => ({ name }));
 const noShuffle = () => .999; // j === i: the deck stays as built: a, b, a, b
 const fresh = () => createGame(figs, noShuffle);
+
+test('Play joins the opening deal already being prepared and a replay gets a fresh deck', async () => {
+  const built = [], load = Promise.withResolvers();
+  const deals = createDeals({ setLevel(deck) { built.push(deck); return load.promise; } });
+  deals.warm(LEVELS[0]);
+  const play = deals.take(LEVELS[0]);
+  load.resolve(true);
+  assert.equal(await play, built[0]);
+  assert.equal(built.length, 1);
+  assert.notEqual(await deals.take(LEVELS[0]), built[0]);
+});
 
 test('deals each figure twice', () => {
   assert.equal(createGame(figs).cards.length, 4);

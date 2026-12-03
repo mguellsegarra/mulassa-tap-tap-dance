@@ -1,5 +1,5 @@
 {
-  "title": "Mulassa Memory",
+  "title": "Mulassa Memory | 축제 인형의 짝을 찾아요!",
   "music": "음악",
   "back": "게임 목록으로",
   "back.home": "처음으로",
@@ -7,7 +7,7 @@
   "moves.count": {
     "other": "시도 {n}회"
   },
-  "entities": "등장하는 축제 인형의 소속 단체",
+  "entities": "카드에 등장하는 단체",
   "home.pitch": "짝을 찾아요.",
   "level.primers": "처음 만나는 인형",
   "level.bestiari": "축제의 동물들",
@@ -23,12 +23,12 @@
   "rotate.tablet": "태블릿을 돌려 줘",
   "rotate.phoneSub": "세로로 들고 시작해",
   "rotate.tabletSub": "가로로 들고 시작해",
-  "fail.title": "앗! 불러오지 못했어요",
+  "fail.title": "불러오지 못했어요",
   "fail.text": "페이지를 새로고침해서 다시 해봐요.",
   "fail.retry": "다시 시도",
-  "fail.webglTitle": "앗! 게임을 표시할 수 없어요",
+  "fail.webglTitle": "게임을 표시할 수 없어요",
   "fail.webglText": "이 브라우저는 3D 게임을 표시할 수 없어요. 브라우저를 완전히 닫았다가 다시 열어요. 그래도 안 되면 업데이트하거나 Chrome 또는 Safari로 열어요.",
-  "lost.title": "앗! 게임이 멈췄어요",
+  "lost.title": "게임이 멈췄어요",
   "lost.text": "휴대폰에서 게임을 3D로 표시하지 못하게 됐어요. 브라우저를 완전히 닫았다가 다시 열어요.",
   "play": "시작",
   "play.level": "{n}단계 시작",

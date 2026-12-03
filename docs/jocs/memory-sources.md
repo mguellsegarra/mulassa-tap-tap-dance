@@ -1,6 +1,6 @@
 # Card illustration references
 
-Generated with Codex's built-in imagegen. All cards use the same local style reference: `<dev>/projects/mulassa-tap-tap-dance/public/icon-512.png`. The pixel portraits in `src/figures.js` were consulted only as a rough guide. Photographs were inspected before generation. The images are simplified interpretations for 64 px cards, not documentary reproductions.
+Generated with Codex's built-in imagegen. All cards use the same local style reference: `public/icon-512.png`. The pixel portraits in `src/figures.js` were consulted only as a rough guide. Photographs were inspected before generation. The images are simplified interpretations for 64 px cards, not documentary reproductions.
 
 ## mulassa-valls
 - https://uaf.cat/seguici-ceremonial/mulassa/
@@ -10,7 +10,7 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 ## drac-valls
 - https://uaf.cat/seguici-ceremonial/drac/
 - https://uaf.cat/wp-content/uploads/2017/05/El-Drac-de-Valls-Uni%C3%B3-Anelles-de-la-Flama-1.jpg
-- Additional identity reference passed to imagegen: `<dev>/projects/mulassa-tap-tap-dance/.agents/skills/mulassacat-miniatures/assets/drac-A-approved.png`.
+- Additional identity reference passed to imagegen: `.agents/skills/mulassacat-miniatures/assets/drac-A-approved.png`.
 - Fidelity: two heads, green ribbed necks, red mouths and tan wing retained; ornamental chest detail and fire fittings simplified. No flames or atmospheric effects.
 
 ## bou-tradicional-valls
@@ -26,8 +26,8 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 
 ## os-trabucaires-valls
 - https://uaf.cat/seguici-ceremonial/os-i-trabucaires/
-- https://uaf.cat/wp-content/uploads/2017/05/%C3%93s-i-Trabucaires-Uni%C3%B3-Anelles-de-la-Flama.jpg
-- Fidelity: the card represents the bear alone, not its trabucaire attendants. Red collar, oval medallion and fringed body retained; medallion detail omitted to avoid tiny lettering.
+- https://uaf.cat/wp-content/uploads/2017/05/%C3%93s-i-Trabucaires-Uni%C3%B3-Anelles-de-la-Flama-1.jpg
+- Fidelity: the card represents the bear alone, not its trabucaire attendants. Tall one-piece brown body with six small front openings, bottom arch, red collar and oval medallion retained; medallion lettering omitted.
 
 ## nans-valls
 - https://uaf.cat/seguici-ceremonial/nans-de-la-ciutat/
@@ -66,8 +66,8 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 
 ## gegants-ciutat-valls
 - https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-1.jpg
-- Fidelity: the large royal pair represents the four municipal giants, not the separate UAF Pau and Isabel pair. Queen: blue mantle, red bodice, gold skirt. King: beard, red cape, gold tunic and green skirt. Jewellery, embroidery and flowers simplified.
+- https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
+- Fidelity: the large royal pair represents the four municipal giants (pre-2024 historical costumes kept intentionally for 1.5.0). Queen: blue mantle, red bodice, gold skirt. King: beard, red cape, gold tunic, green skirt and spiked mace on shoulder. Jewellery, embroidery and flowers simplified.
 
 ## diables-valls
 - https://uaf.cat/seguici-ceremonial/ball-de-diables/
@@ -89,8 +89,9 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 ## gitanes-valls
 - https://uaf.cat/seguici-ceremonial/ball-de-gitanes/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/09/El-Ball-de-Gitanes-1.jpg
-- Fidelity: Compact representative ribbon-dance group, not a particular dancer. White shirts, red headscarf/sash, dark breeches and colored skirts follow the photograph; ribbon arrangement simplified.
+- https://uaf.cat/aquest-2024-shan-renovat-parcialment-els-vestuaris-del-ball-de-gitanes/
+- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/05/El-Ball-de-Gitanes-Uni%C3%B3-Anelles-de-la-Flama-1.jpg
+- Fidelity: Compact representative ribbon-dance group braiding red and white ribbons around the central pole (Estaquirot). White shirts, red headscarf/sash and colored skirts follow Valls's Ball de Gitanes; ribbon arrangement simplified.
 
 ## primera-valls
 - https://uaf.cat/seguici-ceremonial/ball-de-la-primera/
@@ -117,8 +118,8 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 ## nan-dona-ullet
 - https://uaf.cat/seguici-ceremonial/nans-de-la-ciutat/
 - Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2019/10/Sant-Joan-2019-Nans-de-Valls-UAF.jpeg
-- https://www.laxarxa.cat/actualitat/cultura-i-xarxes/noticia/valls-fa-un-lifting-als-seus-nans
-- Fidelity: UNVERIFIED individual identification: interpreted as the angular dark-haired figure with pale collar. Wink emphasized from the name. The group photograph does not label each head; owner should confirm face and costume.
+- https://lafinestralectora.cat/wp-content/PDFS/cossetania/tasts/tast-la-magia-dels-nans.pdf#page=5
+- Fidelity: Confirmed individual figure: sleek dark hair combed back, winking left eye, asymmetrical grin with separated teeth, grey dress and white collar.
 
 ## nan-barret-verd
 - https://uaf.cat/seguici-ceremonial/nans-de-la-ciutat/
@@ -134,9 +135,8 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 ## nan-catala
 - https://uaf.cat/seguici-ceremonial/nans-de-la-ciutat/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2019/10/Sant-Joan-2019-Nans-de-Valls-UAF.jpeg
-- https://www.laxarxa.cat/actualitat/cultura-i-xarxes/noticia/valls-fa-un-lifting-als-seus-nans
-- Fidelity: UNVERIFIED individual identification: best reading is the receding-haired long-nosed man beside the Jaia, in gray/white clothing. No reliably labelled individual photo found. Confirm this assignment before treating it as authoritative; no invented barretina added.
+- Photographs inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2019/10/Sant-Joan-2019-Nans-de-Valls-UAF.jpeg (far right) and https://uaf.cat/wp-content/uploads/2017/09/Els-Nans-de-Valls-5.jpg (right background)
+- Fidelity: Bald head, thick eyebrows, large curled brown/black moustache, blue traditional blusa and white neckerchief. Identified by elimination from the 12-figure UAF group photo (no individually captioned photo found).
 
 ## nan-noia-maca
 - https://uaf.cat/seguici-ceremonial/nans-de-la-ciutat/
@@ -222,33 +222,33 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 
 ## cap-all
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: White bulb and padded ivory costume visible from behind. Front face UNVERIFIED; interpreted within the family.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada17.jpg
+- Fidelity: White garlic bulb with two separated front teeth, padded ivory costume and straw fringe along the bottom edge of the body.
 
 
 ## cap-ametlla
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: Pointed elongated tan shell, vertical grooves, leaf collar and brown costume visible. Frontal facial arrangement partly UNVERIFIED.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada6.jpg
+- Fidelity: Pointed elongated tan shell, heavy droopy green eyelids, dark vertical facial grooves, green leaf collar and brown tunic.
 
 
 ## cap-avellana
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: Round brown nut, pointed tip, green husk and brick costume visible obliquely. Frontal face UNVERIFIED.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada3.jpg
+- Fidelity: Smooth round brown nut, green detail concentrated above the eyes, two prominent white incisors, green collar and brick tunic.
 
 
 ## cap-nyora
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: UNVERIFIED: no individually identifiable photograph found. Ingredient interpretation as a squat lobed dried red pepper; face and costume inferred. URL is family context only.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada15.jpg
+- Fidelity: Dried, wrinkled dark burgundy nyora pepper with sunken expressive face and dark tunic, contrasting clearly with Tomàquet.
 
 
 ## cap-julivert
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: UNVERIFIED in detail: green upright bundle tied with red cord partly visible behind central person, interpreted as parsley. Face, leaf shape and front costume inferred.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada10.jpg
+- Fidelity: Compact upright bundle of tightly packed green stems tied with red cord, bulging eyes, large curled-lip mouth and green tunic.
 
 
 ## cap-sal
@@ -258,15 +258,15 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 
 ## cap-pebre
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c2b48684c.jpeg
-- Fidelity: Tall wooden pepper-mill silhouette, ring below domed top, projecting eye, red petal collar and spotted costume visible. Front face partly UNVERIFIED; three-quarter interpretation.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada2.jpg
+- Fidelity: Tall wooden pepper mill, two bulging eyes looking in slightly different directions, wide open mouth with teeth, red petal collar and dark spotted costume.
 
 
 ## cap-oli
-- https://imagenes.diaridetarragona.com/uploads/2026/01/24/6974c259662d2.jpeg
-- Fidelity: UNVERIFIED: yellow handled vessel partly visible but cannot securely identify its shape. Illustrated as a golden oil cruet, with inferred face and costume. URL is family context only.
-- Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
+- https://lapessigolla.cat/som/entremesos/capgrossos/els-capgrossos-de-la-calcotada/
+- https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-capscalcotada9.jpg
+- Fidelity: Yellow oil cruet head with long curved spout forming the nose between the eyes, grey neck with cork stopper and cream tunic with yellow triangular bib.
 
 
 ## cap-vinagre
@@ -276,6 +276,7 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 
 
 ## gegant-antonet
+- The Decennals programme lists Antonet and Angelina with El Calçot. La Pessigolla also includes the pair in its repertoire. Current legal ownership remains unconfirmed. [Decennals programme, p. 24](https://www.valls.cat/images/211209PROGRAMA_DECENNALS_Vpremsa.pdf#page=24) · [La Pessigolla](https://lapessigolla.cat/som/entremesos/gegants/els-gegants-del-calcot/)
 - https://lapessigolla.cat/wp-content/uploads/2026/02/lapessigolla-gegants-calcot1.jpg
 - Fidelity: Purple musca barretina, black waistcoat, blue shirt, neck bow, purple sash, shoulder tool and calçots visible. Tool geometry, facial likeness and proportions simplified.
 - Rendering limitation: reviewed and regenerated for flat fills; subtle tonal variation remains, so exact uniform RGB backgrounds and strict 2–3-tone fills are not achieved. No drawn frame or lettering; torso reaches the bottom edge.
@@ -368,6 +369,7 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 - https://lapessigolla.cat/som/entremesos/gegants/els-gegantons-nobles/
 
 ## astaroth
+- The [index of volume 8 of *100 Gegants*](https://botigadelafestamajor.cat/llibres/179-100-gegants-volum-7.html) lists Astaroth under La Pessigolla. The group's current connection to the figure still needs direct confirmation.
 - Dossier 36-astaroth, confidence medium
 - https://botigadelafestamajor.cat/llibres/178-100-gegants-volum-7.html
 - https://www.youtube.com/watch?v=_JrNuLqyCZo

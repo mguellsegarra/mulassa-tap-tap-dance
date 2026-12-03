@@ -1,14 +1,14 @@
 // Composition root: builds the pieces and wires them to the page. The rules are game.js, the 3D board.js, the levels
 // figures.js, the sheets sheets.js, the sound audio.js; the page's life (keys, sound, errors, updates, GPU, boot) is Plassa's.
 import { LEVELS } from './figures.js';
-import { createGame, shuffled } from './game.js';
+import { createDeals } from './decks.js';
 import { mountMainSheets } from '../../main-sheets.js';
 import { setupGameInstall } from '../../install.js';
 import { createBoard } from './board.js';
 import { markDone, doneCount } from './levels.js';
 import { renderHomeArt, createSheets } from './sheets.js';
 import { t, applyWords } from './i18n.js';
-import { unlock, musicOn, setMusicOn, setPlayingAudio, watchAudio, SFX } from './audio.js';
+import { prepareAudio, unlock, musicOn, setMusicOn, setPlayingAudio, watchAudio, SFX } from './audio.js';
 import { haptic } from '#plassa/haptics.js';
 import { guardGpu } from '#plassa/gpu-guard.js';
 import { lostGpu, GL_NAME } from '#plassa/quality.js';
@@ -20,6 +20,7 @@ import { setUiSound, soundOnPress } from '#plassa/ui-sound.js';
 import { waitForTap } from '#plassa/tap-start.js';
 import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
+import { hideBoot, yieldBoot } from '#plassa/boot.js';
 import { bootLines } from '#plassa/boot-lines.js';
 import { pageActive, onPageLeave } from '#plassa/page-leave.js';
 import { setupOrientation } from '#plassa/orientation.js';
@@ -27,7 +28,7 @@ import { onNativeBack, onAppInactive, exitGame } from '#plassa/native.js';
 import '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 
 const $ = id => document.getElementById(id);
-// the error card's words in the player's language, for the shared boot watchdog (Catalan until here)
+// the loaded game's recovery and WebGL messages for the shared error card
 window.__gameBootWords = {
   title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry'),
   webglTitle: t('fail.webglTitle'), webglText: t('fail.webglText'),
@@ -36,7 +37,7 @@ applyWords();
 renderHomeArt();
 const lines = bootLines($('boot-line')); // the boot screen's funny lines; it leaves at a line's end
 let board = null, game = null, buttons = [], booted = false, gpuLost = false;
-let run = null, missing = null;
+let run = null, missing = null, deals = null;
 errors.context(() => ({
   game: 'memory',
   level: run ? (run.free ? `free-${run.free}` : LEVELS[run.i].id) : 'none',
@@ -51,7 +52,7 @@ const sheets = createSheets({
     run = null; game = null; missing = null;
     clearButtons();
     setPlayingAudio(false);
-    board?.clear();
+    deals?.clear();
   },
   onPlayLevel: (i, free, from) => play(i, free, from),
 });
@@ -121,11 +122,9 @@ async function turn(i) {
 // a level's cards: its own count (the last level's is fixed, the same on every screen), the figures drawn at random
 async function deal(mine) {
   const level = mine.free ? LEVELS.at(-1) : LEVELS[mine.i];
-  const pairs = (mine.free || level.cards || level.figures.length * 2) / 2;
-  const figures = shuffled(level.figures).slice(0, pairs);
-  const next = createGame(figures);
-  const loaded = await board.setLevel(figures, next.cards.length); // rejects if a picture can't load
-  if (!loaded || run !== mine) return;
+  // Let the level title paint before the hit targets are laid out and the first table draw is submitted.
+  const [next] = await Promise.all([deals.take(level, mine.free), yieldBoot()]);
+  if (!next || run !== mine) return;
   game = next; missing = null;
   clearButtons();
   buttons = game.cards.map((_, i) => {
@@ -142,7 +141,7 @@ async function deal(mine) {
   });
   layout();
   paint();
-  await board.deal(game);
+  await board.deal();
 }
 
 const backLabelFor = from => (from === 'levels' ? t('hud.back') : from === 'free' ? t('home.free') : t('back.home'));
@@ -189,7 +188,8 @@ const playFree = n => play(0, +n, 'free');
 
 $('play').addEventListener('click', () => {
   const done = doneCount();
-  play(done < LEVELS.length ? done : LEVELS.length - 1, 0, 'home');
+  if (done >= LEVELS.length) return sheets.showLevels();
+  play(done, 0, 'home');
 });
 $('home-free').addEventListener('click', sheets.showFreePick);
 $('home-levels').addEventListener('click', sheets.showLevels);
@@ -257,6 +257,7 @@ if (import.meta.env.DEV) window.__memory = { get game() { return game; }, get ru
 // The boot, under the boot screen's running Mulassa: the 3D and its programs, the fonts, a line read whole; then the home.
 mountMainSheets();
 setupGameInstall('menu-install');
+await yieldBoot();
 board = await createBoard($('scene')); // no WebGL: the base's card is up (gpu-guard.js rendererOrCard)
 // Registered after WebGLRenderer so Three.js clears _isContextLost before our restored redraw runs.
 guardGpu([$('scene')], {
@@ -268,8 +269,12 @@ guardGpu([$('scene')], {
   },
   dead: () => { errors.report('webgl-not-restored', { game: 'memory' }); window.__gameFail?.(t('lost.title'), t('lost.text'), 'webgl-not-restored'); },
 });
-addEventListener('resize', layout);
 await board.warm();
+deals = createDeals(board);
+deals.warm(LEVELS[doneCount()]);
+addEventListener('resize', layout);
+await yieldBoot();
+prepareAudio();
 await document.fonts.ready;
 await sheets.warm();
 await lines.finished();
@@ -284,5 +289,5 @@ requestAnimationFrame(() => {
     label: t('home.tap'), onGo: unlock, into: $('play').closest('.home-sheet'),
     art: $('row'), title: document.querySelector('.memory-title'),
   });
-  setTimeout(() => { $('boot').hidden = true; }, 400); // kept, still: the error card comes up in it
+  setTimeout(hideBoot, 400);
 });

@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { bestGrid, CARD } from './game.js';
 import { frontCanvas, backCanvas, paintFront, paintBack } from './card-art.js';
+import { createTable } from './table.js';
 import { pictureOf } from './figures.js';
 import { rendererOrCard } from '#plassa/gpu-guard.js';
 import { LOW, pixelRatio } from '#plassa/quality.js';
-import { waitForWarmup, linkPrograms } from '#plassa/boot.js';
+import { bootBudget, warmScene, yieldBoot } from '#plassa/boot.js';
 
 const CW = CARD.w, CH = CARD.h, GAP = CARD.gap, THICK = .12, TILT = THREE.MathUtils.degToRad(14);
 const SHARPEN = '-0.9'; // mipmap bias, chosen comparing captures at retina density
@@ -31,29 +32,6 @@ function faceGeometry(shape) {
   return g;
 }
 
-// The felt as the home shows it, blurred and darker (the cover over it is see-through: home and game share one background)
-// A lamp over the table, in screen space: the middle lighter, fading to the page's own colour at the top and bottom edges
-// (the boot screen and Safari's bars, theme-color #042519, meet the same green); uRes is the drawing buffer (draw())
-const LAMP = { IN: '2.1', R: '0.95', Y: '2.0' };
-function soft(m) {
-  m.userData.res = new THREE.Vector2(1, 1);
-  m.onBeforeCompile = shader => {
-    shader.uniforms.uRes = { value: m.userData.res };
-    shader.fragmentShader = 'uniform vec2 uRes;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-      diffuseColor *= texture2D(map, vMapUv, 3.0);
-      vec2 lampP = (gl_FragCoord.xy / uRes - 0.5) * vec2(uRes.x / uRes.y, ${LAMP.Y});
-      diffuseColor.rgb *= mix(${LAMP.IN}, 1.0, smoothstep(0.0, ${LAMP.R}, length(lampP)));
-    #endif`);
-  };
-  return m;
-}
-
-function floorTexture(renderer, onLoad) {
-  const t = new THREE.TextureLoader().load('/jocs/memory/cards/table.jpg', onLoad);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return t;
-}
-
 export async function createBoard(canvas) {
   const renderer = rendererOrCard(() => new THREE.WebGLRenderer({ canvas, antialias: !LOW })); // no WebGL: the base's card; a weak GPU: no MSAA, no shadows (quality.js)
   renderer.shadowMap.enabled = !LOW; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -64,15 +42,17 @@ export async function createBoard(canvas) {
   sun.position.set(-8, 30, 12); sun.castShadow = !LOW; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 70 });
   sun.shadow.radius = 4; scene.add(sun);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), soft(new THREE.MeshLambertMaterial({ map: floorTexture(renderer, () => draw()), color: '#80cfd1' })));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -THICK / 2 - .01; floor.receiveShadow = true; scene.add(floor);
 
   // Loop: draws only while something moves. Clearing `active` and `waits` abandons every running move for good (a restart):
   // whoever awaits one never resumes, so no late flip-back can touch the new game.
   const active = new Set(), waits = new Set();
   let looping = false, levelToken = 0, lastW = 0, lastH = 0, lastPr = 0;
   // the felt keeps its size on screen whatever the camera's distance (a level's count, the home's): no jump between them
-  const draw = () => { floor.scale.setScalar(camera.position.length() / 100); renderer.getDrawingBufferSize(floor.material.userData.res); renderer.render(scene, camera); };
+  const fitFloor = () => {
+    floor.scale.setScalar(camera.position.length() / 100);
+    renderer.getDrawingBufferSize(floor.material.userData.res);
+  };
+  const draw = () => { fitFloor(); renderer.render(scene, camera); };
   const clearMoves = () => { active.clear(); for (const id of waits) clearTimeout(id); waits.clear(); };
   const frame = now => {
     for (const m of active) {
@@ -97,7 +77,8 @@ export async function createBoard(canvas) {
 
   // Art
   const campanar = new Image(); campanar.src = '/jocs/memory/cards/back.svg';
-  await Promise.all([document.fonts.load("800 40px 'Baloo 2'"), campanar.decode()]);
+  const [floor] = await Promise.all([createTable(renderer, THICK), document.fonts.load("800 40px 'Baloo 2'"), campanar.decode()]);
+  scene.add(floor);
   // Sharper when a card is drawn small: the GPU's default mipmap level blurs the picture and its name.
   const crisp = m => {
     m.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
@@ -125,10 +106,10 @@ export async function createBoard(canvas) {
   const frontGeo = faceGeometry(shape); frontGeo.rotateX(-Math.PI / 2); frontGeo.translate(0, THICK / 2 + .006, 0);
   const backGeo = faceGeometry(shape); backGeo.rotateZ(Math.PI); backGeo.rotateX(Math.PI / 2); backGeo.translate(0, -THICK / 2 - .006, 0);
   let cards = [];
-  const makeCard = () => {
+  const makeCard = face => {
     // one per card, sharing the texture: each lights up alone
     const holder = new THREE.Group(), edge = new THREE.Mesh(edgeGeo, edgeMat);
-    const front = new THREE.Mesh(frontGeo), back = new THREE.Mesh(backGeo, crisp(backMat.clone()));
+    const front = new THREE.Mesh(frontGeo, face), back = new THREE.Mesh(backGeo, crisp(backMat.clone()));
     edge.castShadow = true; holder.add(edge, front, back); holder.rotation.z = Math.PI; scene.add(holder);
     return { holder, edge, front, back };
   };
@@ -153,13 +134,20 @@ export async function createBoard(canvas) {
 
   const board = {
     // Loads a level's pictures and sets out its cards. Returns false if superseded while decoding.
-    async setLevel(figures, count) {
-      const token = ++levelToken, list = [...new Set(figures)];
+    async setLevel(deck) {
+      const token = ++levelToken, list = [...new Set(deck.cards.map(c => c.figure))];
       const pictures = await Promise.all(list.map(async x => { const i = new Image(); i.src = pictureOf(x); await i.decode(); return i; }));
       if (token !== levelToken) return false;
       clearMoves(); clearConfetti(); disposeLevel();
-      fronts = new Map(list.map((x, i) => [x, material(frontCanvas(x, pictures[i]), c => paintFront(c, x, pictures[i]))]));
-      cards = Array.from({ length: count }, makeCard);
+      const checkpoint = bootBudget();
+      for (const [i, figure] of list.entries()) {
+        const face = material(frontCanvas(figure, pictures[i]), c => paintFront(c, figure, pictures[i]));
+        fronts.set(figure, face);
+        renderer.initTexture(face.map);
+        await checkpoint();
+        if (token !== levelToken) return false;
+      }
+      cards = deck.cards.map(c => makeCard(crisp(fronts.get(c.figure).clone())));
       for (const c of cards) c.holder.position.y = 1e4; // out of sight until deal(): layout() draws in between
       return true;
     },
@@ -167,7 +155,6 @@ export async function createBoard(canvas) {
     // Updates the viewport buffer when idle (home/menus), avoiding a stretched felt on resize/rotate.
     resize() {
       const [W, H] = syncBuffer();
-      if (cards.length) return;
       camera.aspect = W / H; camera.clearViewOffset(); camera.updateProjectionMatrix();
       draw();
     },
@@ -200,11 +187,9 @@ export async function createBoard(canvas) {
     },
 
     // A new game: every card face down, dropping in one after another.
-    deal(game) {
+    deal() {
       clearMoves(); clearConfetti();
       return Promise.all(cards.map((c, i) => {
-        c.front.material.dispose();
-        c.front.material = crisp(fronts.get(game.cards[i].figure).clone());
         c.back.material.emissiveIntensity = 0;
         c.edge.material = edgeMat;
         c.holder.rotation.set(0, 0, Math.PI); c.holder.scale.setScalar(1);
@@ -279,14 +264,20 @@ export async function createBoard(canvas) {
     // Under the boot screen: every program a deal and a match use (a card, its edge, the confetti) compiled and the table drawn
     // once, so the first deal does not pay them under the player's eyes (plassa/boot.js).
     async warm() {
-      const c = makeCard(), bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(.26, .4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 1);
-      c.front.material = c.back.material; c.holder.position.y = 0; bits.setColorAt(0, new THREE.Color(CONFETTI[0])); confetti.add(bits);
+      // Keep the textured program on backMat. Disposing both warm-up faces makes Three unlink it before the deal.
+      const c = makeCard(backMat), bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(.26, .4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 1);
+      c.holder.position.y = 0; bits.setColorAt(0, new THREE.Color(CONFETTI[0])); confetti.add(bits);
       syncBuffer();
       camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camera.position.set(0, 60, 15); camera.lookAt(0, 0, 0);
-      await waitForWarmup(() => renderer.compileAsync(scene, camera).then(() => linkPrograms(renderer.info.programs)));
-      draw();
+      await yieldBoot();
+      if (floor.material.map) renderer.initTexture(floor.material.map);
+      await yieldBoot();
+      renderer.initTexture(backMat.map);
+      fitFloor();
+      await warmScene(renderer, scene, camera);
       scene.remove(c.holder); c.back.material.dispose(); clearConfetti();
-      draw(); // the empty table behind the home
+      await yieldBoot();
+      board.resize(); // the empty table at the current viewport size
     },
 
     wait, // cancellable gameplay delay (keeps duration under reduced motion, no idle redraws)

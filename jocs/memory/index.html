@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="/memory-icon-180.png">
   <script id="install-early">/* Chromium's install prompt can come before the bundle: kept for src/ui/install-app.js (as index.html's) */
   addEventListener('beforeinstallprompt', function (e) { window.__installPrompt = e; });</script>
-  <title>Mulassa Memory</title><!-- the page sets its own words' title once they load (words.js) -->
+  <title>Mulassa Memory | Fes parelles amb el Seguici</title><!-- the page sets its own words' title once they load (words.js) -->
   <meta name="description" content="Gira les cartes i troba les parelles del Seguici de Valls. Juga els vuit nivells o tria una Sorpresa.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mulassa.cat">
@@ -49,7 +49,7 @@
     <header id="hud" inert>
       <button id="hud-back" type="button" class="round-btn" data-t-aria="hud.back" aria-label="Torna als nivells"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="stat"><strong id="level-name"></strong><span id="moves-line"></span></div><!-- the level on, and its moves under it -->
-      <button id="music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/><path class="music-off" d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" hidden/></svg></button>
+      <button id="music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button>
     </header>
     <div id="area"></div>
   </main>
@@ -58,7 +58,7 @@
   <!-- The home: the logo, five figures and «Juga». -->
   <div id="home" class="cover">
     <a id="back" class="exit" href="/jocs/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.6" y="2.8" width="7.5" height="7.5" rx="1.6" transform="rotate(14 17.35 6.55)"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.6"/></svg><span class="exit-tip" data-t="back">Torna als jocs</span><i class="exit-dot" aria-hidden="true"></i></a>
-<div class="memory-tools"><button id="menu-install" type="button" class="round-btn install-btn" hidden aria-label="Instal·la l’app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7.5M8.8 11.3 12 14.5l3.2-3.2M10.5 18.5h3"/></svg></button><button id="home-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/><path class="music-off" d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" hidden/></svg></button></div>
+    <div class="memory-tools"><button id="menu-install" type="button" class="round-btn install-btn" hidden aria-label="Instal·la l’app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7.5M8.8 11.3 12 14.5l3.2-3.2M10.5 18.5h3"/></svg></button><button id="home-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button></div>
     <div class="sheet home-sheet">
       <h1 class="memory-title" aria-label="Mulassa Memory"><span class="logo-box"><svg class="logo" aria-hidden="true" focusable="false" viewBox="0 -4 317 80" text-anchor="middle" stroke-linejoin="round">
         <!-- MULASSA from release/2.0.0 (tools/brand/logo.py, generated: copied, never rebuilt): red letters, cream ring, black line and volume -->
@@ -68,22 +68,22 @@
       <p id="pitch" data-t="home.pitch">Troba les parelles.</p>
       <div class="home-actions">
         <button id="play" type="button" class="btn btn-primary btn-big btn-invite" data-keys-first disabled><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span id="play-label" data-t="play">Juga</span></button>
-        <button id="home-free" type="button" class="btn" data-t="home.free" disabled>Partida sorpresa</button>
+        <button id="home-free" type="button" class="btn btn-secondary btn-big" disabled><!-- dice-icon --><span data-t="home.free">Partida sorpresa</span></button>
         <button id="home-levels" type="button" class="btn btn-link home-lv" data-t="home.levels" disabled>Tria un nivell</button>
       </div>
     </div>
     <!-- the entities whose figures are on the cards, as the main game credits them (src/ui/figure-entities.js marks) -->
-    <div class="entities"><p data-t="entities">Amb les figures de</p><div id="entity-row"></div></div>
+    <div class="entities"><p data-t="entities">Elements de</p><div id="entity-row"></div></div>
   </div>
 
   <!-- Sorpresa: three big size tiles, one tap starts a random round. -->
   <div id="free-pick-menu" class="cover" hidden>
     <button id="free-pick-back" type="button" class="round-btn corner-back" data-t-aria="menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="memory-tools"><button id="free-pick-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/><path class="music-off" d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" hidden/></svg></button></div>
+    <div class="memory-tools"><button id="free-pick-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button></div>
     <div class="sheet free-pick-sheet">
       <div class="pick-title">
         <h2 data-t="home.free">Partida sorpresa</h2>
-        <p class="result-sub" data-t="free.sub">figures noves cada cop</p>
+        <p class="result-sub" data-t="free.sub">Figures noves cada cop</p>
       </div>
       <div class="pick-row"><button type="button" class="level-tile pick-num" data-cards="8"><b>8</b><small data-t="free.unit">cartes</small></button><button type="button" class="level-tile pick-num" data-cards="12"><b>12</b><small data-t="free.unit">cartes</small></button><button type="button" class="level-tile pick-num" data-cards="16"><b>16</b><small data-t="free.unit">cartes</small></button></div>
     </div>
@@ -92,9 +92,12 @@
   <!-- The levels (levels.js): open in order, a stamp on each one done. -->
   <div id="levels-menu" class="cover" hidden>
     <button id="levels-back" type="button" class="round-btn corner-back" data-t-aria="menu" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="memory-tools"><button id="levels-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="16" r="2.8"/><path class="music-off" d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" hidden/></svg></button></div><!-- the music here too, as on the home: the picker is where a kid sits longest -->
+    <div class="memory-tools"><button id="levels-music" type="button" class="round-btn music-btn" data-t-aria="music" aria-label="Música" aria-pressed="true"><!-- music-icon --></button></div><!-- the music here too, as on the home: the picker is where a kid sits longest -->
     <div class="sheet levels-sheet">
-      <p class="pick-head"><b data-t="levels">Nivells</b><small data-t="levels.sub">fes-los per ordre</small></p>
+      <div class="pick-title">
+        <h2 data-t="levels">Nivells</h2>
+        <p class="result-sub" data-t="levels.sub">Fes-los per ordre</p>
+      </div>
       <div id="level-grid"></div>
     </div>
   </div>

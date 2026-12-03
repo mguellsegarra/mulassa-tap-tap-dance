@@ -1,6 +1,6 @@
 # Actius reutilitzables
 
-Comprovat el 2026-11-01. `MTTD` és `<dev>/projects/mulassa-tap-tap-dance`.
+Comprovat el 2026-11-01. `MTTD` és l'arrel d'aquest repositori (el checkout principal de mulassa-tap-tap-dance).
 
 | Actiu | On | Serveix per a |
 | --- | --- | --- |

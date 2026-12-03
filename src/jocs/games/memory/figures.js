@@ -4,12 +4,13 @@ const f = (id, name) => ({ id, name });
 const mulassa = f('mulassa-valls', 'Mulassa'), drac = f('drac-valls', 'Drac'),
   bouTradicional = f('bou-tradicional-valls', 'Bou Tradicional'), bouValls = f('bou-valls', 'Bou de Valls'), // i18n-ok: figure names
   // i18n-ok: figure names, the same in every language
-  os = f('os-trabucaires-valls', 'Ós'), aliga = f('aliga-valls', 'Àliga'), basilisc = f('basilisc-valls', 'Basilisc'), lleo = f('lleo-valls', 'Lleó');
+  os = f('os-trabucaires-valls', 'Ós'), basilisc = f('basilisc-valls', 'Basilisc'), lleo = f('lleo-valls', 'Lleó'),
+  aliga1991 = f('aliga-valls', 'Àliga de 1991'), aligaBarroca = f('aliga-barroca-valls', 'Àliga barroca'); // i18n-ok: figure names
 
 // Easiest first (their names: locales/*.json level.<id>): more cards each time, and at the same count the figures that look alike come last.
 export const LEVELS = [
-  { id: 'primers', figures: [mulassa, drac, os, aliga] },
-  { id: 'bestiari', figures: [mulassa, drac, bouTradicional, os, aliga, basilisc, lleo, bouValls] },
+  { id: 'primers', figures: [mulassa, drac, os, aliga1991] },
+  { id: 'bestiari', figures: [mulassa, drac, bouTradicional, os, aliga1991, aligaBarroca, basilisc, lleo, bouValls] },
   { id: 'calcotada', figures: [ // i18n-ok: figure names, the same in every language
     f('cap-tomaquet', 'Tomàquet'), f('cap-all', 'All'), f('cap-ametlla', 'Ametlla'), f('cap-avellana', 'Avellana'), f('cap-nyora', 'Nyora'), // i18n-ok: figure names, the same in every language
     f('cap-julivert', 'Julivert'), f('cap-sal', 'Sal'), f('cap-pebre', 'Pebre'), f('cap-oli', 'Oli'), f('cap-vinagre', 'Vinagre'),
@@ -33,7 +34,7 @@ export const LEVELS = [
     // i18n-ok: figure names, the same in every language
     f('carmen-bombera', 'Carmen la Bombera'), f('avia-carme', 'Àvia Carme'), f('bandoler-pera', 'Bandoler La Pera'), f('pere-gros', 'Pere el Gros'), f('margarida-lusignan', 'Margarida de Lusignan'),
     f('astaroth', 'Astaroth'), f('manotes-milionari', 'Milionari'), f('manotes-bruixot', 'Bruixot'), f('home-nassos', 'Home dels Nassos')] },
-  { id: 'seguici', cards: 30, figures: [mulassa, drac, bouTradicional, os, aliga, basilisc, lleo, bouValls,
+  { id: 'seguici', cards: 30, figures: [mulassa, drac, bouTradicional, os, aliga1991, aligaBarroca, basilisc, lleo, bouValls,
     f('nans-valls', 'Nans'), f('gegants-ciutat-valls', 'Gegants'), f('cavallets-valls', 'Cavallets'), f('diables-valls', 'Diables'),
     // i18n-ok: figure names, the same in every language
     f('gitanes-valls', 'Gitanes'), f('primera-valls', 'Ball de la Primera'), f('moixiganga-valls', 'Moixiganga'),

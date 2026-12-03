@@ -2,6 +2,8 @@
 
 Generated with Codex's built-in imagegen. All cards use the same local style reference: `public/icon-512.png`. The pixel portraits in `src/figures.js` were consulted only as a rough guide. Photographs were inspected before generation. The images are simplified interpretations for 64 px cards, not documentary reproductions.
 
+The six Memory 1.5.2 illustrations have square 1024 px PNG masters. Use the crop in `art/cards/crops.json` for the four individual giants and the full canvas for the paired giants and the baroque eagle. Resize the square to 640 × 640 with Lanczos resampling and save a quality-90 JPEG. The single figures fit within 80% of the square’s height and 72% of its width.
+
 ## mulassa-valls
 - https://uaf.cat/seguici-ceremonial/mulassa/
 - https://uaf.cat/wp-content/uploads/2017/09/La-Mulassa-1.jpg
@@ -47,10 +49,11 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 - Fidelity: Valls figure, not Reus: bronze rooster head, red comb, turquoise body and wings, silver wing edging and bronze serpentine tail. Scales simplified into planes.
 
 ## aliga-valls
-- https://uaf.cat/seguici-ceremonial/aliga-de-la-ciutat/
-- https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg
-- Version context: https://www.lavanguardia.com/local/tarragona/20260202/11455533/valls-estrena-nueva-aguila-recuperando-imagen-figura-barroca-destruida-guerra-civil.html
-- Fidelity doubt: this card intentionally depicts the silver 1991 figure shown in the supplied pixel guide and UAF photo. A new darker baroque eagle was introduced in February 2026. The owner should confirm which version the game intends. Crown, raised wings, orange beak and silver body retained; feather patterns simplified.
+- **Àliga de 1991** retains its original illustration. The UAF photograph shows the raised silver wings, orange beak and contrasting copper-coloured details. This is the eagle by Anton Gurí. [UAF photograph](https://uaf.cat/wp-content/uploads/2017/09/L-Aliga-de-la-Ciutat-1.jpg) · [History of the two figures](https://www.lavanguardia.com/local/tarragona/20260202/11455533/valls-estrena-nueva-aguila-recuperando-imagen-figura-barroca-destruida-guerra-civil.html)
+
+## aliga-barroca-valls
+- **Àliga barroca** depicts the recreation first danced at Sant Joan on 2 February 2026 for the Candela. The eagle is documented in Valls from 1700. The earlier baroque figure was destroyed in 1936. The head, wings and tail of the recreation are carved cedar. The Ferran Garreta workshop in Vic reproduced the crown. [Candela report](https://www.lavanguardia.com/local/tarragona/20260202/11455533/valls-estrena-nueva-aguila-recuperando-imagen-figura-barroca-destruida-guerra-civil.html) · [Crown commission](https://www.diaridetarragona.com/camp/233982/valls-s-acomiada-l-aguila-actual-aquest-sant-joan-ultim-ball-despres-34-anys-vida_amp.html)
+- Marc Bosch’s front and three-quarter photographs show the arched gold crown, white dove, ribbons and dark breast openings. The municipal footage at 1:26 shows the long horizontal tail, raised wing panels with gold feather lines and the carrier’s banded legs. The card simplifies the crown and openings and shows the near wing in profile. The illustration keeps a single red-and-white Valls ribbon hanging from the dove. [Premiere photographs](https://www.diaridetarragona.com/camp/251235/nova-aliga-barroca-valls-ciutat.html) · [Ball at Sant Joan, 1:26](https://www.3cat.cat/3cat/valls-estrena-nova-aliga-per-la-candelera/video/6384528/)
 
 ## aligons-valls
 - Three bareheaded children dance with their hands on their hips in Sant Joan on 2 February 2026. Their grouping and espardenyes follow the Candela balladeta. [Municipal footage on 3Cat, at 1:24](https://www.3cat.cat/3cat/valls-estrena-nova-aliga-per-la-candelera/video/6384528/) · [Church photograph](https://imatges.vilaweb.cat/nacional/wp-content/uploads/2026/02/65c10f9e-4521-4817-b3bf-5e9bac42490c-660x440.jpg)
@@ -65,9 +68,7 @@ Generated with Codex's built-in imagegen. All cards use the same local style ref
 - The three illustrations were edited separately with the built-in image generator and exported as 640 px square JPEGs.
 
 ## gegants-ciutat-valls
-- https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
-- Fidelity: the large royal pair represents the four municipal giants (pre-2024 historical costumes kept intentionally for 1.5.0). Queen: blue mantle, red bodice, gold skirt. King: beard, red cape, gold tunic, green skirt and spiked mace on shoulder. Jewellery, embroidery and flowers simplified.
+- The card shows the Geganta at left and the Gegant de la Porra at right, framed together from crown to hips like the earlier card. The close crop keeps their faces, the silver mace and the Valls arms legible at playing size. The pair wears the Corpus 2024 costumes designed by Paula Briones and Carlos Morillo and made by Folk al Biaix. The illustrated pair uses the two individual cards as references for the faces, dress colours and accessories. [Folk al Biaix’s full-length and detail photographs](https://folkalbiaix.cat/projectes/gegants-grossos-de-la-ciutat-de-valls/) · [Municipal restoration record](https://www.valls.cat/la-ciutat/noticies/7480-el-gegant-de-la-porra-i-la-geganta-de-valls-estrenen-nova-imatge-per-la-festivitat-de-corpus) · [Full-length portraits, p. 8](https://media-edg.barcelona.cat/wp-content/uploads/2024/10/10121728/Gegants-Trobada_Centenaris-Web.pdf#page=8)
 
 ## diables-valls
 - https://uaf.cat/seguici-ceremonial/ball-de-diables/
@@ -163,24 +164,16 @@ Technical fidelity limitation: backgrounds are visually flat saturated colors, b
 - Fidelity: One of the tricorn/staff Nans represents the two Regidors. Gray curls, black robe, pale cuff bands and staff retained.
 
 ## gegant-porra
-- https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
-- Fidelity: Beard, crown, red cape, gold tunic, green skirt and silver spiked mace retained. Ornament simplified.
+- The 2024 full-length and detail photographs show the silver crown over red, shoulder mace, yellow-green capelet with a terracotta band, Valls arms on navy, gold tabard, grey skirt with green hem, sheathed sword and fur-edged red cape. The card reduces the damask repeat, bead fringe and red cross medallions to shapes that read at card size. [Costume makers’ photographs](https://folkalbiaix.cat/projectes/gegants-grossos-de-la-ciutat-de-valls/) · [Front portrait, p. 8](https://media-edg.barcelona.cat/wp-content/uploads/2024/10/10121728/Gegants-Trobada_Centenaris-Web.pdf#page=8)
 
 ## geganta
-- https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
-- Fidelity: Blue mantle, red bodice, gold skirt, crown and bouquet retained. Ornament simplified.
+- The Corpus 2024 photographs show silver starbursts above the gold crown and white veil, dark braids, burgundy yoke, pink-grey bodice, blue sash, terracotta overskirt and beige underskirt below the embroidered band. The green mantle has black lining. Her right hand holds the white handkerchief and her left holds the pink bouquet. The card uses a diagonal lattice for the lace so the bodice reads as fabric between the braids. [Costume makers’ photographs](https://folkalbiaix.cat/projectes/gegants-grossos-de-la-ciutat-de-valls/) · [Front portrait, p. 8](https://media-edg.barcelona.cat/wp-content/uploads/2024/10/10121728/Gegants-Trobada_Centenaris-Web.pdf#page=8)
 
 ## lladrefaves
-- https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
-- Fidelity: Green/gold coat, tricorn, powdered wig and visible carrier legs retained. Follows 2015 clothing; face and lace simplified.
+- The 2023 clothes by Josep Maria Casas of El Barato de Reus draw on a press account from 1887 and a photograph from the early 1890s. The June presentation and procession images show the white-edged black tricorn, white wig, black coat with gold buttons, pale brocade waistcoat, lace and looped whip. The full-length portrait shows black knee breeches, white stockings and black espardenyes. Lace and brocade are simplified. [Municipal research note](https://www.valls.cat/urbanisme/18-noticies/7204-el-geganto-lladrefaves-de-valls-recupera-la-mirada-vuitcentista-amb-motiu-de-la-seva-catalogacio-com-a-be-cultural-d-interes-nacional) · [Presentation photograph](https://www.diaridetarragona.com/camp/173659/lladrefaves-i-la-gegantona-de-valls-ballen-amb-vestits-nous-oe15551528.html) · [Corpus procession](https://tac12.tv/valls/arxiu-valls/item/29223-el-geganto-estrena-vestit-nou-per-corpus) · [Full-length portrait, p. 8](https://media-edg.barcelona.cat/wp-content/uploads/2024/10/10121728/Gegants-Trobada_Centenaris-Web.pdf#page=8)
 
 ## gegantona
-- https://uaf.cat/seguici-ceremonial/gegants-de-la-ciutat/
-- Photograph inspected and supplied to imagegen: https://uaf.cat/wp-content/uploads/2017/05/Els-Gegants-de-Valls-3.jpg
-- Fidelity: Pink jacket, yellow collar, light floral skirt, feather and bouquet retained. Follows 2015 clothing; face and floral pattern simplified.
+- The June 2023 photographs show the dark hat with a long white ribbon, coral bodice edged in purple, high white collar and cuffs, sage overskirt with gold trim and darker green hem. The front panel and trim are simplified. The portrait and presentation close-up both show a small ochre oval on a handle in her left hand. They establish the shape and which hand holds it. Its material and use could not be verified. [Presentation photograph](https://www.diaridetarragona.com/camp/173659/lladrefaves-i-la-gegantona-de-valls-ballen-amb-vestits-nous-oe15551528.html) · [TAC12 close-up](https://www.tac12.tv/valls/arxiu-valls/item/29197-els-gegantons-de-valls-estrenen-vestits-i-renoven-imatge) · [Full-length portrait, p. 8](https://media-edg.barcelona.cat/wp-content/uploads/2024/10/10121728/Gegants-Trobada_Centenaris-Web.pdf#page=8)
 
 ## mulassa-petita
 - https://uaf.cat/seguici-ceremonial/mulassa/

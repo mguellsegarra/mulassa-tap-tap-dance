@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Prova d’àudio dels minijocs</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.4 system-ui, sans-serif; background: #141218; color: #f4efe6; accent-color: #ffc062; }
+    * { box-sizing: border-box; }
+    body { max-width: 46rem; margin: auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+    h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
+    p { margin: 0; }
+    header, main { display: grid; gap: 12px; }
+    header { margin-bottom: 16px; }
+    header p, .detail, .gain { color: #c9c1b6; }
+    .master, .gain { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+    .master { width: fit-content; cursor: pointer; }
+    .master input { width: 20px; height: 20px; margin: 0; }
+    article { display: grid; gap: 8px; border-radius: 12px; padding: 12px; background: #211d27; }
+    button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
+      padding: 8px 12px; text-align: left; color: inherit; background: #37303e; border: 0; border-radius: 4px; font: inherit; font-weight: 650; cursor: pointer; }
+    button[aria-pressed="true"] { background: #ffc062; color: #21190e; }
+    .verb { white-space: nowrap; font-size: .875rem; }
+    .detail, .readout, .gain { font-size: .875rem; }
+    .readout { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+    .clip { font-weight: 700; }
+    .clip.hit { color: #ff8e86; }
+    meter { width: 100%; height: 12px; display: block; }
+    .gain { display: grid; grid-template-columns: minmax(0, 1fr) max-content; }
+    .gain input { width: 100%; min-width: 0; margin: 0; height: 44px; }
+    .bass { display: grid; gap: 4px; }
+    .bass label { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center;
+      gap: 0 8px; color: #c9c1b6; font-size: .875rem; }
+    .bass input { grid-column: 1 / -1; width: 100%; margin: 0; height: 44px; }
+    .bass .shelf-frequency { grid-template-columns: minmax(0, 1fr) minmax(88px, .75fr) max-content; }
+    .shelf-frequency input { grid-column: auto; }
+    .bass-summary { font-size: .75rem; color: #c9c1b6; }
+    .bass-reset { justify-self: start; }
+    .error { color: #ff8e86; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Prova d’àudio dels minijocs</h1>
+    <p>0 dB manté el nivell del joc. CLIP compta les mostres de la sortida que arriben a 0,99. Els efectes curts es repeteixen mentre sonen.</p>
+    <label class="master"><input id="master" type="checkbox"> Tot a −6 dB</label>
+    <label class="master"><input id="link-bass" type="checkbox"> Aplica a totes</label>
+    <p class="error" id="error" role="status" hidden></p>
+  </header>
+  <main id="tracks"></main>
+  <template id="track">
+    <article>
+      <button type="button" aria-pressed="false"><span class="title"></span><span class="verb">Escolta</span></button>
+      <p class="detail"></p>
+      <meter min="-60" max="0" value="-60" aria-label="Pic de sortida"></meter>
+      <div class="readout"><span class="now"></span><span class="max"></span><span class="clip"></span></div>
+      <label class="gain"><input type="range" min="-12" max="3" step=".5" value="0"><output></output></label>
+    </article>
+  </template>
+  <template id="bass">
+    <div class="bass">
+      <label>Tall de greus <output></output><input name="cut" type="range" min="5" max="20" value="5"></label>
+      <label>Greus <output></output><input name="shelf" type="range" min="-12" max="0" value="0"></label>
+      <label class="shelf-frequency">Freq. de greus <input name="frequency" type="range" min="80" max="250" step="10" value="150"><output></output></label>
+      <p class="bass-summary"></p>
+      <button class="bass-reset" type="button">Reinicia</button>
+    </div>
+  </template>
+  <script type="module" src="./music-check.js"></script>
+</body>
+</html>

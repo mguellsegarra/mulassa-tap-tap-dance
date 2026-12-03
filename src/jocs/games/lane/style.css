@@ -57,14 +57,11 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
    whose tunes. The road is empty: the runner comes with «Juga» (main.js) */
 .home-cover .sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .home-cover .lane-title { flex: none; width: min(300px, 100%); margin: 0; }
-/* room over the logo, for the campanar's top: given up first when the rest does not fit (owner: the Top 3 always shows) */
+/* room over the logo, for the campanar's top: .logo-band shares it evenly above and below on phones (owner, 3 Dec 2026) */
+.logo-band { display: contents; }
 .home-cover .sheet > * { flex-shrink: 0; }
-.home-cover .sheet::before { content: ''; flex: 0 1 max(0px, 37dvh - var(--sat) - 72px - 56px); margin-bottom: -12px; } /* 72: the corner row; 56: about half the logo; -12: the sheet's gap */
-@media (max-height: 640px) { .home-cover .lane-title { width: min(228px, 76%); } } /* a short screen: the logo at three quarters, as before */
 .home-cover .c-top:not([hidden]) { display: block; width: 100%; overflow: hidden; border-radius: var(--button-radius); background: #262a33d9; text-align: left; }
-.home-cover .sheet-actions { width: 100%; margin: auto 0 0; }
-.home-cover:has(#menu-top:not([hidden])) .sheet::before { flex-grow: 1; } /* Top 3 shown: keep the whole stack cohesive at the foot instead of leaving a hole above «Juga» */
-.home-cover:has(#menu-top:not([hidden])) .sheet-actions { margin: 0; }
+.home-cover .sheet-actions { width: 100%; margin: 0; }
 .home-cover .sheet-actions .btn { display: flex; align-items: center; justify-content: center; gap: 8px; } /* the podium beside «Rànquing», never over it */
 .home-cover .sheet-actions .btn > svg { margin: 0; } /* flex centres the icon and owns the gap: drop .btn > svg's inline offset */
 @media (max-height: 699px) { .home-cover:not(:has(#menu-top:not([hidden]))) .sheet-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* no Top 3 yet: «Juga» and «Rànquing» side by side */
@@ -90,8 +87,12 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
    dusk and night (even over the lit campanar); at the foot one pill, «Crèdits:» and the three marks, the whole of it the button
    that opens the credits' sheet (credits.js). A wide screen keeps the block itself under «Juga» */
 @media (orientation: portrait) {
+  .logo-band { order: 0; flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; container-type: size; }
+  .home-cover .lane-title { width: min(100cqw, 235cqh, calc(244px + 32cqh)); }
+  .home-cover .lane-title .logo-box { margin-top: -2.4cqi; translate: none; } /* trims viewBox top air; 317 viewBox already centres the outline */
+  .home-cover .lane-title .logo-word { margin-bottom: -2.2cqi; } /* trims Baloo's descender box below LANE's stroke */
   .home-info { display: contents; }
-  .home-cover .lane-title { order: 0; } .home-info .pitch { order: 1; } .home-cover .c-top { order: 2; } .home-cover .sheet-actions { order: 3; } .credits-open { order: 4; }
+  .home-info .pitch { order: 1; } .home-cover .c-top { order: 2; } .home-cover .sheet-actions { order: 3; } .credits-open { order: 4; }
   .home-info .pitch { width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: var(--button-radius); background: #262a33d9; font-size: 16px; line-height: 1.25; color: var(--button-text); }
 }
 .credits-open { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #262a33d9; font: 700 15px 'Baloo 2', system-ui, sans-serif; color: var(--button-text); cursor: pointer; } /* not .btn-link: its touch slop is as wide as the cover */
@@ -107,7 +108,6 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
 /* a wide screen, as Pop's (owner, 2 Dec 2026): one column in the middle, growing with the screen; the logo at Pop's size,
    how to play in white under it, the Top 3, «Juga», and the credits' card last */
 @media (orientation: landscape) {
-  .home-cover .sheet::before { display: none; } /* the column is centred: no room kept over it */
   :root { --col: clamp(340px, min(26vw, 45dvh), 400px); --btn-big-h: 60px; --btn-big-font: 22px; }
   .home-cover .sheet { width: 100%; gap: clamp(10px, 2dvh, 24px); }
   .home-cover .lane-title { width: clamp(220px, min(32vw, 50dvh), 680px); margin: auto 0 0; }
@@ -128,8 +128,8 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
    after the tap the title glides to its place and the rest comes in. After the landscape block: it wins there too */
 .sp-home .home-cover { justify-content: center; padding-bottom: calc(var(--sab) + clamp(32px, 8dvh, 72px)); }
 .sp-home .home-cover .sheet { width: min(560px, 100%); gap: 0; }
+.sp-home .logo-band { display: contents; }
 .sp-home .home-cover .lane-title { width: min(100%, 52dvh); margin: auto 0; }
-.sp-home .home-cover .sheet::before { display: none; }
 .sp-home .home-cover .sheet-actions { display: flex; justify-content: center; margin: 0; }
 .sp-home #tap-start { width: min(100%, 380px); }
 .sp-home .home-cover .c-top, .sp-home #play, .sp-home #menu-best, .sp-home .home-info, .sp-home #back, .sp-home .home-cover .corner-r { display: none; }

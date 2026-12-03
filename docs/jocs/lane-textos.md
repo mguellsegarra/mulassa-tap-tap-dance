@@ -40,4 +40,4 @@ Els noms de les figures (Nans, Gegants, Gegantons) no es tradueixen: són els de
 | `<title>` | Mulassa Lane \| Corre cap a Valls sense xocar | Per als cercadors |
 | `description`, `og:description`, `twitter:description`, JSON-LD, `llms.txt` | La Mulassa i el Bou tradicional s'alternen en les curses cap a Valls. Esquiva els Nans de la Ciutat, els Gegants i els Gegantons. | A cada partida corre una de les dues figures. S'alternen d'una partida a l'altra. |
 | `og:title`, `twitter:title` | Mulassa Lane · Corre cap a Valls | Vista prèvia en compartir |
-| `og:image:alt`, `twitter:image:alt` | Logotip de Mulassa Lane. La Mulassa corre cap als Gegants per la carretera, amb el distintiu de mulassa.cat al peu. | Descriu `og-lane.jpg`: el logo MULASSA LANE, els Gegants a la carretera, la Mulassa i el distintiu mulassa.cat |
+| `og:image:alt`, `twitter:image:alt` | Logotip de Mulassa Lane sobre la carretera de nit, amb la Mulassa a l'esquerra, els Gegants al mig amb el campanar entremig, fanals encesos i el Bou a la dreta. A baix, un distintiu daurat de mulassa.cat. | Descriu `og-lane.jpg` |

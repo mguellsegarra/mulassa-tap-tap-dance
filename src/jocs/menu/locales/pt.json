@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "Forma pares com as figuras do cortejo.",
   "tapDesc": "Dança com as figuras ao ritmo da música.",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "Desvia-te das figuras de Valls.",
   "soon": "Surpresa",
   "soonDesc": "Um novo jogo está a caminho.",
@@ -17,7 +17,7 @@
   "rotate.tablet": "Roda o tablet",
   "rotate.phoneSub": "Na vertical para jogar",
   "rotate.tabletSub": "Na horizontal para jogar",
-  "fail.title": "Ups! Não foi possível carregar",
+  "fail.title": "Não foi possível carregar",
   "fail.text": "Atualiza a página para tentar outra vez.",
   "fail.retry": "Tentar outra vez"
 }

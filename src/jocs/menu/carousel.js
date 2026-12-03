@@ -10,20 +10,40 @@ export function setupGamesCarousel(doc = document) {
 
   const wide = matchMedia('(min-width: 701px)'), art = by('games-hero-art');
   const clip = setupHeroVideo({ video: by('games-hero-video'), wide });
-  // The hero's still: the frame the game's clip starts on, so the clip fades in over itself; a game with no clip (or no
-  // motion wanted) shows its picture. The wide one only where it shows (a big screen, style.css): a phone never downloads it.
-  // It is decoded off the main thread before it goes in, and the clip changes right behind it: the game before stays on
-  // screen those few ms (a first change of game waited for that decode in a 50-84 ms frame on a Galaxy S10). A game's first
-  // showing still makes a 50-84 ms frame there about one time in three: its picture decoded and drawn at that screen's
-  // density, off the main thread (which stays under 30 ms); putting the decoded image itself in changed nothing.
+  // Decode the new poster before blending it over the previous game. On a phone only the upright poster is needed.
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let finishFade;
   const showStill = () => {
     const card = cards[on], turn = ++stillTurn; // only the latest request's decode may write: an older, slower one would put a past game's picture back
     if (!card) return;
     const src = card.querySelector('img').getAttribute('src'), poster = clip.poster(card);
     const url = wide.matches ? poster ?? card.dataset.hero ?? src : poster ?? src, probe = new Image();
-    const put = () => { if (turn !== stillTurn) return; (wide.matches ? art : by('games-hero-back')).src = url; clip.show(card); };
+    const still = wide.matches ? art : by('games-hero-back');
+    const put = () => {
+      still.src = url;
+      clip.show(card);
+    };
     probe.src = url;
-    (probe.decode?.() ?? Promise.resolve()).then(put, put); // a failed decode (offline, an old browser): the browser's own load
+    const reveal = decoded => {
+      if (turn !== stillTurn) return;
+      finishFade?.(false); // a blend cut short by this game: its poster goes, its game is never put under the hero
+      if (!decoded || !still.src || reduced()) { put(); return; }
+      // Fade the decoded poster over the current visual. Both share one mask, even while they overlap.
+      probe.className = 'incoming';
+      by('games-hero-media').append(probe);
+      const fade = probe.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      const end = finishFade = done => {
+        fade.onfinish = finishFade = null;
+        fade.cancel();
+        if (!done) { probe.remove(); return; }
+        put();
+        // the still shows its old picture until its new src decodes (iOS: a frame or more): the previous game flashed back
+        // behind the new one at the fade's end (owner's recording, 2 Dec 2026). The faded-in poster covers it until then.
+        Promise.resolve(still.decode?.()).catch(() => {}).then(() => probe.remove());
+      };
+      fade.onfinish = () => end(true);
+    };
+    (probe.decode?.() ?? Promise.resolve()).then(() => reveal(true), () => reveal(false));
   };
   wide.addEventListener?.('change', showStill);
   for (const card of cards) { const poster = clip.poster(card); if (poster) new Image().src = poster; } // ready before a change of game
@@ -47,7 +67,6 @@ export function setupGamesCarousel(doc = document) {
     });
     choose(best);
   };
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fits = () => row.scrollWidth <= row.clientWidth + 1; // a big screen shows every card: nothing scrolls, a click chooses
   const goTo = (i, smooth = !reduced()) => {
     i = Math.max(0, Math.min(cards.length - 1, i));

@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "Tròba es parelhs deth seguici.",
   "tapDesc": "Bala damb es figures ath ritme dera musica.",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "Esquiva es figures de Valls.",
   "soon": "Sorpresa",
   "soonDesc": "Un jòc nau ei en camin.",
@@ -17,7 +17,7 @@
   "rotate.tablet": "Vira era tauleta",
   "rotate.phoneSub": "En vertical entà jogar",
   "rotate.tabletSub": "En orizontau entà jogar",
-  "fail.title": "Uep! Non s’a pogut cargar",
+  "fail.title": "Non s’a pogut cargar",
   "fail.text": "Actualiza era pagina tà tornar-ac a provar.",
   "fail.retry": "Torna-ac a provar"
 }

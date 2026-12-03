@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "Parekatu segizioko irudiak.",
   "tapDesc": "Dantzatu irudiekin musikaren erritmoan.",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "Saihestu Vallseko figurak.",
   "soon": "Ezustekoa",
   "soonDesc": "Joko berri bat bidean da.",
@@ -17,7 +17,7 @@
   "rotate.tablet": "Biratu tableta",
   "rotate.phoneSub": "Bertikalean jolasteko",
   "rotate.tabletSub": "Horizontalean jolasteko",
-  "fail.title": "Ene! Ezin izan da kargatu",
+  "fail.title": "Ezin izan da kargatu",
   "fail.text": "Freskatu orria berriro saiatzeko.",
   "fail.retry": "Saiatu berriro"
 }

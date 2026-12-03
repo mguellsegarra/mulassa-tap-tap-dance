@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "Fes parelles amb el Seguici.",
   "tapDesc": "Balla amb les figures al ritme de la música.",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "Esquiva les figures de Valls.",
   "soon": "Sorpresa",
   "soonDesc": "Un joc nou està de camí.",
@@ -17,7 +17,7 @@
   "rotate.tablet": "Gira la tauleta",
   "rotate.phoneSub": "En vertical per jugar",
   "rotate.tabletSub": "En horitzontal per jugar",
-  "fail.title": "Ups! No s’ha pogut carregar",
+  "fail.title": "No s’ha pogut carregar",
   "fail.text": "Refresca la pàgina per tornar-ho a provar.",
   "fail.retry": "Torna-ho a provar"
 }

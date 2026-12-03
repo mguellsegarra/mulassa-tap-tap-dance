@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "给游行队伍里的偶人配对。",
   "tapDesc": "跟着音乐节奏，与庆典人偶一起跳舞吧！",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "躲开Valls的民俗人偶。",
   "soon": "惊喜",
   "soonDesc": "新游戏正在准备中！",
@@ -17,7 +17,7 @@
   "rotate.tablet": "转动平板",
   "rotate.phoneSub": "竖屏开始游戏",
   "rotate.tabletSub": "横屏开始游戏",
-  "fail.title": "哎呀，加载失败了",
+  "fail.title": "加载失败了",
   "fail.text": "刷新页面再试一次。",
   "fail.retry": "重试"
 }

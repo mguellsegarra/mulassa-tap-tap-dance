@@ -6,7 +6,7 @@
   "memory": "Memory",
   "memoryDesc": "Găsește perechile din alai.",
   "tapDesc": "Dansează cu figurile în ritmul muzicii.",
-  "lane": "Mulassa Lane",
+  "lane": "Lane",
   "laneDesc": "Evită figurile din Valls.",
   "soon": "Surpriză",
   "soonDesc": "Un joc nou e pe drum.",
@@ -17,7 +17,7 @@
   "rotate.tablet": "Rotește tableta",
   "rotate.phoneSub": "Pe verticală ca să te joci",
   "rotate.tabletSub": "Pe orizontală ca să te joci",
-  "fail.title": "Ups! Nu s-a încărcat",
+  "fail.title": "Nu s-a încărcat",
   "fail.text": "Reîncarcă pagina și încearcă din nou.",
   "fail.retry": "Încearcă din nou"
 }

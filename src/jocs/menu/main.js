@@ -1,5 +1,6 @@
 // Mulassa Games, mulassa.cat/jocs/ (jocs/index.html): the games' selector, a page of its own on Plassa, so nothing of a game
 // loads behind it. A game is its own page too: replace, so bfcache keeps neither frozen in memory (docs/jocs/README.md).
+import { hideBoot } from '#plassa/boot.js';
 import { focusIn } from '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 import { t, applyWords } from './i18n.js';
 import { setupGamesCarousel } from './carousel.js';
@@ -48,5 +49,5 @@ focusIn($('games-menu'), 'games-hero-play');
 document.documentElement.classList.add('ready');
 // «Instal·la l'app» (install.js): mulassa.cat's words and steps sheet in a chunk of their own, after the page shows
 import('./install.js').catch(e => errors.capture(e, { where: 'install' }));
-setTimeout(() => { $('boot').hidden = true; }, 400); // kept, hidden: the error card comes up in it (the watchdog)
+setTimeout(hideBoot, 400);
 errors.start(); // the SDK loads when the browser is idle (nothing at all without a DSN)

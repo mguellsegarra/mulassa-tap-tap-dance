@@ -81,7 +81,7 @@ assert.equal(text.value, ''); assert(!material.hidden && entity.hidden && !kinds
 const flags = () => Object.keys(menu.attrs).filter(k => k.startsWith('data-')).sort(); // feedback.css reads these, never :has() over [hidden]
 assert.deepEqual(flags(), ['data-choices', 'data-choose']); assert.equal(el('feedback-title').textContent, 'Vull ajudar'); assert.equal(el('feedback-lead').textContent, 'Bou de Valls');
 sent.length = 0; text.value = 'Tinc la partitura original del ball'; await submit();
-assert.equal(status.textContent, 'Marca quin material tens.'); assert.equal(sent.length, 0);
+assert.equal(status.textContent, 'Marca quin material tens'); assert.equal(sent.length, 0);
 material.choices = [{ value: 'music' }]; text.value = 'Tinc fotos'; await submit();
 assert.equal(el('feedback-error').textContent, 'Escriu com a mínim 20 caràcters'); assert.equal(sent.length, 0);
 text.value = 'Tinc la partitura original del ball'; await submit();
@@ -99,8 +99,8 @@ menu.close(); assert.equal(menu.style.marginBlock, '', 'centred again on the nex
 fb.show(null, { ...help, kind: 'entity' }); assert.equal(text.value, 'Som la colla i en volem parlar', 'an accidental close keeps it for this figure');
 menu.close(); fb.show(null, { kind: 'entity', figure: { id: 'drac', name: 'Drac' }, choose: true }); assert.equal(text.value, '', 'another figure: nothing of the last one');
 menu.close(); fb.show(null, { ...help, kind: 'entity' }); assert.equal(text.value, '', 'and it does not come back'); text.value = 'Som la colla i en volem parlar';
-sent.length = 0; await submit(); assert.equal(status.textContent, 'Tria des d’on ens escrius.'.replace('’', "'"));
-entity.choices = [{ value: 'colla' }]; await submit(); assert.equal(status.textContent, 'Escriu el nom de la colla o entitat.'); assert.equal(sent.length, 0);
+sent.length = 0; await submit(); assert.equal(status.textContent, 'Tria des d’on ens escrius'.replace('’', "'"));
+entity.choices = [{ value: 'colla' }]; await submit(); assert.equal(status.textContent, 'Escriu el nom de la colla o entitat'); assert.equal(sent.length, 0);
 name.value = 'Colla de Prova'; await submit();
 assert.deepEqual([sent[0].kind, sent[0].options, sent[0].entity], ['entity', ['colla'], 'Colla de Prova']);
 timers.at(-1)(); entity.choices = [];

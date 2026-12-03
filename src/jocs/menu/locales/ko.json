@@ -7,9 +7,9 @@
   "memoryDesc": "축제 인형의 짝을 찾아요!",
   "tapDesc": "음악에 맞춰 축제 인형들과 춤춰요!",
   "lane": "Lane",
-  "laneDesc": "부딪히지 말고 Valls로 달려요.",
+  "laneDesc": "부딪히지 말고 Valls로 달려요",
   "soon": "깜짝 선물",
-  "soonDesc": "새 게임을 준비하고 있어요.",
+  "soonDesc": "새 게임을 준비하고 있어요",
   "new": "신규",
   "music.mute": "메뉴 소리 끄기",
   "music.unmute": "메뉴 소리 켜기",
@@ -18,6 +18,6 @@
   "rotate.phoneSub": "세로로 들고 시작해",
   "rotate.tabletSub": "가로로 들고 시작해",
   "fail.title": "불러오지 못했어요",
-  "fail.text": "페이지를 새로고침해서 다시 해봐요.",
+  "fail.text": "페이지를 새로고침해서 다시 해봐요",
   "fail.retry": "다시 시도"
 }

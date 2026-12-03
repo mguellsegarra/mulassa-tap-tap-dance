@@ -20,7 +20,7 @@
   "boot.joke.heura": "Bouの心を射止めるため、Heuraに花束を注文しています…",
   "boot.joke.aliga": "El Vallencに、ÀligaとDracの熱愛をリーク中…",
   "boot.fail.title": "あれっ、読み込めませんでした",
-  "boot.fail.text": "ページを更新して、もう一度試してね。",
+  "boot.fail.text": "ページを更新して、もう一度試してね",
   "boot.fail.retry": "もう一度",
-  "boot.locale.failed": "言語を読み込めませんでした。カタルーニャ語で表示します。"
+  "boot.locale.failed": "言語を読み込めませんでした。カタルーニャ語で表示します"
 }

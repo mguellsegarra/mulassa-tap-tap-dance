@@ -165,7 +165,7 @@ const BOARD = page(0, 60, 22);
   submit($);
   T.publishes[0].resolve({ improved: false, quality: 100, score: 96572 }); await tick();
   T.alls.at(-1).resolve([{ position: 1, alias: 'Versions', difficulty: 0, quality: 100, score: 100072, is_self: true, total: 1 }]); await tick();
-  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat\.$/, 'publication must not claim the version-specific score is the combined record');
+  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat$/, 'publication must not claim the version-specific score is the combined record');
   assert($('publish-status').classList.contains('ok'), 'a non-improving cross-version retry remains a successful publication');
 }
 {
@@ -214,7 +214,7 @@ const BOARD = page(0, 60, 22);
   T.alls[2].reject(Object.assign(new Error('No s’ha pogut connectar amb la classificació. Torna-ho a provar.'), { code: 'unavailable' })); await tick();
   assert(!$('board-retry').hidden, 'an error offers Torna-ho a provar');
   assert.equal($('board-status').textContent, 'No s’ha pogut carregar la classificació');
-  assert($('board-status').dataset.kind === 'error' && !$('board-art').hidden && $('board-hint').textContent === 'Comprova la connexió i torna-ho a provar.', 'a headline, a picture and what to do (not the same words twice)');
+  assert($('board-status').dataset.kind === 'error' && !$('board-art').hidden && $('board-hint').textContent === 'Comprova la connexió i torna-ho a provar', 'a headline, a picture and what to do (not the same words twice)');
   assert($('board-place').hidden && $('board-table').hidden);
   $('board-retry').click();
   assert.equal(calls.all, 4, 'retry reads again');
@@ -287,7 +287,7 @@ const BOARD = page(0, 60, 22);
   assert($('publish-menu').open && !$('board-menu').open, 'the publish sheet, over the results');
   $('publish-cancel').click();
   board.openBoard(); T.alls.at(-1).resolve([]); await tick(); await tick();
-  assert(!$('board-publish').hidden && $('board-hint').textContent === 'Publica el teu resultat per estrenar la classificació.', 'an empty board: the primary to publish it');
+  assert(!$('board-publish').hidden && $('board-hint').textContent === 'Publica el teu resultat per estrenar la classificació', 'an empty board: the primary to publish it');
   board.openBoard(null, { figure: 'drac-valls' }); T.alls.at(-1).resolve([]); await tick(); await tick();
   assert($('board-publish').hidden, 'a Mulassa run is not the Drac\'s');
 }
@@ -385,7 +385,7 @@ const BOARD = page(0, 60, 22);
   assert.equal(calls.publish.at(-1).opts.captchaToken, 'tok-3');
   T.session = true;
   T.publishes[1].resolve({ improved: false, quality: 95.4, score: 50000 }); await tick();
-  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat\.$/, 'a non-improvement is a success');
+  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat$/, 'a non-improvement is a success');
   assert($('publish-status').classList.contains('ok') && $('publish-alias').readOnly);
   assert.equal($('publish-title').textContent, 'Publicat!');
   assert.equal(mem.get(ALIAS_KEY), 'Ànecd’Òdena', 'the alias is remembered');
@@ -508,7 +508,7 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
     assert.equal(call.alias, 'Drac101');
   }
   T.publishes[3].resolve({ improved: false, quality: 90, score: RUN.score }); await tick();
-  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat\.$/);
+  assert.match($('publish-status').textContent, /^Publicat com a .+\. La classificació mostra el teu millor resultat$/);
   board.results(true);
   assert($('results-publish').hidden, 'a confirmed non-improving retry completes publication');
 }
@@ -517,15 +517,15 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
   const { board, $, T, setRun } = make({ session: true });
   setRun(RUN); board.openPublish(); $('publish-alias').value ||= 'Drac101'; await tick(); await tick();
   $('publish-alias').value = 'Drac101'; submit($);
-  T.publishes[0].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre.'), { code: 'taken' })); await tick();
+  T.publishes[0].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre'), { code: 'taken' })); await tick();
   assert.equal($('publish-alias').getAttribute('aria-invalid'), 'true');
-  assert(!$('publish-error').hidden && $('publish-error').textContent === 'Aquest sobrenom ja és d’algú. Prova’n un altre.', 'the error right under the field');
+  assert(!$('publish-error').hidden && $('publish-error').textContent === 'Aquest sobrenom ja és d’algú. Prova’n un altre', 'the error right under the field');
   assert($('publish-rule').hidden && $('publish-status').textContent === '', 'in the hint’s place, not in the status line');
   assert.equal(doc.activeElement, $('publish-alias'));
   { // the keyboard's «send»: the field stays shown and focused while publishing, so iOS keeps its keyboard for a refused name
     $('publish-alias').value = 'Drac303'; $('publish-alias').focus(); submit($);
     assert(!$('publish-form').dataset.view && doc.activeElement === $('publish-alias'), 'no calçot view over the field');
-    T.publishes[1].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre.'), { code: 'taken' })); await tick();
+    T.publishes[1].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre'), { code: 'taken' })); await tick();
     assert(doc.activeElement === $('publish-alias') && !$('publish-send').disabled);
   }
   $('publish-alias').value = 'Drac202'; $('publish-alias').fire('input');
@@ -633,7 +633,7 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
   assert(rel.calls.publish.length === 0 && rel.$('publish-menu').open, 'not quietly: the prompt opens');
   rel.$('publish-menu').close(); rel.board.openPublish(); await wait(); // (the prompt that opens by itself ignores a tap for a moment)
   assert(!rel.$('publish-field').hidden && rel.$('publish-as').hidden && rel.$('publish-alias').value === '', 'the name field, empty');
-  assert.equal(rel.$('publish-status').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre.');
+  assert.equal(rel.$('publish-status').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre');
   rel.$('publish-alias').value = 'Nou101'; submit(rel.$); await wait();
   assert.equal(rel.calls.publish[0].alias, 'Nou101', 'the chosen name goes with the publication');
   // it fails (network, rate limit) or the profile is gone: the prompt, as for anyone
@@ -684,11 +684,11 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
 {
   const { board, $, calls, setRun, focused } = make({ session: true });
   setRun(RUN); board.openPublish(); $('publish-alias').value ||= 'Drac101'; await tick();
-  for (const [bad, why] of [['<script>', 'Només lletres, números i guions. Treu els altres símbols.'],
-    ['Put4', 'Aquest sobrenom conté «Put4», que no es pot fer servir. Tria’n un altre.'],
-    ['p-u-t-a', 'Aquest sobrenom conté «p-u-t-a», que no es pot fer servir. Tria’n un altre.'],
-    ['Drac De Valls', 'No pot tenir espais. Ajunta les paraules, per exemple DracDeValls.'], // never joined for them
-    ['Admin', '«Admin» està reservat. Tria’n un altre.'], ['x', 'Ha de tenir entre 3 i 16 caràcters. Escurça’l o allarga’l.']]) {
+  for (const [bad, why] of [['<script>', 'Només lletres, números i guions. Treu els altres símbols'],
+    ['Put4', 'Aquest sobrenom conté «Put4», que no es pot fer servir. Tria’n un altre'],
+    ['p-u-t-a', 'Aquest sobrenom conté «p-u-t-a», que no es pot fer servir. Tria’n un altre'],
+    ['Drac De Valls', 'No pot tenir espais. Ajunta les paraules, per exemple DracDeValls'], // never joined for them
+    ['Admin', '«Admin» està reservat. Tria’n un altre'], ['x', 'Ha de tenir entre 3 i 16 caràcters. Escurça’l o allarga’l']]) {
     $('publish-alias').value = bad; submit($);
     assert.equal($('publish-alias').getAttribute('aria-invalid'), 'true');
     assert.equal($('publish-error').textContent, why, 'the refusal says which part and what to do (src/services/alias-rules.js), under the field');
@@ -709,7 +709,7 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
   $('publish-alias').value = 'Drac101'; submit($);
   T.publishes[0].reject(Object.assign(new Error(ALIAS_MESSAGES.blocked), { code: 'blocked' })); await tick();
   assert.equal($('publish-alias').getAttribute('aria-invalid'), 'true');
-  assert.equal($('publish-error').textContent, 'Aquest sobrenom no es pot fer servir. Tria’n un altre.');
+  assert.equal($('publish-error').textContent, 'Aquest sobrenom no es pot fer servir. Tria’n un altre');
   assert($('publish-status').textContent === '' && $('publish-send').textContent === 'Publica' && doc.activeElement === $('publish-alias'));
   $('publish-alias').value = 'Drac202'; submit($);
   assert.equal(calls.publish.length, 2, 'another nickname, the same press again');
@@ -796,8 +796,8 @@ for (const [total, line] of [[1, 'Ets el número 1!'], [20, 'Ets el número 7!']
   const n = make({ captchaRequired: false });
   n.setRun(RUN); n.board.openPublish(); await tick(); await tick();
   n.$('publish-alias').value = 'Drac101'; submit(n.$); await tick();
-  n.T.publishes[0].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre.'), { code: 'taken' })); await tick();
-  assert.equal(n.$('publish-error').textContent, 'Aquest sobrenom ja és d’algú. Si és teu i hi vas confirmar el correu, recupera el perfil.', 'recovery needs a confirmed address: said so');
+  n.T.publishes[0].reject(Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre'), { code: 'taken' })); await tick();
+  assert.equal(n.$('publish-error').textContent, 'Aquest sobrenom ja és d’algú. Si és teu i hi vas confirmar el correu, recupera el perfil', 'recovery needs a confirmed address: said so');
 }
 // --- profiles (docs/rankings/strategy.md §6): «Publicat com a» the plain name as the boards show it (a confirmed address's
 // check; never a «#1234»); a released profile publishes under a new name; a guest's «Publicat!» offers «Confirma el correu» (never by
@@ -813,7 +813,7 @@ const find = (el, test) => (test(el) ? el : el.children.map(c => find(c, test)).
   n.T.session = true; n.T.prof = { alias: 'Drac101', verified: false, published: true, released: false, publicId: 'id-1' };
   n.T.publishes[0].resolve({ improved: true, quality: 90, score: 1 }); await tick();
   assert.equal(n.$('publish-form').dataset.view, 'done');
-  assert.equal(n.$('publish-status').textContent, 'Publicat com a Drac101. La classificació mostra el teu millor resultat.', 'the plain name, never a «#»');
+  assert.equal(n.$('publish-status').textContent, 'Publicat com a Drac101. La classificació mostra el teu millor resultat', 'the plain name, never a «#»');
   assert(!find(n.$('publish-status'), e => e.className?.includes?.('verified-check')), 'a guest: no check');
   assert(n.mem.get(ALIAS_KEY) === 'Drac101' && !n.mem.has('leaderboard-tag'), 'the name remembered, no tag key');
   assert.equal(n.calls.accept, 1, 'the statistics may be sent now');
@@ -908,7 +908,7 @@ const find = (el, test) => (test(el) ? el : el.children.map(c => find(c, test)).
   // an empty season: what it means and what to do, and the season before's podium under it
   b.T.alls.at(-1).resolve([]); await tick(); await tick(); await tick();
   assert.equal(b.$('board-status').textContent, 'Encara no hi ha resultats');
-  assert.equal(b.$('board-hint').textContent, 'Juga amb el Drac i publica el resultat per estrenar la classificació.');
+  assert.equal(b.$('board-hint').textContent, 'Juga amb el Drac i publica el resultat per estrenar la classificació');
   assert(!b.$('board-art').hidden && b.$('board-place').hidden && !b.$('board-seasons').hidden, 'its portrait; a history: «Temporades anteriors» stays');
   assert(!b.$('board-previous').hidden && b.$('board-previous').textContent.startsWith('Podi d’Estrena 2026'), 'the last season\'s podium, «d’» before a vowel');
   assert(b.$('board-previous').textContent.includes('Baldufa') && !b.$('board-previous').textContent.includes('#'));
@@ -950,7 +950,7 @@ const find = (el, test) => (test(el) ? el : el.children.map(c => find(c, test)).
   assert(/No cal que sigui el teu nom real · 3–16 caràcters/.test(sheet('publish-menu')), 'a real name is not required (one short line)');
   assert(!/publish-captcha/.test(html), 'no Turnstile box inside the publish sheet: its own centred sheet');
   const cap = sheet('captcha-menu');
-  assert(/Una comprovació ràpida/.test(cap) && /Marca la casella per confirmar que no ets un robot\./.test(cap) && /id="captcha-box"/.test(cap), 'the tick box sheet: title, one line, the widget');
+  assert(/Una comprovació ràpida/.test(cap) && /Marca la casella per confirmar que no ets un robot/.test(cap) && /id="captcha-box"/.test(cap), 'the tick box sheet: title, one line, the widget');
   assert(!/Cancel·la|btn-primary/.test(cap), 'not dismissable: no Cancel·la');
   assert(!/setmana|board-period/i.test(sheet('board-menu')) && !/de la setmana/.test(html), 'no weekly board anywhere');
   assert(!/settings-alias|board-alias|publish-edit|board-delete|delete-confirm|board-note/.test(html), 'no nickname editing and no deletion in Classificacions: the profile is one block in Configuració');

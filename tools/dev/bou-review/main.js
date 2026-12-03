@@ -55,7 +55,7 @@ el('speed').addEventListener('change',()=>{audio.playbackRate=Number(el('speed')
 audio.addEventListener('play',()=>sync(true));audio.addEventListener('pause',()=>video.pause());
 audio.addEventListener('seeking',()=>{const i=phrases.findLastIndex(p=>p.start<=audio.currentTime+.001);if(i!==index)select(Math.max(0,i),false);sync(true);});
 audio.addEventListener('seeked',()=>sync(true));video.addEventListener('loadedmetadata',()=>sync(true));
-audio.addEventListener('error',()=>fail('No es pot carregar la música del joc.'));video.addEventListener('error',()=>fail('No es pot carregar el vídeo original. Comprova el recurs local del bestiari.'));
+audio.addEventListener('error',()=>fail('No es pot carregar la música del joc'));video.addEventListener('error',()=>fail('No es pot carregar el vídeo original. Comprova el recurs local del bestiari.'));
 audio.addEventListener('ended',()=>{if(el('loop').checked)restart();});
 try{
   stage=createBouStage(el('stage'));select(0);

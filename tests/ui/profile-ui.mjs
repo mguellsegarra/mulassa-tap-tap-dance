@@ -83,7 +83,7 @@ const guestProf = o => ({ alias: 'takeshi', verified: false, published: true, re
   const rel = make({ alias: 'takeshi', session: true, prof: guestProf({ released: true }) }); await rel.profile.refresh();
   assert.equal(rel.$('profile-row').dataset.state, 'released');
   assert(rel.find(rel.$('profile-name'), k => k.className?.includes?.('released')) && rel.$('profile-kind').hidden, 'faded, no «Convidat» chip');
-  assert.equal(rel.$('profile-sub').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre.');
+  assert.equal(rel.$('profile-sub').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre');
   assert.equal(rel.buttons().join(), 'rename:Tria un altre nom,delete:Esborra el perfil');
   const linked = make({ alias: 'takeshi', session: true, email: 'jugador@example.com', prof: guestProf({ verified: true }) }); await linked.profile.refresh();
   assert.equal(linked.buttons().join(), 'signout:Tanca la sessió,delete:Esborra el perfil', 'signing out only with an e-mail on it');
@@ -201,13 +201,13 @@ const guestProf = o => ({ alias: 'takeshi', verified: false, published: true, re
   const n = make({ alias: 'takeshi', session: true, prof: guestProf() }); await n.profile.refresh();
   n.profile.open('link'); enter(n.$, 'profile-email', 'jugador@example.com'); n.$('profile-form').fire('submit'); await tick(); await tick();
   enter(n.$, 'profile-code', '123456'); n.$('profile-form').fire('submit'); await tick(); await tick(); await tick();
-  assert(n.$('profile-status').textContent === 'Codi comprovat.', 'not «Correu confirmat!» without the server');
+  assert(n.$('profile-status').textContent === 'Codi comprovat', 'not «Correu confirmat!» without the server');
   n.$('profile-menu').close();
 }
 { // a released guest chooses another name: the existing name sheet with the one sentence, update_alias (createProfile), no captcha, no statistics notice
   const s = make({ alias: 'takeshi', session: true, captchaRequired: true, prof: guestProf({ released: true }) }); await s.profile.refresh();
   s.profile.open('rename'); assert(s.profile.renaming && s.$('profile-title').textContent === 'Tria un altre nom' && s.focused.at(-1) === 'profile-alias');
-  assert.equal(s.$('profile-lead').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre.');
+  assert.equal(s.$('profile-lead').textContent, 'Has estat un temps sense jugar i el teu nom ara és d’una altra persona. Tria’n un altre');
   assert(s.$('profile-alias').value === '' && !s.$('profile-alias-field').hidden && s.$('profile-stats-note').hidden && s.$('profile-send').textContent === 'Desa el nom', 'an empty field; no new profile, no notice');
   s.T.fail = Object.assign(new Error('Aquest sobrenom ja és d’algú. Prova’n un altre.'), { code: 'taken' });
   enter(s.$, 'profile-alias', 'Timbaler'); s.$('profile-form').fire('submit'); await tick(); await tick();
@@ -255,7 +255,7 @@ const guestProf = o => ({ alias: 'takeshi', verified: false, published: true, re
   const s = make({ alias: 'takeshi', session: true, email: 'jugador@example.com' }); await s.profile.refresh();
   s.profile.open('signout'); assert(/jugador@example\.com/.test(s.$('profile-lead').textContent));
   s.T.session = false; s.T.email = ''; s.$('profile-form').fire('submit'); await tick(); await tick();
-  assert.deepEqual(s.calls, [['signout']]); assert(!s.mem.has('alias')); assert.equal(s.$('profile-status').textContent, 'Sessió tancada.');
+  assert.deepEqual(s.calls, [['signout']]); assert(!s.mem.has('alias')); assert.equal(s.$('profile-status').textContent, 'Sessió tancada');
   s.$('profile-menu').close();
 }
 { // an address that already confirmed another profile: asked first (nothing sent), «Cancel·la» goes back to the address,
@@ -274,7 +274,7 @@ const guestProf = o => ({ alias: 'takeshi', verified: false, published: true, re
   s.T.prof = guestProf({ alias: 'Castellera777', verified: true }); s.T.email = 'altre@example.com';
   enter(s.$, 'profile-code', '123456'); s.$('profile-form').fire('submit'); await tick(); await tick();
   assert.deepEqual(s.calls.at(-1), ['verify', 'altre@example.com', '123456', 'email']);
-  assert.equal(s.$('profile-status').textContent, 'Ara fas servir aquell perfil.');
+  assert.equal(s.$('profile-status').textContent, 'Ara fas servir aquell perfil');
   assert(s.mem.get('alias') === 'Castellera777', 'that profile’s name on this browser now');
   s.$('profile-menu').close();
   // recovering says it needs the confirmed address

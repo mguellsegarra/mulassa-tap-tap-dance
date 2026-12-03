@@ -111,7 +111,7 @@ video.onseeked = () => { if (!game()) show(); };
 video.onloadeddata = () => show();
 function fail(message) { el('error').hidden = false; el('error').textContent = message; }
 video.onerror = () => fail('No es pot carregar el vídeo. Comprova la ruta de Mulassa a .bestiari-media.json i reinicia Vite.');
-audio.onerror = () => fail('No es pot carregar la música nova del joc.');
+audio.onerror = () => fail('No es pot carregar la música nova del joc');
 // Reconstrucció: the decoded video frame is the clock (requestVideoFrameCallback). Joc nou: the song's, every animation frame.
 let videoFrame = 0;
 function onVideoFrame() {

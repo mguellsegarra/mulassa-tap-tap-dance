@@ -48,7 +48,7 @@ $('#note').oninput = e => { notes[cur] = { ...notes[cur], note: e.target.value }
 for (const b of document.querySelectorAll('#marks button')) b.onclick = () => { notes[cur] = { ...notes[cur], mark: b.dataset.mark }; save(); show(); };
 $('#copy').onclick = async () => {
   const text = Object.keys(P).map(k => `${k}${notes[k]?.mark ? ` [${notes[k].mark}]` : ''}: ${notes[k]?.note || '—'}`).join('\n');
-  try { await navigator.clipboard.writeText(text); $('#status').textContent = 'Copiat.'; } catch { $('#out').hidden = false; $('#out').value = text; $('#out').select(); $('#status').textContent = 'Copia-ho del quadre.'; }
+  try { await navigator.clipboard.writeText(text); $('#status').textContent = 'Copiat'; } catch { $('#out').hidden = false; $('#out').value = text; $('#out').select(); $('#status').textContent = 'Copia-ho del quadre'; }
 };
 for (const id of ['#phone', '#big', '#best']) $(id).onchange = show;
 addEventListener('resize', fitFrames);

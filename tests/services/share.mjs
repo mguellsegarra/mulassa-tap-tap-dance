@@ -224,8 +224,8 @@ console.log('share: challenge link, captions, fallbacks, eligibility, privacy an
   {
     const cases = [
       ['sheet', phone, 'Altres', 'Compartit!'],
-      ['clipboard', { clipboard: { writeText: t => (copiedText.push(t), Promise.resolve()) } }, 'Copia', 'Text copiat.'],
-      ['execCommand', { clipboard: { writeText: () => Promise.reject(new Error('blocked')) } }, 'Copia', 'Text copiat.', true],
+      ['clipboard', { clipboard: { writeText: t => (copiedText.push(t), Promise.resolve()) } }, 'Copia', 'Text copiat'],
+      ['execCommand', { clipboard: { writeText: () => Promise.reject(new Error('blocked')) } }, 'Copia', 'Text copiat', true],
       ['by hand', {}, 'Copia', `Copia aquest text: ${shareText(run({ diff: 0, pct: 95, newRecord: true, t: 1 }))} ${SITE}?repte=95-0`, false],
     ];
     const copiedText = [];

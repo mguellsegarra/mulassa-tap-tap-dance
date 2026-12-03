@@ -193,7 +193,7 @@ textarea { width: 100%; min-height: 64px; padding: 8px 10px; border-radius: 12px
   <div id="props"></div>
   <section id="export">
     <h2 style="margin:0;color:var(--pink)">Totes les notes</h2>
-    <p style="margin:0;color:var(--muted)">Marca cada proposta i escriu què en conservaries; després copia el bloc i enganxa’l al xat.</p>
+    <p style="margin:0;color:var(--muted)">Marca cada proposta i escriu què en conservaries; després copia el bloc i enganxa’l al xat</p>
     <div><button id="copy" type="button">Copia les notes</button> <span id="status" role="status"></span></div>
     <textarea id="out" rows="6" readonly aria-label="Notes per copiar"></textarea>
   </section>
@@ -225,7 +225,7 @@ function home(legend) {
     <i class="corner l"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.6"/></svg></i>
     <i class="corner r"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="#fff3d6" stroke-width="2.2"/><circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>
     <div class="hero"><p class="title">MULASSA</p><p class="pop">POP</p>
-      <p class="pitch">Toca Mulasses vermelles i desactiva bombes. Només tens una vida.</p>
+      <p class="pitch">Toca Mulasses vermelles i desactiva bombes. Només tens una vida</p>
       <div class="play-row"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Juga</span><span class="best">Rècord <b>57</b></span></div>
       <div class="art"><img alt="" src="/jocs/pop/cards/mula.png"></div></div>
     <div class="legend-slot">${legend}</div></div></div>`;
@@ -319,7 +319,7 @@ document.querySelectorAll('.notes').forEach(n => {
 save();
 document.getElementById('copy').addEventListener('click', async () => {
   const s = document.getElementById('status');
-  try { await navigator.clipboard.writeText(out.value); s.textContent = 'Copiat!'; } catch { out.select(); s.textContent = 'Selecciona i copia el bloc.'; }
+  try { await navigator.clipboard.writeText(out.value); s.textContent = 'Copiat!'; } catch { out.select(); s.textContent = 'Selecciona i copia el bloc'; }
 });
 </script>
 </body>

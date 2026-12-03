@@ -20,7 +20,7 @@
   "boot.joke.heura": "Encarregant un ram de flors a l’Heura per conquistar el Bou…",
   "boot.joke.aliga": "Filtrant a El Vallenc que l’Àliga i el Drac festegen…",
   "boot.fail.title": "Ups! No s’ha pogut carregar",
-  "boot.fail.text": "Refresca la pàgina per tornar-ho a provar.",
+  "boot.fail.text": "Refresca la pàgina per tornar-ho a provar",
   "boot.fail.retry": "Torna-ho a provar",
-  "boot.locale.failed": "No s’ha pogut carregar l’idioma. Es mostra en català."
+  "boot.locale.failed": "No s’ha pogut carregar l’idioma. Es mostra en català"
 }

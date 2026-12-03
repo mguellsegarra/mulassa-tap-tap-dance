@@ -8,14 +8,14 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | Clau | Text actual | Context | Límit |
 | --- | --- | --- | --- |
 | `memory` | Mulassa Memory | Nom del joc: igual a tots els idiomes | — |
-| `memoryDesc` | Fes parelles amb el Seguici. | Sota el nom del joc a la targeta i al destacat del selector | 1 línia a 320 px, com `popDesc` |
+| `memoryDesc` | Fes parelles amb el Seguici | Sota el nom del joc a la targeta i al destacat del selector | 1 línia a 320 px, com `popDesc` |
 
 ## El joc (`src/jocs/games/memory/locales/<lang>.json`)
 
 | Clau | Text actual | Context | Límit |
 | --- | --- | --- | --- |
 | `title` | Mulassa Memory | Pestanya del navegador | — |
-| `home.pitch` | Troba les parelles. | Inici, sota el logo | 2 línies a 320 px |
+| `home.pitch` | Troba les parelles | Inici, sota el logo | 2 línies a 320 px |
 | `entities` | Elements de | Inici, sobre els noms de les entitats | 30 caràcters |
 | `play` | Juga | Botó d'inici | 12 caràcters |
 | `levels` | Nivells | Títol de la secció de nivells i botó per tornar al selector | 12 caràcters |
@@ -43,7 +43,7 @@ en 16 idiomes (ca, de, en, es, eu, fr, gl, it, ja, ko, oc, pt, ro, ru, uk, zh-Ha
 | `card.pair` | Parella: {name} | Lector de pantalla, en fer parella | — |
 | `rotate.*` | Gira el mòbil, Gira la tauleta, En vertical/horitzontal per jugar | Cartell de girar | com al joc principal |
 | `fail.*`, `lost.*` | Missatges d'error | Mateixos textos que a Mulassa Pop, llevat de `fail.level` | — |
-| `fail.level` | No s’ha pogut carregar el nivell. | Inici, en lloc del pitch, si falla una imatge | 2 línies a 320 px |
+| `fail.level` | No s’ha pogut carregar el nivell | Inici, en lloc del pitch, si falla una imatge | 2 línies a 320 px |
 
 Els noms de les figures a les cartes (`figures.js`) i els de les entitats a l'inici es mantenen en la llengua original.
 

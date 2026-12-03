@@ -20,7 +20,7 @@
   "boot.joke.heura": "在Heura订一束花，好去追求Bou…",
   "boot.joke.aliga": "向El Vallenc爆料：Àliga和Drac在谈恋爱…",
   "boot.fail.title": "哎呀，加载失败了",
-  "boot.fail.text": "刷新页面再试一次。",
+  "boot.fail.text": "刷新页面再试一次",
   "boot.fail.retry": "重试",
-  "boot.locale.failed": "语言加载失败，暂时显示加泰罗尼亚语。"
+  "boot.locale.failed": "语言加载失败，暂时显示加泰罗尼亚语"
 }

@@ -101,11 +101,11 @@ await assert.rejects(service.publish({...clean,score:-1},'Ànec'),{code:'invalid
 client.rpc=async()=>({error:{message:'leaderboard_rate_limit'}});
 await assert.rejects(service.publish(clean,'Ànec'),{code:'rate_limit'});
 client.rpc=async()=>({error:{message:'leaderboard_alias_taken',code:'23505'}});
-await assert.rejects(service.publish(clean,'Ànec'),{code:'taken',message:'Aquest sobrenom ja és d’algú. Prova’n un altre.'});
+await assert.rejects(service.publish(clean,'Ànec'),{code:'taken',message:'Aquest sobrenom ja és d’algú. Prova’n un altre'});
 client.rpc=async()=>({error:{message:'leaderboard_score_ceiling',code:'22023'}}); // 0015: more than a perfect run
-await assert.rejects(service.publish(clean,'Ànec'),{code:'ceiling',message:'Aquesta puntuació supera el màxim possible del nivell i no es pot publicar.'});
+await assert.rejects(service.publish(clean,'Ànec'),{code:'ceiling',message:'Aquesta puntuació supera el màxim possible del nivell i no es pot publicar'});
 client.rpc=async()=>({error:{message:'leaderboard_invalid_alias_blocked',code:'22023'}}); // the server's lists drifted from the client's
-await assert.rejects(service.publish(clean,'Ànec'),{code:'blocked',message:'Aquest sobrenom no es pot fer servir. Tria’n un altre.'});
+await assert.rejects(service.publish(clean,'Ànec'),{code:'blocked',message:'Aquest sobrenom no es pot fer servir. Tria’n un altre'});
 client.rpc=async()=>{throw new Error('private-detail');};
 await assert.rejects(service.listAll(),e=>e.code==='unavailable' && !e.message.includes('private-detail'));
 const readonly=createLeaderboardService({configured:true,publishingEnabled:false,captchaRequired:true,getClient:async()=>client});

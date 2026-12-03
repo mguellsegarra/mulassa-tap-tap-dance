@@ -32,11 +32,11 @@ let videoOk = true, shown = -1, held = false, phraseShown = null, textAt = 0;
 // what the model does in each audited phrase: its landings by status
 function modelSummary(p) {
   const s = PLAN.filter(x => x.down >= p.start && x.down < p.end);
-  if (!s.length) return 'Model: cap col·locació nova (els peus aguanten).';
+  if (!s.length) return 'Model: cap col·locació nova (els peus aguanten)';
   const by = {};
   for (const x of s) by[x.status] = (by[x.status] ?? 0) + 1;
   const kinds = [...new Set(s.map(x => KIND_LABEL[x.kind]))].join(', ');
-  const legs = s.some(x => x.legInferred) ? ' Peu sense identificar al vídeo: triat per alternança.' : '';
+  const legs = s.some(x => x.legInferred) ? ' Peu sense identificar al vídeo: triat per alternança' : '';
   return `Model: ${s.length} col·locacions (${Object.entries(by).map(([k, n]) => `${n} ${STATUS_LABEL[k]}`).join(' · ')}); ${kinds}.${legs}`;
 }
 

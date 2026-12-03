@@ -92,7 +92,7 @@ function draw() {
 function drawNotes() {
   $('pins').querySelectorAll('i').forEach(p => p.remove());
   for (const n of notes) { const p = document.createElement('i'); p.className = 'pin'; p.style.left = pct(n.beat); p.title = n.text; $('pins').append(p); }
-  $('notes').innerHTML = notes.map(n => `<div class="n" data-b="${n.beat}"><button data-del="${n.id}" title="Esborra">×</button><b>${clock(n.t)} · ${esc(n.phase ?? '')}</b><br>${esc(n.text)}</div>`).join('') || '<p style="color:#888">Encara no n’hi ha cap.</p>';
+  $('notes').innerHTML = notes.map(n => `<div class="n" data-b="${n.beat}"><button data-del="${n.id}" title="Esborra">×</button><b>${clock(n.t)} · ${esc(n.phase ?? '')}</b><br>${esc(n.text)}</div>`).join('') || '<p style="color:#888">Encara no n’hi ha cap</p>';
 }
 $('lanes').addEventListener('click', e => { const r = $('shots').getBoundingClientRect(); seek(Math.max(0, Math.min(LOOP - 1, (e.clientX - r.left) / r.width * LOOP))); });
 $('rows').addEventListener('click', e => { const t = e.target.closest('[data-b]'); if (t) seek(+t.dataset.b); });

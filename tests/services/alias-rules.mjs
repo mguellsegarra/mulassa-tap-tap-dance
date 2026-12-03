@@ -93,35 +93,35 @@ for (const c of EXTRAS) expect(c, true);
 assert.equal(checkAlias(null).reason, 'length');
 // the refusal names the part of the nickname that is the problem, as typed, and says what to do next
 const MESSAGES = [
-  ['p-u-t-a', 'puta', 'Aquest sobrenom conté «p-u-t-a», que no es pot fer servir. Tria’n un altre.'],
-  ['P_U_T_A', 'puta', 'Aquest sobrenom conté «P_U_T_A», que no es pot fer servir. Tria’n un altre.'],
-  ['Put4', 'puta', 'Aquest sobrenom conté «Put4», que no es pot fer servir. Tria’n un altre.'],
-  ['ElPutaAmo', 'puta', 'Aquest sobrenom conté «Puta», que no es pot fer servir. Tria’n un altre.'],
-  ['Puuuta', 'puta', 'Aquest sobrenom conté «Puuuta», que no es pot fer servir. Tria’n un altre.'],
-  ['FillDePuta', 'puta', 'Aquest sobrenom conté «Puta», que no es pot fer servir. Tria’n un altre.'],
-  ['M3rd4', 'merda', 'Aquest sobrenom conté «M3rd4», que no es pot fer servir. Tria’n un altre.'],
-  ['Chupapollas', 'polla', 'Aquest sobrenom conté «polla», que no es pot fer servir. Tria’n un altre.'],
-  ['c-u-l', 'cul', 'Aquest sobrenom conté «c-u-l», que no es pot fer servir. Tria’n un altre.'],
-  ['MarcCul', 'cul', 'Aquest sobrenom conté «Cul», que no es pot fer servir. Tria’n un altre.'],
-  ['Nazi-88', 'nazi', 'Aquest sobrenom conté «Nazi», que no es pot fer servir. Tria’n un altre.'],
-  ['Nazi88', 'nazi', 'Aquest sobrenom conté «Nazi», que no es pot fer servir. Tria’n un altre.'],
-  ['SiegHeil', 'heil', 'Aquest sobrenom conté «Heil», que no es pot fer servir. Tria’n un altre.'],
-  ['h1tl3r', 'hitler', 'Aquest sobrenom conté «h1tl3r», que no es pot fer servir. Tria’n un altre.'],
-  ['Pau1488', '1488', 'Aquest sobrenom conté «1488», que no es pot fer servir. Tria’n un altre.'],
-  ['Drac De Valls', null, 'No pot tenir espais. Ajunta les paraules, per exemple DracDeValls.'],
-  ['Admin', 'admin', '«Admin» està reservat. Tria’n un altre.'],
-  ['admin1', 'admin', '«admin» està reservat. Tria’n un altre.'],
-  ['Adm1n', 'admin', '«Adm1n» està reservat. Tria’n un altre.'],
-  ['Administrador', 'admin', '«Admin» està reservat. Tria’n un altre.'],
-  ['AjuntamentValls', 'ajuntament', '«Ajuntament» està reservat. Tria’n un altre.'],
-  ['Staff', 'staff', '«Staff» està reservat. Tria’n un altre.'],
+  ['p-u-t-a', 'puta', 'Aquest sobrenom conté «p-u-t-a», que no es pot fer servir. Tria’n un altre'],
+  ['P_U_T_A', 'puta', 'Aquest sobrenom conté «P_U_T_A», que no es pot fer servir. Tria’n un altre'],
+  ['Put4', 'puta', 'Aquest sobrenom conté «Put4», que no es pot fer servir. Tria’n un altre'],
+  ['ElPutaAmo', 'puta', 'Aquest sobrenom conté «Puta», que no es pot fer servir. Tria’n un altre'],
+  ['Puuuta', 'puta', 'Aquest sobrenom conté «Puuuta», que no es pot fer servir. Tria’n un altre'],
+  ['FillDePuta', 'puta', 'Aquest sobrenom conté «Puta», que no es pot fer servir. Tria’n un altre'],
+  ['M3rd4', 'merda', 'Aquest sobrenom conté «M3rd4», que no es pot fer servir. Tria’n un altre'],
+  ['Chupapollas', 'polla', 'Aquest sobrenom conté «polla», que no es pot fer servir. Tria’n un altre'],
+  ['c-u-l', 'cul', 'Aquest sobrenom conté «c-u-l», que no es pot fer servir. Tria’n un altre'],
+  ['MarcCul', 'cul', 'Aquest sobrenom conté «Cul», que no es pot fer servir. Tria’n un altre'],
+  ['Nazi-88', 'nazi', 'Aquest sobrenom conté «Nazi», que no es pot fer servir. Tria’n un altre'],
+  ['Nazi88', 'nazi', 'Aquest sobrenom conté «Nazi», que no es pot fer servir. Tria’n un altre'],
+  ['SiegHeil', 'heil', 'Aquest sobrenom conté «Heil», que no es pot fer servir. Tria’n un altre'],
+  ['h1tl3r', 'hitler', 'Aquest sobrenom conté «h1tl3r», que no es pot fer servir. Tria’n un altre'],
+  ['Pau1488', '1488', 'Aquest sobrenom conté «1488», que no es pot fer servir. Tria’n un altre'],
+  ['Drac De Valls', null, 'No pot tenir espais. Ajunta les paraules, per exemple DracDeValls'],
+  ['Admin', 'admin', '«Admin» està reservat. Tria’n un altre'],
+  ['admin1', 'admin', '«admin» està reservat. Tria’n un altre'],
+  ['Adm1n', 'admin', '«Adm1n» està reservat. Tria’n un altre'],
+  ['Administrador', 'admin', '«Admin» està reservat. Tria’n un altre'],
+  ['AjuntamentValls', 'ajuntament', '«Ajuntament» està reservat. Tria’n un altre'],
+  ['Staff', 'staff', '«Staff» està reservat. Tria’n un altre'],
 ];
 for (const [typed, term, message] of MESSAGES) {
   const got = checkAlias(typed);
   assert.deepEqual([got.ok, got.term, got.message], [false, term, message], `message for ${JSON.stringify(typed)}`);
 }
-assert.equal(termMessage('blocked'), 'Aquest sobrenom no es pot fer servir. Tria’n un altre.', 'no piece: the generic message');
-for (const m of Object.values(ALIAS_MESSAGES)) assert.match(m, /\. [A-ZÀ-Ú][^.]*\.$/u, `«${m}» ends with what to do next`);
+assert.equal(termMessage('blocked'), 'Aquest sobrenom no es pot fer servir. Tria’n un altre', 'no piece: the generic message');
+for (const m of Object.values(ALIAS_MESSAGES)) assert.match(m, /\. [A-ZÀ-Ú][^.]*$/u, `«${m}» ends with what to do next`);
 assert.equal(checkAlias('Col·la').alias, 'Col·la', 'l·l accepted now that the server rules are live');
 // Safari before 16.4 throws on a lookbehind, and Node can't: only the source shows it. checkAlias runs before every publish.
 assert(!/\(\?<[=!]/.test(sql('src/services/alias-rules.js')), 'no lookbehind in the nickname rules');

@@ -43,7 +43,7 @@ function playLabel() { $('play').textContent = playing ? 'Pausa' : 'Reprèn'; $(
 $('play').onclick = () => {
   playing = !playing;
   if (!playing) music.pause();
-  else if (music.currentTime > 0) music.play().catch(() => { $('status').textContent = 'Prem el reproductor per reprendre la música.'; });
+  else if (music.currentTime > 0) music.play().catch(() => { $('status').textContent = 'Prem el reproductor per reprendre la música'; });
   playLabel();
 }; playLabel();
 music.onplay = () => { playing = true; playLabel(); };
@@ -57,7 +57,7 @@ renderer.setAnimationLoop(now => {
   poseBouPercussion(band, beat);
   if (needsFrame) frameModel(); controls.update(); renderer.render(scene, camera);
 });
-$('status').textContent = 'Prem el reproductor per escoltar el Bou i revisar els cops del timbaler.';
+$('status').textContent = 'Prem el reproductor per escoltar el Bou i revisar els cops del timbaler';
 window.__bouMusics = { band, camera, controls, renderer, pose(t) { beat = t; playing = false; music.pause(); music.currentTime = 0; poseBand(band, beat); poseBouPercussion(band, beat); playLabel(); renderer.render(scene, camera); } };
 addEventListener('pagehide', () => {
   renderer.setAnimationLoop(null); observer.disconnect(); controls.dispose();

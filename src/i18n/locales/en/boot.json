@@ -20,7 +20,7 @@
   "boot.joke.heura": "Ordering a bouquet from Heura to win over the Bou…",
   "boot.joke.aliga": "Tipping off El Vallenc that the Àliga and the Drac are dating…",
   "boot.fail.title": "Oops! Couldn’t load the game",
-  "boot.fail.text": "Refresh the page to try again.",
+  "boot.fail.text": "Refresh the page to try again",
   "boot.fail.retry": "Try again",
-  "boot.locale.failed": "Couldn’t load this language. Showing Catalan."
+  "boot.locale.failed": "Couldn’t load this language. Showing Catalan"
 }

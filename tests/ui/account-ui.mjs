@@ -132,7 +132,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   { const faded = view().all(e => e.className?.includes?.('player-name')); assert(!faded[0].className.includes('released') && faded[1].className.includes('released') && !view().textContent.includes('#'), 'a released podium name is faded; no «#» anywhere'); }
   byId('seasons-dance').click();
   assert(text('hall-meta')[0] === '20 participants' && byId('seasons-dance').textContent === 'Mira el ball anterior' && focused.at(-1) === 'seasons-dance', 'the current dance, its link back');
-  assert.equal(text('hall-mine none')[0], 'La teva posicióNo hi ha cap resultat teu publicat.', 'the other dance: no place');
+  assert.equal(text('hall-mine none')[0], 'La teva posicióNo hi ha cap resultat teu publicat', 'the other dance: no place');
   byId('seasons-board').click();
   assert(!$('seasons-menu').open && boards[0].join() === 'mulassa-valls,1,mulassa-v3', 'that season\'s board, the dance shown');
   // «Tria temporada»: by year, the winner, the player's place; picking one shows it
@@ -166,7 +166,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   const e2 = fakeDoc(HALL_IDS), opened = [];
   setupSeasons({ focusIn() {}, service: service({ seasons: async () => [SEASONS['mulassa-valls'][0]] }), doc: e2.doc, now: () => NOW, minLoad: 0, onBoard: (f, e) => opened.push([f, e]) }).open('drac-valls'); await tick(); await tick();
   const wait = e2.$('seasons-list').children[0];
-  assert(/^La primera temporada encara està en joc\.Aquí hi trobaràs el podi quan s’acabi\.Hivern 2027 · fins al 15 de gener/.test(wait.textContent), wait.textContent);
+  assert(/^La primera temporada encara està en jocAquí hi trobaràs el podi quan s’acabiHivern 2027 · fins al 15 de gener/.test(wait.textContent), wait.textContent);
   wait.find(e => e.id === 'seasons-board').click(); assert.deepEqual(opened, [['drac-valls', null]], 'the open season\'s board');
   const f = fakeDoc(HALL_IDS);
   const broken = setupSeasons({ focusIn() {}, service: service({ seasons: async () => { throw Object.assign(new Error('No s’ha pogut connectar amb la classificació.'), { code: 'unavailable' }); } }), doc: f.doc, now: () => NOW, minLoad: 0 });
@@ -235,7 +235,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   f.$('card-close').click();
   const g = fakeDoc(ids);
   card = null; const none = setupCard({ focusIn() {}, service: svc, doc: g.doc, minLoad: 0 }); none.open({ alias: 'Tabal', publicId: 'id-tabal' }); await tick(); await tick();
-  assert(g.$('card-status').textContent === 'Encara no hi ha estadístiques per mostrar.');
+  assert(g.$('card-status').textContent === 'Encara no hi ha estadístiques per mostrar');
   assert.equal(g.$('card-stats').style.minHeight, '', 'no statistics: no reserved room under the line');
   card = Object.assign(new Error('No s’ha pogut connectar amb la classificació.'), { code: 'unavailable' }); none.open({ alias: 'Tabal', publicId: 'id-tabal' }); g.$('card-close').click(); none.open({ alias: 'Tabal', publicId: 'id-tabal' }); await tick(); await tick();
   assert(!g.$('card-retry').hidden, 'a failure: retry inside the box');
@@ -307,7 +307,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   assert(/<h2 id="stats-notice-title"[^>]*>Nova temporada!<\/h2>[^]*class="pos p1"[^]*class="pos p2"/.test(notice) && /data-privacy-open[^>]*>Privadesa<\/button>[^]*id="stats-notice-ok"[^>]*>D’acord</.test(notice), 'title, the two medals, then Privadesa and D’acord');
   const privacy = html.slice(html.indexOf('<section data-privacy="leaderboards"'), html.indexOf('</section>', html.indexOf('<section data-privacy="leaderboards"')));
   assert(/sumats entre (tots )?els teus dispositius/.test(privacy) && /Mai no s’hi envia l’hora en què jugues ni cap dada del dispositiu/.test(privacy) && /Tot s’esborra amb el perfil/.test(privacy), 'Privadesa keeps what the notice dropped');
-  assert(/Crea un perfil per guardar-les i sortir a les classificacions\./.test(sheet('account-menu')));
+  assert(/Crea un perfil per guardar-les i sortir a les classificacions/.test(sheet('account-menu')));
   assert(/<button id="settings-profile" type="button" class="btn btn-secondary" hidden aria-haspopup="dialog"[^>]*>[^]*?Perfil<span class="sub"/.test(html), 'Perfil opens from ⚙ Configuració');
   // layout rules (docs: names never cut; a lone season card not stranded at the top of the fixed-height hall; stat tiles read from the top)
   assert(/\.who \.player-name \.alias \{ white-space: normal; overflow-wrap: anywhere; \}/.test(html) && /\.who \.player-name \{ flex-wrap: wrap;/.test(html), 'list names wrap, never an ellipsis; no «#» is drawn');

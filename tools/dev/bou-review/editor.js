@@ -11,11 +11,11 @@ export function createEditor(phrases,audioName,onBounds) {
   }catch{status.textContent="No s'han pogut recuperar les notes. Pots copiar el guió per conservar-lo.";}
   function refresh(){el('export').value=scriptText(phrases,audioName);}
   function save(){refresh();try{localStorage.setItem(storageKey,JSON.stringify(phrases));status.textContent='Desat en aquest navegador. Copia el guió quan vulguis.';}catch{status.textContent="No s'ha pogut desar. Copia el guió abans de sortir.";}}
-  function select(index){selected=index;const p=phrases[index];el('observed').value=p.observed;el('wanted').value=p.wanted;el('source-start').value=p.sourceStart;el('source-end').value=p.sourceEnd;el('source-start').setCustomValidity('');el('source-end').setCustomValidity('');el('original-link').href='/_bestiari/media/'+source.media+'#t='+p.sourceStart+','+p.sourceEnd;el('model-description').textContent=p.model;el('alignment').textContent=p.alignmentNote;el('score-match').textContent=(p.scoreBars.length?`Compassos ${p.scoreBars.join(', ')}. Notes de la primera veu: ${p.scoreNotes}. `:'Entrada afegida, abans de la primera nota de la partitura. ')+p.alignmentNote;refresh();}
+  function select(index){selected=index;const p=phrases[index];el('observed').value=p.observed;el('wanted').value=p.wanted;el('source-start').value=p.sourceStart;el('source-end').value=p.sourceEnd;el('source-start').setCustomValidity('');el('source-end').setCustomValidity('');el('original-link').href='/_bestiari/media/'+source.media+'#t='+p.sourceStart+','+p.sourceEnd;el('model-description').textContent=p.model;el('alignment').textContent=p.alignmentNote;el('score-match').textContent=(p.scoreBars.length?`Compassos ${p.scoreBars.join(', ')}. Notes de la primera veu: ${p.scoreNotes}. `:'Entrada afegida, abans de la primera nota de la partitura ')+p.alignmentNote;refresh();}
   for(const id of ['observed','wanted'])el(id).addEventListener('input',()=>{phrases[selected][id]=el(id).value;save();});
   for(const id of ['source-start','source-end'])el(id).addEventListener('change',()=>{
     const start=el('source-start').valueAsNumber,end=el('source-end').valueAsNumber;
-    if(!validBounds(start,end)){el(id).setCustomValidity(`Cal un interval entre 0 i ${source.previewDuration} s, amb el final després de l'inici.`);el(id).reportValidity();return;}
+    if(!validBounds(start,end)){el(id).setCustomValidity(`Cal un interval entre 0 i ${source.previewDuration} s, amb el final després de l'inici`);el(id).reportValidity();return;}
     el('source-start').setCustomValidity('');el('source-end').setCustomValidity('');
     Object.assign(phrases[selected],{sourceStart:start,sourceEnd:end});el('original-link').href='/_bestiari/media/'+source.media+'#t='+start+','+end;save();onBounds();
   });

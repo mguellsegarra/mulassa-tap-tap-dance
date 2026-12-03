@@ -2,7 +2,8 @@
 // clock through the band (band.js), its tempo following her speed and its voices coming in as she speeds up. It is not part of
 // the run: nothing here reaches rules.js or the server's replay.
 // Levels: 0 the lead and the timbal · 1 + the bass and a quiet harmony · 2 + kick and snare · 3 + hats and the second gralla
-// · 4 the peak (driving bass, sixteenth hats, the harmony up). A level comes in on a phrase of the tune (song.phrases): two
+// · 4 the peak (driving bass, sixteenth hats, the harmony up) · 5 the festival, past FESTIVAL_M metres at the peak: a techno
+// bombo on every beat, claps, open hats on the off-beats, a riser into it (owner, 2 Dec 2026). A level comes in on a phrase of the tune (song.phrases): two
 // beats before it the rhythm drops out under a fill. From the kick on, every phrase ends on a one-beat fill.
 import { createBand } from './band.js';
 import { CHORDS } from '../../songs/chords.js';
@@ -11,13 +12,14 @@ import { speedAt } from './rules.js';
 const STEP = .5; // the grid: half a beat, as Pop's
 const AHEAD = .15, LEAD = .03; // s laid out ahead of the audio clock (short: little is queued past a crash); the least a note is ahead
 const SLOW = speedAt(0), FAST = speedAt(60); // her speed at the start and at the top of the ramp
-const LEVEL_AT = [8, 18, 32, 50].map(speedAt); // the speeds a level comes in at, by the seconds of a run that reach them
+const LEVEL_AT = [2, 8, 14, 20].map(speedAt); // the speeds a level comes in at, by run seconds (compressed so every pre-level plays a full phrase before the ~650–700 m festival)
 // the timbal by half beat of a bar: alone it carries the pulse; under the kick it only answers
 const TIMBAL = [[.85, 0, .5, .45, .8, 0, .5, .55], [0, 0, 0, .4, 0, 0, .45, .5]];
 const NONE = [];
-const LEVEL = .2; // the music's level under the runners' sounds and the UI's: 9.5 dB under them, her steps and bray are the comedy (owner, 1 Dec 2026)
+const FESTIVAL_M = 620;
+const LEVEL = 1.02; // lifts a run above the menu while keeping festival true peaks <= -1 dBTP across all songs (owner, 2 Dec 2026)
 
-export const levelOf = speed => LEVEL_AT.reduce((n, at) => n + (speed >= at), 0);
+export const levelOf = (speed, metres = 0) => { const n = LEVEL_AT.reduce((n, at) => n + (speed >= at), 0); return n + (n === 4 && metres >= FESTIVAL_M); };
 // the tune's tempo for her speed: its opening tempo at the start, its peak at the top of the ramp, a little more with the creep
 export const bpmAt = (song, speed) => song.bpm[0] + (song.bpm[1] - song.bpm[0]) * (speed - SLOW) / (FAST - SLOW);
 // the next position played (Pop's conductor.js): past the end, back to the loop's start; a skipped stretch is jumped
@@ -51,6 +53,17 @@ function swungOf(song) {
   return out;
 }
 
+// Strong phrase downbeats for the festival drop: 8-bar (>= 16-beat) phrases, skipping short 4-bar intros/bridges.
+function strongPhrases(song) {
+  const f = song.form, p = song.phrases;
+  const out = p.filter((from, i) => {
+    const to = p[i + 1] ?? f.loopEnd;
+    const skip = f.skipFrom >= from && f.skipTo <= to ? f.skipTo - f.skipFrom : 0;
+    return to - from - skip >= 16;
+  });
+  return out.length ? out : p;
+}
+
 // One player on `ctx`, sounding into `out` through `band`. tick(speed) each frame of a run lays out what is due.
 // band.stop(t): what sounds and what is queued fades out by t, and the band plays on after.
 // make: the band's maker (band.js, the chill hop the owner chose; band-<id>.js, the styles kept for Memory's choice).
@@ -59,17 +72,22 @@ export function createMusic(ctx, out, make = createBand) {
   bed.gain.value = LEVEL;
   bed.connect(out);
   const band = make(ctx, bed);
-  const maxLevel = band.calm ? 3 : 4; // A1 keeps the regular bass pulse and only fills when a layer joins
-  let song = null, lead = null, second = null, starts = null, swung = null, pre2 = null, pre1 = null; // the run's tune, laid out by start()
+  const maxLevel = band.calm ? 3 : band.boom ? 5 : 4; // A1 keeps the regular bass pulse and only fills when a layer joins; the festival needs the bombo
+  let song = null, lead = null, second = null, starts = null, swung = null, pre2 = null, festPre2 = null, pre1 = null; // the run's tune, laid out by start()
   let pos = 0, next = 0, level = 0, chord = null, lastMidi = 72, swing = false;
   let quiet = 0, up = false; // steps left of a fill, the rhythm out under it; the fill brings the next level in
   let playing = false, paused = false;
 
-  function step(t, spb, speed) {
+  function step(t, spb, speed, metres) {
     const bar = pos % 4, onBeat = pos % 1 === 0, tones = CHORDS[song.chordAt(pos)];
     if (starts.has(pos)) swing = swung.has(pos);
     if (quiet && !--quiet && up) { up = false; level++; }
-    if (!quiet && pre2.has(pos) && level < maxLevel && levelOf(speed) > level) { quiet = 4; up = true; band.fill(t, 2, spb); }
+    // Project metres to the drop landing (2 beats after the riser starts) so a phrase right past FESTIVAL_M is not missed.
+    const atDrop = level === 4 ? metres + speed * (Math.min(AHEAD, Math.max(0, t - ctx.currentTime)) + 2 * spb) : metres;
+    if (!quiet && (level === 4 ? festPre2 : pre2).has(pos) && level < maxLevel && levelOf(speed, atDrop) > level) {
+      quiet = 4; up = true; band.fill(t, 2, spb);
+      if (level === 4) band.riser(t, 2 * spb); // the festival's build: a riser over the fill, into the drop
+    }
     else if (!band.calm && !quiet && level >= 2 && pre1.has(pos)) { quiet = 2; band.fill(t, 1, spb); }
 
     for (const n of lead.get(pos) ?? NONE) {
@@ -96,31 +114,39 @@ export function createMusic(ctx, out, make = createBand) {
       const fifth = bar % 2 ? (tones[2] - tones[0] + 12) % 12 : 0;
       band.bass(t, 36 + tones[0] + fifth, spb * (fifth ? .5 : .9), fifth ? .6 : .9);
     }
-    if (level >= 2 && onBeat) {
+    if (level >= 5) { // the festival: four on the floor, claps on the backbeat, open hats between
+      if (onBeat) { band.boom(t, 1); if (bar % 2) band.clap(t, .8); } else band.hat(t, .7, true);
+    } else if (level >= 2 && onBeat) {
       band.kick(t, bar % 2 ? .8 : 1);
       if (bar % 2) band.snare(t, .8);
     }
-    if (level >= 3 && !onBeat) band.hat(t + late, .5, level >= 4 && bar % 2 === 1.5);
+    if (level >= 3 && level < 5 && !onBeat) band.hat(t + late, .5, level >= 4 && bar % 2 === 1.5);
     if (level >= 4 && !swing) band.hat(t + spb * .25, .25, false);
   }
 
+  function prepare(s) {
+    if (s === song) return;
+    const f = s.form, back = (p, n) => (p - f.loopStart < n ? p - n + f.loopEnd - f.loopStart : p - n);
+    song = s; lead = bySteps(s.melody); second = s.counter ? bySteps(s.counter) : null;
+    starts = new Set(s.phrases.map(p => wrapBeat(p, f))); swung = swungOf(s);
+    pre2 = new Set(s.phrases.map(p => back(p, 2))); pre1 = new Set(s.phrases.map(p => back(p, 1)));
+    festPre2 = new Set(strongPhrases(s).map(p => back(p, 2)));
+  }
   return {
+    prepare,
     // a run starts: `s` is its tune (src/jocs/songs/), from its pickup; `from`: the voices already in (a calm game's full bed)
     start(s, from = 0) {
-      const f = s.form, back = (p, n) => (p - f.loopStart < n ? p - n + f.loopEnd - f.loopStart : p - n); // n beats before p, round the loop
-      song = s; lead = bySteps(s.melody); second = s.counter ? bySteps(s.counter) : null;
-      starts = new Set(s.phrases.map(p => wrapBeat(p, f))); swung = swungOf(s);
-      pre2 = new Set(s.phrases.map(p => back(p, 2))); pre1 = new Set(s.phrases.map(p => back(p, 1)));
-      pos = f.pickup; next = quiet = 0; level = Math.max(from, band.calm ? 1 : 0); up = swing = paused = false; chord = null;
+      prepare(s);
+      pos = s.form.pickup; next = quiet = 0; level = Math.max(from, band.calm ? 1 : 0); up = swing = paused = false; chord = null;
       playing = true;
     },
-    tick(speed) {
+    tick(speed, metres = 0) {
       if (!playing) return;
       const now = ctx.currentTime;
       if (next < now) next = now + LEAD; // behind (the start, a pause, a long frame, a clock that stood still): the tune waits, it never bursts
       while (next < now + AHEAD) {
         const spb = 60 / bpmAt(song, speed);
-        step(next, spb, speed);
+        step(next, spb, speed, metres);
         next += spb * STEP;
         pos = wrapBeat(pos + STEP, song.form);
       }

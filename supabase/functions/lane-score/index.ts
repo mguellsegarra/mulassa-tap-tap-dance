@@ -8,8 +8,8 @@ import { verifyRun, MAX_BYTES } from './verify.js';
 const isPlayer = (user: { is_anonymous?: boolean; email_confirmed_at?: string | null } | null | undefined): boolean =>
   user?.is_anonymous === true || Boolean(user?.email_confirmed_at);
 // the database's reasons the page may show; anything else stays here
-const KNOWN = ['leaderboard_auth_required', 'lane_profile_required', 'lane_rate_limited', 'lane_seed_used'];
-const STATUS: Record<string, number> = { leaderboard_auth_required: 401, lane_profile_required: 403, lane_rate_limited: 429, lane_seed_used: 409 };
+const KNOWN = ['leaderboard_auth_required', 'lane_profile_required', 'lane_rate_limited', 'lane_seed_used', 'lane_too_soon', 'implausible'];
+const STATUS: Record<string, number> = { leaderboard_auth_required: 401, lane_profile_required: 403, lane_rate_limited: 429, lane_seed_used: 409, lane_too_soon: 429, implausible: 422 };
 const reason = (message = '') => KNOWN.find(k => message.includes(k)) ?? 'unavailable';
 // The body as text, at most MAX_BYTES of it: counted in bytes as they arrive, and the stream cancelled at the cap, since a
 // chunked body has no Content-Length to trust and req.text() would buffer all of it first. null: too large.

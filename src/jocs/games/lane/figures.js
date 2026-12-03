@@ -1,7 +1,7 @@
 // What comes along the road to Valls, each facing the Mulassa (+z): the Nans de la Ciutat (nans.js) and the Gegants (gegants.js),
 // as a pair or each alone; and who runs away from the camera, turn by turn: the Mulassa herself, Pop's, and the Bou tradicional.
 import * as THREE from 'three';
-import { Vox } from '../../../scene/models/voxel.js';
+import { Vox, MAT } from '../../../scene/models/voxel.js';
 import { gegants, ALONE } from './gegants.js';
 import { solid } from './solid.js';
 import { nan, NANS } from './nans.js';
@@ -12,21 +12,24 @@ import { mulaRig, poseMula, MULA_POSES } from '../../figures/rigs.js';
 import { bouRig } from '../../figures/bou.js';
 import { store } from '#plassa/storage.js';
 
-// The easter egg of a long run (rules.js EGG): the Alcaldessa de Valls as Alchemy draws her (Dolors Batalla, the first, from
+// An epic of a long run (epics.js): the Alcaldessa de Valls as Alchemy draws her (Dolors Batalla, the first, from
 // 2003), one of mulassa.cat's own people (scene/representation): blonde, her hair up, a white suit, pearls at her ears, the
-// gold-knobbed mayor's staff in her left hand. She walks the road waving with her right.
+// gold-knobbed mayor's staff in her left hand, a lantern hanging from the same fist. She walks the road waving with her right.
 function alcaldessa() {
   const p = buildFigure({ id: 'lane-alcaldessa', meta: { gender: 'dona' }, age: 'adult', skin: '#f1c9a5', hair: { style: 'monyo', colour: '#e8bd4a' },
     top: { kind: 'jaqueta', colour: '#f6f2ea', inner: '#ffffff' }, bottom: { kind: 'faldilla', colour: '#f6f2ea', legs: '#f1c9a5' } });
+  // Lane poses her rigid meshes directly. Use the road's voxel material so her first
+  // appearance doesn't link the crowd's skinned-normal shader during a run.
+  p.g.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) o.material = MAT; });
   const k = p.spec.headK, pearls = new Vox();
   for (const s of [-1, 1]) pearls.box(s * .19 * k, .6 + .08 * k, .02, .07, .07, .07, '#fbf8f0', 0); // a pearl under each ear
   p.torso.add(solid(pearls));
-  // the vara, carried upright: the elbow at her side, the forearm forward, and the rod its own bone through the fist (the hand
-  // box's centre, as props.js hangs the cane at the palm), turned back against the arm's pose so it stands plumb
+  // the vara, carried upright: the elbow at her side, the forearm forward, and the rod its own bone through the fist (in the hand
+  // box, as props.js hangs the cane at the palm), turned back against the arm's pose so it stands plumb
   const a = p.arms[0], f = p.forearms[0], vara = new THREE.Group(), v = new Vox(), WOOD = '#5b3420', GOLD = '#e2b64a', CORD = '#b98426';
   a.rotation.y = .3; // the upper arm turned out, so the pom stands clear of her ear
   f.rotation.x = -1.5;
-  vara.position.copy(p.hand.c);
+  vara.position.copy(p.hand.c).x -= .045; // gripped at the fist's inner side (half width ~.055): the outer side holds the lantern
   vara.quaternion.copy(a.quaternion).multiply(f.quaternion).invert();
   v.box(0, -.38, 0, .05, .78, .05, WOOD, 0).box(0, -.43, 0, .07, .07, .07, GOLD, 0); // the rod and its ferrule
   v.box(0, .38, 0, .08, .05, .08, GOLD, 0).box(0, .59, 0, .06, .045, .06, GOLD, 0); // the collar under the pom, the button on it
@@ -34,7 +37,13 @@ function alcaldessa() {
   v.box(.045, .27, 0, .04, .11, .04, CORD, 0).box(.055, .21, 0, .06, .07, .06, CORD, 0); // the cord and its tassel
   vara.add(solid(v));
   f.add(vara);
-  return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
+  // her lantern's cord out of the same fist's outer side, its top at the fist's underside (the bent forearm's -z is down),
+  // plumb: the lantern hangs just under the fist, clear of the rod
+  const hand = new THREE.Object3D();
+  hand.position.copy(p.hand.c).add(new THREE.Vector3(.065, 0, -.05));
+  hand.quaternion.copy(vara.quaternion);
+  f.add(hand);
+  return { g: p.g, lanterns: [{ hand, width: .12 }], tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
 }
 
 // The second epic (owner, 2 Dec 2026): Valls's former mayor, named only so (locales figure.exalcalde). Tall and broad, white
@@ -47,7 +56,15 @@ function exalcalde() {
   const k = p.spec.headK, extra = new Vox();
   extra.box(0, .6 + .38 * k, -.02 * k, .34 * k, .07 * k, .3 * k, HAIR_EX, 0).box(0, .6 + .43 * k, -.08 * k, .28 * k, .05 * k, .2 * k, HAIR_EX, 0); // the hair's volume
   extra.box(.13, .47, p.spec.torsoD / 2 + .006, .035, .035, .012, '#c8102e', 0); // the pin on his lapel
+  // his belly (owner, 2 Dec 2026: «més panxuda»): stepped boxes forward of the waist, the open shirt running over each,
+  // a little wider than the chest, his resting arm hanging against it. [width, bottom y, height, reach past the jacket's front]
+  const f = p.spec.torsoD / 2;
+  for (const [w, y, h, out] of [[.56, .02, .38, .05], [.575, .06, .3, .1], [.59, .11, .2, .13], [.46, .09, .24, .17], [.3, .14, .14, .21]]) {
+    extra.box(0, y, f + out / 2 - .05, w, h, out + .1, '#1f2a48', 0).box(0, y - .003, f + out / 2 - .044, .1, h + .006, out + .1, '#fbfbf8', 0);
+  }
   p.torso.add(solid(extra));
+  p.arms[0].rotation.z = .14; // his resting arm just clear of the belly's widest step (half .295 at 0.27 m under the shoulder)
+  p.g.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) o.material = MAT; });
   return { g: p.g, tick: t => { p.arms[1].rotation.z = -2.4 + Math.sin(t * 5) * .35; p.g.position.y = Math.abs(Math.sin(t * 4)) * .03; } };
 }
 
@@ -59,8 +76,8 @@ const sized = (build, k) => () => { const v = build(); v.g.scale.multiplyScalar(
 // person's, is translated: `figure.<kind>` in locales/ (the former mayor)
 export const NAMES = { // i18n-ok: figure names, the same in every language
   alcalde: 'Alcalde', arlequi: 'Arlequí', armats: 'Armat', 'barret-verd': 'Barret Verd', catala: 'Català', // i18n-ok: figure names
-  'dona-ullet': "Dona de l'Ullet", jaia: 'Jaia', 'noia-maca': 'Noia Maca', regidors: 'Regidor', sabater: 'Sabater', // i18n-ok: figure names
-  alcaldessa: "L'Alcaldessa de Valls", gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
+  'dona-ullet': 'Dona de l’Ullet', jaia: 'Jaia', 'noia-maca': 'Noia Maca', regidors: 'Regidor', sabater: 'Sabater', // i18n-ok: figure names
+  alcaldessa: 'L’Alcaldessa de Valls', gegants: 'Gegants', gegant: 'Gegant de la Porra', geganta: 'Geganta', lladrefaves: 'Lladrefaves', gegantona: 'Gegantona', // i18n-ok: figure names
 };
 export const BUILD = {
   ...Object.fromEntries(Object.keys(NANS).map(id => [id, sized(() => nan(id), .6)])), // a Nan: a man and his big head, under her ears
@@ -219,6 +236,7 @@ export function createRunners() {
       store.set(TURN, i);
       all.forEach((r, k) => { r.g.visible = k === i; });
     },
+    persistNext() { store.set(TURN, (i + 1) % all.length); },
     switched: dir => all[i].switched(dir), tick: (...a) => all[i].tick(...a), crash: t => all[i].crash(t),
   };
 }

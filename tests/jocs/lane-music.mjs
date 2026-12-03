@@ -11,10 +11,18 @@ const LANE = ['aligot', 'bequetero'];
 const VOICES = ['lead', 'counter', 'bass', 'pad', 'kick', 'snare', 'hat', 'timbal', 'fill'];
 
 function rig() {
-  const ctx = { currentTime: 0, createGain: () => ({ gain: { value: 1 }, connect() {} }) }, log = [], stops = [];
+  const out = { id: 'out' }, beds = [], bandOut = [];
+  const ctx = {
+    currentTime: 0,
+    createGain: () => { const g = { gain: { value: 1 }, to: null, connect(t) { this.to = t; } }; beds.push(g); return g; },
+  }, log = [], stops = [];
   const band = Object.fromEntries(VOICES.map(v => [v, (t, ...rest) => log.push({ v, t, rest })]));
   band.stop = t => stops.push(t);
-  return { ctx, log, stops, music: createMusic(ctx, {}, () => band) };
+  const music = createMusic(ctx, out, (_, dest) => { bandOut.push(dest); return band; });
+  assert.equal(beds[0].to, out, 'run music routes its bed gain to out');
+  assert.equal(bandOut[0], beds[0], 'the band plays through the bed gain');
+  assert.ok(beds[0].gain.value > 1, 'run music lifts above unity so a run rises over the menu');
+  return { ctx, log, stops, music };
 }
 // play `secs` of a run at 60 fps, her speed as a run has it from `from` s on
 const run = (r, secs, from = 0) => { for (let i = 0; i < secs * 60; i++) { r.ctx.currentTime += 1 / 60; r.music.tick(speedAt(from + i / 60)); } };
@@ -62,10 +70,35 @@ for (const id of LANE) {
   run(r, 5, 307);
   assert.equal(r.log.length, after, `${id}: notes after the crash`);
 }
-assert.deepEqual([0, 8, 18, 32, 50].map(s => levelOf(speedAt(s) + 1e-9)), [0, 1, 2, 3, 4], 'one more voice at each step of the ramp');
-// the home's pasdoble loop (tools/music/build_lane_menu.py): 64 beats at 122 BPM from its first note
+assert.deepEqual([0, 2, 8, 14, 20].map(s => levelOf(speedAt(s) + 1e-9)), [0, 1, 2, 3, 4], 'one more voice at each step of the ramp');
+assert.equal(levelOf(speedAt(60), 619), 4, 'under 620 m stays at peak level 4');
+assert.equal(levelOf(speedAt(60), 620), 5, 'at 620 m at peak speed reaches festival level 5');
+// festival drop: passing ~620 m triggers riser, boom and clap on a strong 8-bar phrase downbeat (~639 m bequetero/cervesa, ~743 m aligot/ours), with all prior levels heard
+for (const [id, wantDropM] of [['aligot', [720, 770]], ['bequetero', [620, 665]], ['cervesa', [620, 665]], ['ours', [720, 770]]]) {
+  const ctx = { currentTime: 0, createGain: () => ({ gain: { value: 1 }, connect() {} }) }, log = [];
+  const band = Object.fromEntries([...VOICES, 'boom', 'clap', 'riser'].map(v => [v, (t, ...rest) => log.push({ v, t, rest })]));
+  band.stop = () => {};
+  const m = createMusic(ctx, {}, () => band);
+  m.start(SONGS[id]);
+  let dist = 0;
+  for (let i = 1; i <= 60 * 60; i++) {
+    const dt = 1 / 60, spd = speedAt(i * dt);
+    dist += spd * dt;
+    ctx.currentTime = i * dt;
+    m.tick(spd, Math.floor(dist));
+  }
+  const riser = log.find(e => e.v === 'riser'), boom = log.find(e => e.v === 'boom'), clap = log.find(e => e.v === 'clap');
+  assert.ok(riser && boom && clap, `${id}: festival triggers riser, boom and clap`);
+  assert.ok(boom.t > riser.t + 0.5 && boom.t < riser.t + 1.0, `${id}: boom lands two beats after riser`);
+  const fillsBefore = log.filter(e => e.v === 'fill' && e.rest[0] === 2 && e.t <= riser.t + 1e-6);
+  assert.equal(fillsBefore.length, 5, `${id}: all five level-up transitions (lv1..lv5) occur in order`);
+  let dAtBoom = 0;
+  for (let t = 0; t < boom.t; t += 1 / 120) dAtBoom += speedAt(t) / 120;
+  assert.ok(dAtBoom >= wantDropM[0] && dAtBoom <= wantDropM[1], `${id}: festival drops at ${dAtBoom.toFixed(0)} m (expected ${wantDropM[0]}..${wantDropM[1]} m)`);
+}
+// The home plays the intro once, then repeats 64 beats inside the MP3's one-second continuation.
 const homeLoop = JSON.parse(readFileSync(new URL('../../src/jocs/games/lane/menu-music.json', import.meta.url), 'utf8'));
-assert.equal(homeLoop.start, 0, 'home music starts on the tune\'s first note');
-assert.ok(Math.abs(homeLoop.end - 64 * 60 / 122) < 1e-3, 'home music is 64 beats at 122 BPM');
+assert.ok(homeLoop.start > .025 && homeLoop.start < 1, 'join after MP3 priming, inside the one-second continuation');
+assert.ok(Math.abs(homeLoop.end - homeLoop.start - 64 * 60 / 122) < 1e-3, 'home music is 64 beats at 122 BPM');
 assert.ok(existsSync(new URL('../../src/jocs/games/lane/menu-music.mp3', import.meta.url)), 'home music mp3 exists');
 console.log(`lane-music: ok (${LANE.join(', ')}, home loop)`);

@@ -9,6 +9,13 @@ import { Vox } from '../../../scene/models/voxel.js';
 import { solid } from './solid.js';
 
 const GOLD = '#d9a93a', EYE = '#2a1a12';
+// where a lantern hangs (lanterns.js): a point at a fist's underside, in the figure's own frame
+function anchor(g, x, y, z) {
+  const hand = new THREE.Object3D();
+  hand.position.set(x, y, z);
+  g.add(hand);
+  return hand;
+}
 
 // a face's front details on a head whose front is at z = f
 function face(v, y, f, { brow, lip, nose }) {
@@ -50,7 +57,7 @@ function porra() { // the Gegant de la Porra
   // the arms: wide camel sleeves over dark green; his left hand on the sword, his right up at his chest with the porra
   for (const s of [-1, 1]) v.box(s * .82, 1.9, .05, .36, 1.3, .44, camel, .02).box(s * .82, 1.9, .27, .38, .12, .04, GOLD, 0);
   v.box(.3, 2.0, .7, .26, .26, .26, skin, 0).box(.56, 2.0, .45, .4, .22, .3, green, 0);
-  v.box(-.56, 2.56, .45, .4, .24, .3, green, 0).box(-.42, 2.6, .66, .26, .26, .26, skin, 0);
+  v.box(-.56, 2.56, .45, .4, .24, .3, green, 0).box(-.42, 2.6, .74, .26, .26, .26, skin, 0); // forward of his chest: the lantern hangs clear
   // the crimson cape behind him and down his sides, edged and scrolled in gold
   v.box(0, .12, -.62, 1.86, 3.2, .12, cape, .02);
   for (const s of [-1, 1]) v.box(s * .92, .12, -.2, .3, 3.2, .84, cape, .02).box(s * .8, .12, .22, .06, 3.2, .06, GOLD, 0).box(s * 1.075, .5, -.1, .02, .5, .34, GOLD, 0);
@@ -71,10 +78,10 @@ function porra() { // the Gegant de la Porra
     [.22, 1.8, -.22], [-.22, 1.8, -.22], [.22, 1.32, .22], [-.22, 1.32, .22]];
   for (const [x, y, z] of spikes) rod.box(x, y - .06, z, .12, .12, .12, spike, 0);
   const mace = solid(rod);
-  mace.position.set(-.44, 2.62, .66);
+  mace.position.set(-.44, 2.72, .74); // its butt inside the fist: the lantern hangs under it
   mace.rotation.set(-.25, 0, .5);
   g.add(solid(v), mace);
-  return g;
+  return { g, hand: anchor(g, -.42, 2.6, .86) }; // the lantern's cord over the fist, ahead of the porra's butt
 }
 
 function geganta() {
@@ -89,7 +96,7 @@ function geganta() {
   v.box(0, 3.1, .3, .7, .16, .3, white, 0);
   // white sleeves; her right hand open, her left with the white bouquet
   for (const s of [-1, 1]) v.box(s * .66, 1.9, .1, .3, 1.24, .4, white, .02);
-  v.box(-.66, 1.9, .4, .24, .24, .24, skin, 0);
+  v.box(-.66, 1.9, .5, .26, .24, .36, white, .02).box(-.66, 1.88, .78, .24, .24, .2, skin, 0); // her right forearm forward, the lantern's fist
   v.box(.6, 1.9, .42, .24, .24, .24, skin, 0);
   for (const [x, y, z] of [[.56, 1.66, .62], [.72, 1.7, .6], [.62, 1.82, .66], [.5, 1.78, .58]]) v.box(x, y, z, .18, .16, .16, white, .03);
   v.box(.58, 1.62, .66, .1, .1, .1, '#5c8f3a', 0);
@@ -106,18 +113,28 @@ function geganta() {
   }
   face(v, 3.46, .39, { brow: hair, lip: '#c0283c', nose: '#e6bd9e' });
   crown(v, 4.38, .86, { band: GOLD, top: '#c9ccd2', tall: true });
-  return solid(v);
+  const g = new THREE.Group();
+  g.add(solid(v));
+  return { g, hand: anchor(g, -.66, 1.88, .88) };
 }
 
 // The pair, a lane apart (half: each one's x, in their own units, so that sized they stand on the two lanes), turning and swaying
 export function gegants(half) {
-  const g = new THREE.Group(), a = new THREE.Group(), b = new THREE.Group();
-  a.add(porra());
-  b.add(geganta());
+  const g = new THREE.Group(), a = new THREE.Group(), b = new THREE.Group(), him = porra(), her = geganta();
+  a.add(him.g);
+  b.add(her.g);
   a.position.x = -half;
   b.position.x = half;
   g.add(a, b);
-  return { g, tick: t => { a.rotation.z = Math.sin(t * 3) * .05; b.rotation.z = Math.sin(t * 3 + 1) * .05; a.rotation.y = Math.sin(t * 1.5) * .3; b.rotation.y = -Math.sin(t * 1.5) * .3; } };
+  return {
+    g, lanterns: [{ hand: him.hand, width: .24 }, { hand: her.hand, width: .24 }],
+    tick(t) {
+      a.rotation.z = Math.sin(t * 3) * .05;
+      b.rotation.z = Math.sin(t * 3 + 1) * .05;
+      a.rotation.y = Math.sin(t * 1.5) * .3;
+      b.rotation.y = -a.rotation.y;
+    },
+  };
 }
 
 // The Gegantons de la Ciutat, smaller and big-headed, as Casa Bonifàs's rubber toys show them (the owner's photos, 1 Dec 2026).
@@ -142,8 +159,8 @@ function lladrefaves() {
     v.box(s * .66, 1.56, .04, .3, .9, .36, green, .02).box(s * .66, 1.44, .04, .34, .26, .4, yellow, 0); // sleeves, yellow cuffs
     v.box(s * .62, 1.36, .14, .28, .1, .32, lace, .03); // lace at the wrist
   }
-  v.box(-.22, 1.5, .42, .22, .22, .22, BLACK_SKIN, 0).box(.22, 1.5, .42, .22, .22, .22, BLACK_SKIN, 0); // his hands
-  v.box(0, 1.24, .54, .5, .06, .06, '#151515', 0).box(-.22, 1.24, .54, .06, .3, .06, '#151515', 0).box(.22, 1.46, .54, .06, .54, .06, '#151515', 0); // the whip
+  v.box(-.22, 1.5, .5, .22, .22, .22, BLACK_SKIN, 0).box(.22, 1.5, .42, .22, .22, .22, BLACK_SKIN, 0); // his hands, the lantern's forward
+  v.box(.22, 1.46, .54, .06, .54, .06, '#151515', 0).box(.22, .86, .54, .05, .62, .05, '#151515', 0).box(.3, .82, .54, .2, .05, .05, '#151515', 0); // the whip: its handle up, its lash hanging
   // the big white lace jabot, frilled down to his chest
   v.box(0, 1.84, .4, .5, .6, .1, lace, .03).box(0, 2.2, .42, .62, .26, .1, lace, .03);
   v.box(0, 2.46, 0, 1.12, .12, .8, green, .02); // his shoulders
@@ -156,7 +173,9 @@ function lladrefaves() {
   v.box(0, 3.48, 0, 1.3, .1, 1.1, purple, 0).box(0, 3.58, 0, .86, .3, .76, purple, .02);
   for (const s of [-1, 1]) v.box(s * .62, 3.58, -.06, .1, .22, .9, purple, 0);
   v.box(0, 3.58, .52, .9, .2, .08, purple, 0).box(0, 3.62, .57, .3, .1, .02, '#151515', 0);
-  return solid(v);
+  const g = new THREE.Group();
+  g.add(solid(v));
+  return { g, hand: anchor(g, -.22, 1.5, .62) };
 }
 
 function gegantona() {
@@ -176,7 +195,8 @@ function gegantona() {
     for (const [y, w] of [[2.16, .2], [1.94, .14]]) v.box(s * (.31 + w / 2), y, .41, w, .1, .04, yellow, 0);
     v.box(s * .62, 1.5, .04, .3, .86, .38, mauve, .02).box(s * .6, 1.36, .14, .38, .16, .4, lace, .03); // sleeves, lace cuffs
   }
-  v.box(.34, 1.42, .4, .22, .22, .22, BLACK_SKIN, 0).box(-.34, 1.42, .4, .22, .22, .22, BLACK_SKIN, 0);
+  v.box(.34, 1.42, .68, .22, .22, .22, BLACK_SKIN, 0).box(-.34, 1.42, .4, .22, .22, .22, BLACK_SKIN, 0); // the lantern's hand forward
+  v.box(.44, 1.44, .43, .24, .2, .44, mauve, .02); // its forearm
   // the bouquet in her right hand: pink and red roses on white, a pink ribbon
   for (const [x, y, z, c] of [[-.34, 1.66, .5, '#f0a0b4'], [-.44, 1.74, .44, '#c8362e'], [-.22, 1.76, .5, '#f0a0b4'], [-.36, 1.84, .4, '#f4f1ea'], [-.3, 1.58, .58, '#c8362e']]) {
     v.box(x, y, z, .16, .14, .14, c, .03);
@@ -187,18 +207,20 @@ function gegantona() {
   // the head: black face, red lips, gold earrings, the black curls, the white lace cap with its mauve bow
   v.box(0, 2.46, 0, .78, .88, .72, BLACK_SKIN, .01);
   face(v, 2.46, .37, { brow: '#121010', lip: '#d8484a', nose: '#1d1716' });
-  for (const s of [-1, 1]) v.box(s * .42, 2.62, .16, .04, .14, .06, '#d9a93a', 0);
+  for (const s of [-1, 1]) v.box(s * .405, 2.62, .16, .05, .14, .06, '#d9a93a', 0);
   v.box(0, 2.68, -.4, .94, .84, .2, '#141212', .03);
   for (const s of [-1, 1]) for (const y of [2.84, 3.06]) v.box(s * .46, y, -.08, .18, .22, .6, '#141212', .03);
   v.box(0, 3.28, -.04, .92, .2, .84, '#141212', .03);
   v.box(0, 3.4, -.06, .84, .14, .76, lace, .02).box(0, 3.46, .2, .4, .16, .16, mauve, 0);
-  return solid(v);
+  const g = new THREE.Group();
+  g.add(solid(v));
+  return { g, hand: anchor(g, .34, 1.42, .8) };
 }
 
 // One of them alone in its lane, swaying as in the pair: k, a phase so two apart never sway together
-const dancing = (build, k) => () => {
-  const g = new THREE.Group();
-  g.add(build());
-  return { g, tick: t => { g.rotation.z = Math.sin(t * 3 + k) * .05; g.rotation.y = Math.sin(t * 1.5 + k) * .3; } };
+const dancing = (build, k, width) => () => {
+  const g = new THREE.Group(), { g: body, hand } = build();
+  g.add(body);
+  return { g, lanterns: [{ hand, width }], tick: t => { g.rotation.z = Math.sin(t * 3 + k) * .05; g.rotation.y = Math.sin(t * 1.5 + k) * .3; } };
 };
-export const ALONE = { gegant: dancing(porra, 0), geganta: dancing(geganta, 1), lladrefaves: dancing(lladrefaves, 2), gegantona: dancing(gegantona, 3) };
+export const ALONE = { gegant: dancing(porra, 0, .24), geganta: dancing(geganta, 1, .24), lladrefaves: dancing(lladrefaves, 2, .2), gegantona: dancing(gegantona, 3, .2) };

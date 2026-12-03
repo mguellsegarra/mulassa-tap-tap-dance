@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Headless OfflineAudioContext renderer for Mulassa Lane's live synth bands (`band.js`, `band-n3.js`, ...) + `src/jocs/songs/`.
 // Renders MP3 previews to tmp/audio/lane/r3-<band>-<song>.mp3 via tools/dev/lane-band.html.
-// Usage: node tools/music/render_lane_band.mjs [--url=http://<lan-ip>:5191/tools/dev/lane-band.html] [--band=lane] [--song=aligot,bequetero] [--seconds=70]
+// Usage: node tools/music/render_lane_band.mjs --url=http://<dev-host>:<port>/tools/dev/lane-band.html [--band=lane] [--song=aligot,bequetero]
+//   [--seconds=70] [--helper=<chrome skill's sandboxed-browser.mjs>] [--pw=<dir with playwright installed>]
+//   (or LANE_BAND_URL, SANDBOXED_BROWSER, PW_DIR in the environment)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -13,8 +15,12 @@ const args = Object.fromEntries(process.argv.slice(2).map(a => {
   const [k, ...v] = a.replace(/^--/, '').split('=');
   return [k, v.length ? v.join('=') : '1'];
 }));
-const URL = args.url ?? 'http://<lan-ip>:5191/tools/dev/lane-band.html';
-const PW_DIR = args.pw ?? '/tmp/ui-inv-pw';
+const URL = args.url ?? process.env.LANE_BAND_URL;
+if (!URL) {
+  console.error('render_lane_band: give the lane-band page, --url=http://<dev-host>:<port>/tools/dev/lane-band.html or LANE_BAND_URL');
+  process.exit(2);
+}
+const PW_DIR = args.pw ?? process.env.PW_DIR ?? '/tmp/ui-inv-pw';
 const BANDS = (args.band ?? 'lane').split(',').filter(Boolean);
 const SONGS = (args.song ?? 'aligot,bequetero').split(',').filter(Boolean);
 const SECONDS = Number(args.seconds ?? 70);
@@ -22,8 +28,8 @@ const SECONDS = Number(args.seconds ?? 70);
 mkdirSync(OUT, { recursive: true });
 
 async function runWithBrowser(work) {
-  const helper = '~/.agents/skills/chrome/scripts/sandboxed-browser.mjs';
-  if (existsSync(helper)) {
+  const helper = args.helper ?? process.env.SANDBOXED_BROWSER;
+  if (helper && existsSync(helper)) {
     const { withSandboxedBrowser } = await import(pathToFileURL(helper).href);
     return withSandboxedBrowser({ minimumChromeVersion: '130.0.0.0', playwrightFrom: PW_DIR }, work);
   }

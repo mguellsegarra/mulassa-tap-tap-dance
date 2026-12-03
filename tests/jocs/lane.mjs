@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, speedAt, KINDS, KEEP, REACT, MOVE, PLAYER_AT, GEGANTONS_FROM, GEGANTS_FROM } from '../../src/jocs/games/lane/rules.js';
-import { EGGS, EGG_GAP, CLAVAGUERA, CLAVAGUERA_FROM, CLAVAGUERA_REST, LANES } from '../../src/jocs/games/lane/rules.js';
+import { newRun, step, speedAt, KINDS, KEEP, REACT, MOVE, PLAYER_AT, GEGANTONS_FROM, GEGANTS_FROM, LANES, HIT_ARC, HIT_BACK, HIT_X } from '../../src/jocs/games/lane/rules.js';
+import { createRun } from '../../src/jocs/games/lane/run.js';
 
 // a repeatable run: the same rows every time
 const seeded = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -22,7 +22,7 @@ test('the speed eases up to 40 m/s at 60 s, then creeps up to 48 and stays there
 // one thing alone on the road, straight at her: the bump events it gives as she runs over it
 function bumpsOver(kind) {
   const run = newRun(seeded(1));
-  run.things.push({ kind, lane: 1, wide: false, flat: true, across: true, d: 20 });
+  run.things.push({ kind, lane: 1, wide: false, flat: true, d: 20 });
   run.nextGap = Infinity; // no rows
   let bumps = 0;
   for (let i = 0; i < 300; i++) bumps += step(run, 1 / 100, 0).filter(e => e.type === 'bump').length;
@@ -57,7 +57,7 @@ function rows(seed, seconds) {
   for (let i = 0; i < seconds * 60; i++) {
     const things = step(run, 1 / 60, 99).filter(e => e.type === 'spawn').map(e => e.thing);
     const figures = things.filter(t => !t.flat);
-    if (things.length) out.push({ t: run.elapsed, m: run.distance, speed: run.speed, figures, bump: things.some(t => t.across), covers: things.filter(t => t.kind === CLAVAGUERA),
+    if (things.length) out.push({ t: run.elapsed, m: run.distance, speed: run.speed, figures, bump: things.some(t => t.flat),
       closed: new Set(figures.flatMap(f => (f.wide ? [f.lane, f.lane + 1] : [f.lane]))) });
   }
   return out;
@@ -118,41 +118,30 @@ test('no two runs open alike: the first rows differ, and the first set piece doe
   assert(Math.max(...corridor.filter(Number.isFinite)) - Math.min(...corridor) > 150, `the first Gegantons at ${corridor.map(Math.round)} m: spread`);
 });
 
-test('the epics: a long run\'s easter eggs, never early, never twice close, never two close, and they do come', () => {
-  for (const { kind, from, rest } of EGGS) {
-    let seen = 0;
-    for (const seed of SEEDS) {
-      const at = rows(seed, 150).filter(r => r.figures.some(f => f.kind === kind)).map(r => r.m);
-      at.forEach((m, i) => { assert(m >= from, `${kind} seed ${seed}: at ${Math.round(m)} m`); if (i) assert(m - at[i - 1] >= rest * .99, `${kind} seed ${seed}: twice within ${rest} m`); });
-      seen += at.length;
-    }
-    assert(seen >= SEEDS.length / 2, `${kind}: ${seen} in ${SEEDS.length} runs of 150 s: comes now and then`);
+// She slides from the middle lane into the left one with a Nan there, `ahead` m in front of her middle when she swipes.
+// → whether it ended the run, and where the Nan was (m from her middle, - behind) the first tick she was within HIT_X of it
+function slideInto(ahead) {
+  const run = createRun({ seed: 1 });
+  run.game.nextGap = Infinity; // no rows: the Nan alone
+  const nan = { kind: 'catala', lane: 0, wide: false, d: PLAYER_AT + ahead };
+  run.game.things.push(nan);
+  run.move(-1);
+  let at = null;
+  while (run.ticks < 60 && !run.game.over) {
+    const x = run.x; // the rules check the tick's hit with her x before that tick's slide (run.js)
+    run.until(run.ticks + 1);
+    if (at === null && Math.abs(x - LANES[0]) < HIT_X) at = nan.d - PLAYER_AT;
   }
-  for (const seed of SEEDS) {
-    const at = rows(seed, 150).filter(r => r.figures.some(f => EGGS.some(e => e.kind === f.kind))).map(r => r.m);
-    at.forEach((m, i) => { if (i) assert(m - at[i - 1] >= EGG_GAP * .99, `seed ${seed}: two epics within ${EGG_GAP} m`); });
-  }
-});
+  return { hit: run.game.over, at };
+}
 
-test('the sewer cover: from its metres, never two close, on a lane the row leaves free; it trips her only in its lane', () => {
-  let seen = 0;
-  for (const seed of SEEDS) {
-    const at = rows(seed, 120).filter(r => r.covers.length);
-    at.forEach((r, i) => {
-      assert(r.m >= CLAVAGUERA_FROM, `seed ${seed}: a cover at ${Math.round(r.m)} m`);
-      if (i) assert(r.m - at[i - 1].m >= CLAVAGUERA_REST * .99, `seed ${seed}: two covers within ${CLAVAGUERA_REST} m`);
-      for (const c of r.covers) assert(!r.closed.has(c.lane), `seed ${seed}: a cover under a figure`);
-    });
-    seen += at.length;
-  }
-  assert(seen >= SEEDS.length, `${seen} covers in ${SEEDS.length} runs of 120 s`);
-  for (const [x, trips] of [[LANES[0], true], [LANES[2], false]]) {
-    const run = newRun(() => .5), cover = { kind: CLAVAGUERA, lane: 0, wide: false, flat: true, d: 20 };
-    run.things.push(cover);
-    const got = [];
-    for (let i = 0; i < 200 && !cover.done; i++) got.push(...step(run, 1 / 60, x));
-    assert(cover.done, 'it passes her');
-    assert.equal(got.some(e => e.type === 'bump' && e.thing === cover), trips, `at x ${x}: ${trips ? 'trips' : 'never trips'}`);
-    assert(!got.some(e => e.type === 'hit' && e.thing === cover), 'a cover never kills');
+test('a Nan already past her middle by more than HIT_BACK cannot be hit from the side; one nearer or ahead still is', () => {
+  const passed = slideInto(0); // alongside when she swipes: by the time she gets there it is past her
+  assert(passed.at < -HIT_BACK && passed.at > -HIT_ARC, `the scenario: ${passed.at} m, inside the old window, past the grace`);
+  assert(!passed.hit, `a Nan ${passed.at.toFixed(2)} m behind her middle when she reaches its lane: no crash`);
+  for (const ahead of [.5, 1.5, 2.5]) {
+    const { hit, at } = slideInto(ahead);
+    assert(at > -HIT_BACK && at < HIT_ARC, `the scenario: ${at} m`);
+    assert(hit, `a Nan ${at.toFixed(2)} m from her middle when she reaches its lane: a crash`);
   }
 });

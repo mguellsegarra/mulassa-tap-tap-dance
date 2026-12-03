@@ -8,7 +8,9 @@ export const LANES = [-2.3, 0, 2.3];
 export const PLAYER_AT = -1.4; // she runs a little on the camera's side of the top
 export const SPAWN_AT = 1.15 * R, GONE_AT = -.16 * R; // out of sight behind the drum; behind the camera
 const TOWARDS = 7; // m/s: what comes also walks towards her
-const HIT_ARC = 1.6, HIT_X = 1.35;
+// a hit: HIT_ARC ahead of her middle, HIT_BACK behind it (a figure past that is passed: sliding into its lane never hits it,
+// her body's back clears it before she gets there; owner, 2 Dec 2026), HIT_X across
+export const HIT_ARC = 1.6, HIT_BACK = .6, HIT_X = 1.35;
 
 // Speed against the time played: from 14 m/s, easing up to TOP at RAMP s, reached late (owner, 1 Dec 2026): at 40 m/s a Nan
 // is over the horizon only ~.6 s before her, so the difficulty grows with the phrases. Then it keeps climbing slowly (CREEP m/s
@@ -22,18 +24,9 @@ export const speedAt = t => Math.min(MAX, TOP - (TOP - 14) * (1 - Math.min(1, t 
 export const KINDS = ['alcalde', 'arlequi', 'armats', 'barret-verd', 'catala', 'dona-ullet', 'jaia', 'noia-maca', 'regidors', 'sabater'];
 const GIANTS = ['gegant', 'geganta', 'lladrefaves', 'gegantona'], PAIRS = [['gegant', 'geganta'], ['lladrefaves', 'gegantona']];
 export const GEGANTONS_FROM = 200, GEGANTS_FROM = 500; // metres at which they enter
-// The epics (owner, 1 and 2 Dec 2026; figures.js): far on, now and then a Nan's place is one of them, each its own dice and
-// rest, never two close (EGG_GAP); the Alcaldessa first. Only a crash says who they are (the end sheet's name).
-export const EGGS = [
-  { kind: 'alcaldessa', from: 1500, share: .07, rest: 1200 },
-  { kind: 'exalcalde', from: 1000, share: .05, rest: 1200 },
-];
-export const EGG = 'alcaldessa', EGG_GAP = 250;
-// A sewer cover badly put back (owner, 2 Dec 2026): one lane, lying still; it trips her (a bump), never kills: hard to see at the
-// horizon. Now and then on a row's free lane, from CLAVAGUERA_FROM m, never two within CLAVAGUERA_REST m.
-export const CLAVAGUERA = 'clavaguera', CLAVAGUERA_FROM = 100, CLAVAGUERA_SHARE = .12, CLAVAGUERA_REST = 250;
-// `across`: a bump right across the road; any other thing stands in its lane (a pair of Gegants between two)
-export const midX = t => (t.across ? 0 : LANES[t.lane] + (t.wide ? LANES[2] / 2 : 0));
+// The epics (the Alcaldessa, the former mayor) are not here: the page shows some Nans as them (epics.js), so the rules and
+// a log's metres never depend on them.
+export const midX = t => (t.flat ? 0 : LANES[t.lane] + (t.wide ? LANES[2] / 2 : 0));
 // Speed bumps lie right across the road (bumps.js): nothing to dodge, she bumps over them. They lie still, so they come at her
 // speed, not the closing speed of what walks towards her. One ends each phrase, in the air after it: «phrase passed».
 export const BUMP_KINDS = ['banda', 'ressalt', 'pas']; // pas: a zebra crossing between two rubber bands
@@ -81,7 +74,7 @@ export function seeded(seed) {
 export function newRun(rand = Math.random) {
   return { elapsed: 0, distance: 0, speed: speedAt(0), things: [], clock: 0, nextGap: 30, over: false, rand,
     free: [1], bags: {}, recent: [], lastChunks: [], recentGiants: [], seen: {}, phrase: 0, sinceSet: 0, rows: [], wave: 1, beats: 0, beat: 0,
-    pairs: 0, bumps: 0, lastClosed: -1, eggAt: Object.fromEntries(EGGS.map(e => [e.kind, e.from])), clavAt: CLAVAGUERA_FROM };
+    pairs: 0, bumps: 0, lastClosed: -1 };
 }
 
 // A shuffle bag: every one of `pool` before any comes again. A refill draws first, shuffled, the ones not among the last `keep`,
@@ -139,14 +132,6 @@ function fits(run, mask, time, closing) {
   const reach = Math.min(2, Math.floor((Math.min(time, SEEN / closing) - REACT) / MOVE + 1e-9)), free = [0, 1, 2].filter(l => mask[l] === '.');
   return run.free.every(f => free.some(l => Math.abs(l - f) <= reach)) ? free : null;
 }
-// which epic takes this Nan's place, if any (each one's dice rolled only once it may come)
-function egg(run) {
-  const e = EGGS.find(e => run.distance >= run.eggAt[e.kind] && run.rand() < e.share);
-  if (!e) return null;
-  for (const o of EGGS) run.eggAt[o.kind] = Math.max(run.eggAt[o.kind], run.distance + EGG_GAP);
-  run.eggAt[e.kind] = run.distance + e.rest;
-  return e.kind;
-}
 function spawnRow(run, out, time, closing) {
   const add = (kind, lane, wide = false) => { const t = { kind, lane, wide, d: SPAWN_AT }; run.things.push(t); out.push({ type: 'spawn', thing: t }); };
   let [mask, , bump] = run.rows.shift();
@@ -163,26 +148,23 @@ function spawnRow(run, out, time, closing) {
   else for (let l = 0; l < 3; l++) {
     if (mask[l] === '=') { add('gegants', l, true); l++; }
     else if (mask[l] === 'G') add(draw(run, 'giants', giants, run.recentGiants, Math.min(KEEP_GIANTS, giants.length - 1)), l);
-    else if (mask[l] === 'x') add(egg(run) ?? draw(run, 'nans', KINDS, run.recent, KEEP), l);
-  }
-  if (run.distance >= run.clavAt && run.rand() < CLAVAGUERA_SHARE) { // a cover on a lane this row leaves free
-    const t = { kind: CLAVAGUERA, lane: free[Math.floor(run.rand() * free.length)], wide: false, flat: true, d: SPAWN_AT };
-    run.clavAt = run.distance + CLAVAGUERA_REST;
-    run.things.push(t);
-    out.push({ type: 'spawn', thing: t });
+    else if (mask[l] === 'x') add(draw(run, 'nans', KINDS, run.recent, KEEP), l);
   }
   if (mask !== '...') { run.free = free; run.lastClosed = free.length === 2 ? [0, 1, 2].find(l => !free.includes(l)) : -1; }
   if (bump) { // each phrase ends on a bump; a zebra crossing every fourth, the other two in turn
-    const n = run.bumps++, t = { kind: n % 4 === 3 ? 'pas' : BUMP_KINDS[n % 2], lane: 1, wide: false, flat: true, across: true, d: SPAWN_AT };
+    const n = run.bumps++, t = { kind: n % 4 === 3 ? 'pas' : BUMP_KINDS[n % 2], lane: 1, wide: false, flat: true, d: SPAWN_AT };
     run.things.push(t);
     out.push({ type: 'spawn', thing: t });
   }
 }
 
-// Advances dt seconds with the Mulassa at x (she slides between lanes). → what happened: spawn, gone, hit, bump (over a bump or a cover).
+const EMPTY = Object.freeze([]);
+
+// Advances dt seconds with the Mulassa at x (she slides between lanes). → what happened: spawn, gone, hit, bump (over a speed bump).
 export function step(run, dt, x) {
-  const out = [];
-  if (run.over) return out;
+  if (run.over) return EMPTY;
+  let out = null;
+  const emit = ev => (out ??= []).push(ev);
   run.elapsed += dt;
   const speed = speedAt(run.elapsed), closing = speed + TOWARDS;
   run.speed = speed;
@@ -191,7 +173,7 @@ export function step(run, dt, x) {
   if (run.clock >= run.nextGap) { // the next row comes over the horizon
     run.clock = 0;
     if (!run.rows.length) nextPhrase(run);
-    spawnRow(run, out, run.beats ? run.beats * run.beat : 9, closing); // the seconds since the row before (the first: plenty)
+    spawnRow(run, out ??= [], run.beats ? run.beats * run.beat : 9, closing); // the seconds since the row before (the first: plenty)
     if (!run.rows.length) nextPhrase(run);
     run.beats = run.rows[0][1];
     run.beat = beatAt(run.elapsed) * run.wave;
@@ -203,21 +185,21 @@ export function step(run, dt, x) {
     if (t.flat) {
       const hops = HOPS[t.kind] ?? [0];
       t.hop ??= 0;
-      if (t.d + hops[t.hop] > PLAYER_AT + .3) continue;
-      t.done = ++t.hop === hops.length;
-      if (t.across || Math.abs(midX(t) - x) < HIT_X) out.push({ type: 'bump', thing: t }); // a cover only trips her in its lane
+      if (t.d + hops[t.hop] <= PLAYER_AT + .3) { t.done = ++t.hop === hops.length; emit({ type: 'bump', thing: t }); }
       continue;
     }
-    if (Math.abs(t.d - PLAYER_AT) >= HIT_ARC || Math.abs(midX(t) - x) >= HIT_X + (t.wide ? LANES[2] / 2 : 0)) continue;
+    if (t.d - PLAYER_AT >= HIT_ARC || t.d - PLAYER_AT <= -HIT_BACK || Math.abs(midX(t) - x) >= HIT_X + (t.wide ? LANES[2] / 2 : 0)) continue;
     t.done = true;
     run.over = true;
-    out.push({ type: 'hit', thing: t });
+    emit({ type: 'hit', thing: t });
     break;
   }
-  run.things = run.things.filter(t => {
-    const gone = t.d < GONE_AT;
-    if (gone) out.push({ type: 'gone', thing: t });
-    return !gone;
-  });
-  return out;
+  let w = 0;
+  for (let i = 0; i < run.things.length; i++) {
+    const t = run.things[i];
+    if (t.d < GONE_AT) emit({ type: 'gone', thing: t });
+    else run.things[w++] = t;
+  }
+  if (w !== run.things.length) run.things.length = w;
+  return out ?? EMPTY;
 }

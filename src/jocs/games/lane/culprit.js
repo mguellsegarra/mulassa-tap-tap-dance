@@ -22,18 +22,52 @@ export function easeTo(camera, shot, dt) {
   camera.lookAt(shot.look);
 }
 
+// Viewport sizing and responsive camera/horizon fit: skips unchanged buffers and defers reallocations during a run (docs/agents/graphics.md).
+export function createViewport({ renderer, camera, world, pixelRatio, isRunning, onResize }) {
+  let lastW = 0, lastH = 0, lastDpr = 0, needFit = false, baseFov = 66;
+  function fit(force = false) {
+    if (isRunning() && !force) { needFit = true; return; }
+    needFit = false;
+    const w = innerWidth, h = innerHeight, aspect = w / h, dpr = pixelRatio(w, h);
+    if (force || w !== lastW || h !== lastH || dpr !== lastDpr) {
+      lastW = w; lastH = h; lastDpr = dpr;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+    }
+    camera.aspect = aspect;
+    baseFov = aspect < .62 ? 68 : aspect < .9 ? 60 : 52;
+    if (aspect < .9) world.fitTown(10, 1.1); else world.fitTown(16, 1); // only the roofs over the horizon; the campanar under the metres
+    if (!isRunning()) camera.fov = baseFov;
+    camera.updateProjectionMatrix();
+    onResize?.();
+  }
+  addEventListener('resize', () => fit());
+  fit(true);
+  return { fit, flush: () => { if (needFit) fit(); }, get baseFov() { return baseFov; } };
+}
+
 // the Mulassa stands between the camera and what she hit: she fades out of the end's shot (owner, 1 Dec 2026). Her meshes
 // swap to see-through copies of their materials while she goes (the voxel material is shared with the road's figures) and get
 // their own back for the next run. → fade(a): 1 seen as always, 0 gone
 export function fader(g) {
   const meshes = [], see = new Map();
-  g.traverse(o => { if (o.isMesh) meshes.push([o, o.material]); });
+  let last = 1;
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    meshes.push([o, o.material]);
+    const own = o.material;
+    if (!see.has(own)) see.set(own, Object.assign(own.clone(), {
+      transparent: true, onBeforeCompile: own.onBeforeCompile, customProgramCacheKey: own.customProgramCacheKey,
+    }));
+  });
   return a => {
-    g.visible = a > 0;
+    const clamped = Math.max(0, Math.min(1, a));
+    if (clamped === last) return;
+    last = clamped;
+    g.visible = clamped > 0;
     for (const [o, own] of meshes) {
-      if (!see.has(own)) see.set(own, Object.assign(own.clone(), { transparent: true }));
-      o.material = a >= 1 ? own : see.get(own);
-      o.material.opacity = a >= 1 ? own.opacity : own.opacity * a;
+      o.material = clamped >= 1 ? own : see.get(own);
+      o.material.opacity = clamped >= 1 ? own.opacity : own.opacity * clamped;
     }
   };
 }

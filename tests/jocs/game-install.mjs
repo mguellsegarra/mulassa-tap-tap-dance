@@ -12,6 +12,7 @@ const pngSize = p => { const b = readFileSync(join(root, 'public', p)); return `
 const apps = [
   { page: 'jocs/memory/index.html', manifest: 'memory.webmanifest', start: '/jocs/memory/', button: 'menu-install' },
   { page: 'pop/index.html', manifest: 'pop.webmanifest', start: '/pop/', button: 'menu-install' },
+  { page: 'jocs/lane/index.html', manifest: 'lane.webmanifest', start: '/jocs/lane/', button: 'menu-install' },
   { page: 'jocs/index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
 ];
 const ids = new Set([JSON.parse(read('public/manifest.webmanifest')).id ?? '/']);
@@ -40,7 +41,8 @@ const popCss = read('src/jocs/games/pop/style.css');
 for (const state of ['sp-home', 'sp-in']) assert(popCss.includes(`.${state} #menu-install`), `Pop's .${state} covers #menu-install`);
 // Memory and Lane wait for the same tap (tap-start.js): the corner holding their install button stays out until it
 for (const [game, corner] of [['memory', '#home .memory-tools'], ['lane', '.home-cover .corner-r']]) {
-  assert(read(`src/jocs/games/${game}/main.js`).includes('waitForTap('), `${game}: its home waits for the tap`);
+  const boot = game === 'lane' ? 'home-boot.js' : 'main.js';
+  assert(/\b(?:waitForTap|prepareTap)\(/.test(read(`src/jocs/games/${game}/${boot}`)), `${game}: its home waits for the tap`);
   const css = read(`src/jocs/games/${game}/style.css`);
   for (const state of ['sp-home', 'sp-in']) assert(css.includes(`.${state} ${corner}`), `${game}'s .${state} covers ${corner} (#menu-install)`);
 }

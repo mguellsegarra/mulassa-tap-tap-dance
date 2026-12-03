@@ -417,7 +417,9 @@ def render_variant(name, to_game=False):
         f.write(data)
     if to_game:
         with open('src/jocs/games/lane/menu-music.json', 'w') as f:
-            json.dump({'start': 0, 'end': round(loop / SR, 4)}, f)
+            # Join inside the repeated audio so the MP3 encoder's lead-in plays only once.
+            start = 0.125
+            json.dump({'start': start, 'end': start + loop / SR}, f)
     print(f'{path} | {cfg["bpm"]} BPM | {len(data) / 1024:.0f} KB | loop {loop / SR:.3f} s | peak {peak:.2f} | seam {seam:.4f}')
 
 

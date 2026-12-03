@@ -49,20 +49,4 @@ function pas() { // a zebra crossing with a rubber band just before it on each s
   return { g: solid(v) };
 }
 
-// a sewer cover badly put back (rules.js CLAVAGUERA): the dark hole with its rim, the iron lid up on one edge, leaning into it
-function clavaguera() {
-  const g = new THREE.Group(), IRON = '#55555c', R = .42;
-  const hole = new Vox().box(0, 0, 0, 1, .03, 1, '#8d8680', .01).box(0, .02, 0, .84, .02, .84, '#141214', 0); // the rim, the hole
-  g.add(solid(hole));
-  const lid = new Vox();
-  for (const [w, d] of [[2 * R, .5 * R], [1.6 * R, 1.6 * R], [.5 * R, 2 * R]]) lid.box(0, 0, 0, w, .05, d, IRON, .01); // a round lid, in steps
-  for (const x of [-.24, -.08, .08, .24]) lid.box(x, .03, 0, .035, .015, 1.5 * R, '#7b7b84', 0); // its iron grid
-  for (const z of [-.16, 0, .16]) lid.box(0, .03, z, 1.5 * R, .015, .035, '#7b7b84', 0);
-  const m = solid(lid);
-  m.position.set(.12, .2, -.1);
-  m.rotation.set(-.45, 0, .2); // up on its far edge: she sees it standing, a lip to trip on
-  g.add(m);
-  return { g };
-}
-
-export const BUMPS = { banda, ressalt, pas, clavaguera };
+export const BUMPS = { banda, ressalt, pas };

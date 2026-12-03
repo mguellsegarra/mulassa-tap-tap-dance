@@ -35,7 +35,8 @@ try {
       const music = createMusic(ctx, ctx.destination, make); // without the page's last gain (sound.js, .5): 6 dB over the game, to listen to
       const tune = songfile ? (await import(songfile)).default : SONGS[id];
       music.start(bpm ? { ...tune, bpm: [bpm, bpm] } : tune, from);
-      for (let t = 0; t < seconds; t += .05) ctx.suspend(t).then(() => { if (speed || t < crashAt) music.tick(speed || speedAt(t)); else music.crash(); ctx.resume(); });
+      let metres = 0; // as a run counts them: the festival comes in past FESTIVAL_M (music.js)
+      for (let t = 0; t < seconds; t += .05) ctx.suspend(t).then(() => { const v = speed || speedAt(t); if (speed || t < crashAt) music.tick(v, metres); else music.crash(); metres += v * .05; ctx.resume(); });
       const data = (await ctx.startRendering()).getChannelData(0), bytes = new Uint8Array(data.length * 2), view = new DataView(bytes.buffer);
       for (let i = 0; i < data.length; i++) view.setInt16(i * 2, Math.max(-1, Math.min(1, data[i])) * 32767, true);
       // how loud each 10 s is (dB RMS) and the loudest sample: the crescendo and the headroom, in numbers

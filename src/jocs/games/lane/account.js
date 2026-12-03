@@ -6,7 +6,9 @@ import { settingsChunk } from '../../settings-chunk.js';
 
 export { RANKING };
 // loaded at the boot (main.js), opened by a tap on ⚙
-export const settings = settingsChunk('lane', () => import('./settings.js'));
+let onSettings = null;
+const loadSettings = settingsChunk('lane', () => import('./settings.js'));
+export const settings = () => loadSettings().then(m => { onSettings?.(m); onSettings = null; return m; });
 
 // raiseBest(n): this device's best when the board's is higher → the board's UI (publish, sync, endScreen, escape)
 export function setupAccount({ t, raiseBest }) {
@@ -16,9 +18,10 @@ export function setupAccount({ t, raiseBest }) {
     service: () => (SUPABASE ? import('./ranking.js') : import('./ranking-mock.js')),
     body: r => ({ v: RUN_VERSION, seed: r.seed, ticks: r.ticks, moves: [...r.log], metres: r.metres }),
     runLine: b => [t('end.metres', { m: b.metres })],
-    focusBack: () => $('menu-best').focus({ focusVisible: false }),
+    focusBack: () => ($('menu-top').hidden ? $('menu-best') : $('menu-top-head')).focus({ focusVisible: false }),
     askName: run => settings().then(m => m.promptName(run, rankingUI.named), () => {}),
   });
+  onSettings = m => m.onAccount?.(rankingUI.accountChanged);
   $('menu-best').hidden = !RANKING;
   $('settings').addEventListener('click', () => settings().then(m => m.openSettings(() => $('settings').focus({ focusVisible: false })), () => {}));
   // a run with no name for the board: the profile's own steps here, then the kept run goes

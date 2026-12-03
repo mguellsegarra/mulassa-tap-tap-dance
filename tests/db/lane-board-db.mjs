@@ -2,13 +2,32 @@
 // once, the best only rises, a guest needs a name of their own, replays are rate limited, the board and your own place are
 // public, and an account takes its runs with it. Its own tables: Pop's board never sees a Lane run.
 import assert from 'node:assert/strict';
-import { fixture } from '../../supabase/tests/fixture.mjs';
+import { fixture, sql } from '../../supabase/tests/fixture.mjs';
 const { db, q, as, player, migrate, uid, at } = await fixture();
 const gate = id => q('select public.lane_gate($1)', [id]);
-const record = (id, seed, metres) => q('select * from public.lane_record($1,$2,$3,$4)', [id, seed, metres, 600]).then(r => r[0]);
+const record = (id, seed, metres, ticks = 1800) => q('select * from public.lane_record($1,$2,$3,$4)', [id, seed, metres, ticks]).then(r => r[0]);
 const board = () => q('select * from public.get_lane_board()');
 try {
   await migrate();
+  const runner = await player('Mar');
+  await at('2026-10-20 10:00:00+02'); await as(null, 'service_role');
+  // The first result can arrive after offline play. Further runs share one allowance for delivery jitter.
+  await record(runner, 20, 12000, 36000);
+  await assert.rejects(record(runner, 21, 13000, 36000), /lane_too_soon/, 'two five-minute runs cannot finish together');
+  await record(runner, 22, 400, 1800);
+  await record(runner, 23, 400, 1800);
+  await assert.rejects(record(runner, 24, 400, 1800), /lane_too_soon/, 'short runs share the same 30 seconds');
+  await at('2026-10-20 10:05:30+02'); await as(null, 'service_role');
+  assert.equal((await record(runner, 21, 13000, 36000)).best, 13000, 'the too-soon seed was rolled back: it fits once the time has passed');
+  await assert.rejects(record(runner, 25, 721, 1800), /implausible/, 'above 48 metres per second');
+  await assert.rejects(record(runner, 25, 209, 1800), /implausible/, 'below 14 metres per second');
+  await at('2026-10-20 11:00:00+02'); await as(null, 'service_role');
+  await assert.rejects(record(runner, 25, 50000, 144001), /implausible/, 'over the twenty-minute cap even after idle time');
+  await record(runner, 25, 50000, 144000);
+  await assert.rejects(record(runner, 26, 50000, 144000), /lane_too_soon/, 'idle time cannot fund two full runs');
+  await db.exec('reset role'); await q('delete from auth.users where id=$1', [runner]);
+  await at('2026-10-20 10:00:00+02');
+
   const ana = await player('Ana'), biel = await player('Biel', { verified: true }), seed = await player('Llavor', { seed: true });
   const nameless = await player(null);
 
@@ -22,11 +41,11 @@ try {
   await assert.rejects(gate(nameless), /lane_profile_required/, 'a guest without a name');
   await gate(ana);
   assert.deepEqual(await record(ana, 7, 400), { best: 400, improved: true, position: 1 });
-  await assert.rejects(record(ana, 7, 900), /lane_seed_used/, 'a seed scores once');
+  await assert.rejects(record(ana, 7, 450), /lane_seed_used/, 'a seed scores once');
   assert.deepEqual(await record(ana, 8, 300), { best: 400, improved: false, position: 1 }, 'a worse run keeps the best');
-  await assert.rejects(record(ana, 9, -1), /check/, 'no negative metres');
+  await assert.rejects(record(ana, 9, -1), /implausible/, 'no negative metres');
   assert.deepEqual(await record(biel, 7, 550), { best: 550, improved: true, position: 1 }, 'the same seed for someone else');
-  await record(seed, 1, 5000);
+  await record(seed, 1, 5000, 24000);
   await at('2026-10-20 10:00:30+02'); await as(null, 'service_role');
   assert.equal((await record(ana, 10, 550)).position, 1, 'a tie shares the place; seed profiles are not on the board');
   assert.equal((await record(ana, 11, 550)).improved, false, 'a tie with the same player keeps the first run');
@@ -55,3 +74,25 @@ try {
   assert.deepEqual((await board()).map(r => r.alias), ['Biel'], 'deleting the account deletes its runs');
   console.log('lane board ok');
 } finally { await db.close(); }
+
+// A project that applied 202612010001 as first committed (no played_until) with bests on it: the next migration adds the
+// column from each player's last accepted run, and the clock then counts from there.
+{
+  const { db, q, player, migrate, at, as } = await fixture();
+  try {
+    await migrate({ exclude: ['202612020001_lane_played_until.sql'] });
+    const old = await player('Vell');
+    await q("insert into leaderboard_private.lane_runs (user_id, seed, score, ticks, created_at) values ($1, 1, 400, 1800, '2026-10-20 09:58:00+02')", [old]);
+    await q("insert into leaderboard_private.lane_best (user_id, score, achieved_at) values ($1, 400, '2026-10-20 09:58:00+02')", [old]);
+    await db.exec('reset role'); await db.exec(sql('202612020001_lane_played_until.sql'));
+    await db.exec(sql('202612020001_lane_played_until.sql')); // again: a no-op
+    assert.equal((await q('select played_until from leaderboard_private.lane_best where user_id=$1', [old]))[0].played_until.toISOString(),
+      '2026-10-20T07:58:00.000Z', 'backfilled from the last accepted run');
+    assert.deepEqual((await q("select is_nullable from information_schema.columns where table_name='lane_best' and column_name='played_until'"))
+      .map(r => r.is_nullable), ['NO']);
+    await at('2026-10-20 10:00:00+02'); await as(null, 'service_role');
+    await assert.rejects(q('select * from public.lane_record($1,2,13000,36000)', [old]), /lane_too_soon/, 'five minutes after a run two minutes ago');
+    assert.equal((await q('select * from public.lane_record($1,2,500,1800)', [old]))[0].best, 500, 'a short run fits');
+    console.log('lane board upgrade ok');
+  } finally { await db.close(); }
+}

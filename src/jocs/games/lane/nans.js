@@ -78,10 +78,10 @@ function body(v, n) {
     v.box(0, 1.2, 0, .9, .33, .58, n.shawl, .02);
     for (let i = 0; i < 6; i++) v.box(-.3 + i * .12, 1.06, .29, .05, .16, .01, n.shawl, 0); // its fringe
   }
-  if (n.flowers) for (const [x, y] of [[-.25, .3], [.2, .55], [-.1, .8], [.28, .2]]) v.box(x, y, .29, .12, .12, .01, n.flowers, 0);
+  if (n.flowers) for (const [x, y] of [[-.25, .3], [.2, .55], [-.1, .8], [.28, .2]]) v.box(x, y, .282, .12, .12, .016, n.flowers, 0);
   if (n.dots) for (const [x, y] of [[-.2, 1.2], [.2, 1.2], [-.1, 1.05], [.1, 1.05]]) v.box(x, y, .27, .06, .06, .01, '#e6e1d8', 0);
   if (n.cape) v.box(0, .4, -.32, .9, 1.1, .08, n.cape, .02);
-  for (const s of [-1, 1]) v.box(s * .5, .9, 0, .2, .62, .26, n.sleeve ?? coat, .02).box(s * .5, .76, .02, .18, .16, .18, n.skin ?? SKIN, 0);
+  v.box(.5, .9, 0, .2, .62, .26, n.sleeve ?? coat, .02).box(.5, .76, .02, .18, .16, .18, n.skin ?? SKIN, 0); // the right arm hangs (the left: lanternArm)
   // the collar under the big head
   if (n.collar === 'jabot') v.box(0, 1.1, .28, .3, .42, .08, WHITE, .02).box(0, 1.3, .32, .24, .2, .06, WHITE, .02);
   if (n.collar === 'round') v.box(0, 1.4, .1, .78, .12, .5, WHITE, .03);
@@ -105,6 +105,32 @@ export const NANS = {
   sabater: { hair: '#2a2420', coat: '#f2eee6', apron: '#6a3f24', glasses: true, moustache: '#16110f', brow: '#16110f' },
 };
 
+// the left arm, turning at the shoulder and the elbow. By day it hangs as the right one does; as the lanterns come on (lit 0 → 1)
+// the elbow bends and the fist comes forward, clear of the body, for the lantern (lanterns.js) to hang from the anchor in it:
+// from the fist's end while it hangs, from under it while it carries, never out of it in between
+const SHOULDER = [-.5, 1.5];
+function lanternArm(n) {
+  const upper = new Vox(), lower = new Vox(), arm = new THREE.Group(), forearm = new THREE.Group(), hand = new THREE.Object3D();
+  const hang = 1.45, carryAt = new THREE.Vector3(0, -.11, .58), hangAt = new THREE.Vector3(0, -.02, .64); // hang: the forearm's turn down (rad), a little short of plumb
+  upper.box(0, -.34, 0, .2, .34, .26, n.sleeve ?? n.coat, .02);
+  lower.box(0, -.1, .23, .2, .2, .5, n.sleeve ?? n.coat, .02); // forward from the elbow, as it carries
+  lower.box(0, -.11, .56, .18, .18, .16, n.skin ?? SKIN, 0); // the fist, ahead of a vest's front as the lantern swings
+  forearm.position.y = -.26; // the elbow
+  forearm.add(solid(lower), hand);
+  arm.position.set(SHOULDER[0], SHOULDER[1], 0);
+  arm.add(solid(upper), forearm);
+  return {
+    arm,
+    hand,
+    pose(t, lit) {
+      const k = lit * lit * (3 - 2 * lit);
+      arm.rotation.x = Math.sin(t * 6) * .06; // a little swing with the steps (one a step each way), the lantern following it
+      forearm.rotation.x = hang * (1 - k);
+      hand.position.lerpVectors(hangAt, carryAt, k);
+    },
+  };
+}
+
 // one Nan, bouncing on its feet and swaying its big head as the Nans do in the cercavila
 export function nan(id) {
   const n = NANS[id], v = new Vox(), headV = new Vox();
@@ -119,6 +145,12 @@ export function nan(id) {
   h.position.y = -HY; // the head turns about its neck
   head.position.y = HY;
   head.add(h);
-  g.add(solid(v), head);
-  return { g, tick: t => { g.position.y = Math.abs(Math.sin(t * 6)) * .12; head.rotation.z = Math.sin(t * 3) * .12; head.rotation.y = Math.sin(t * 1.7) * .25; } };
+  const left = lanternArm(n);
+  g.add(solid(v), head, left.arm);
+  left.pose(0, 0);
+  return {
+    g, lanterns: [{ hand: left.hand, width: .17 }],
+    // lit: the lanterns' strength (road.js), which raises the arm
+    tick: (t, lit = 0) => { g.position.y = Math.abs(Math.sin(t * 6)) * .12; head.rotation.z = Math.sin(t * 3) * .12; head.rotation.y = Math.sin(t * 1.7) * .25; left.pose(t, lit); },
+  };
 }

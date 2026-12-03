@@ -3,7 +3,7 @@
 import { setupSettings } from '../../settings.js';
 import { t } from './i18n.js';
 
-export const { openSettings, warm, openProfile, promptName, deviceHint, mockNamed } = await setupSettings({ game: 'lane', t });
+export const { openSettings, warm, openProfile, promptName, deviceHint, mockNamed, onAccount } = await setupSettings({ game: 'lane', t });
 
 // iOS Safari's bars under an open sheet: a strip at each edge inside every sheet, in the sky's and the road's colour under the
 // dim (style.css .sheet-edge). Strips under a <dialog> do not retint the bars: these sit in its top layer with it, last,

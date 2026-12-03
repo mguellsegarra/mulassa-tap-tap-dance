@@ -47,6 +47,8 @@ no({ ...long, moves: [...moves, long.ticks, 1] }, 'mismatch', 'a move after the 
 no({ ...long, moves: moves.map((m, i) => (i === 1 ? 2 : m)) }, 'invalid', 'a direction that is not one');
 no({ ...long, moves: [5, 1, 4, 1] }, 'invalid', 'moves out of order');
 no({ ...long, v: RUN_VERSION + 1 }, 'version');
+no({ ...long, v: 2 }, 'version'); // a run from before the epics left the rules (epics.js): its rows were others
+no({ ...long, v: 3 }, 'version'); // a run from before the rear grace (rules.js HIT_BACK): a late slide hit then
 no({ ...long, seed: -1 }, 'invalid');
 no({ ...long, seed: 2 ** 32 }, 'invalid');
 no({ ...long, ticks: MAX_TICKS + 1 }, 'invalid');

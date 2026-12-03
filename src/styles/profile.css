@@ -231,7 +231,7 @@ span.player-name { display: inline-flex; align-items: baseline; min-width: 0; }
 #badge-menu:has(> .sheet-bar:not([hidden])) .badge-foot { padding-inline: 10px; }
 @media (max-width: 359px) { #badge-title { font-size: 22px; } #badge-menu { padding-inline: 10px; } }
 #badge-title { margin: 0 0 12px; text-align: center; }
-.badge-preview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 10px; background: #f5c5181f; font-size: 15px; }
+.badge-preview { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent, #f5c518) 12%, transparent); font-size: 15px; }
 .badge-group { margin: 16px 0 8px; color: #e8d8b8; font-size: 14px; text-align: center; }
 .badge-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } /* each row as tall as its longest name; the cells start at the top, so a row's marks line up */
 .badge-grid > .badge-cell { grid-column: span 2; }

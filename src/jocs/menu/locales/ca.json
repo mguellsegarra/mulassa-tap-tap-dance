@@ -1,9 +1,13 @@
 {
   "title": "Mulassa Games",
-  "pop": "Mulassa Pop",
+  "pop": "Pop",
   "play": "Juga",
   "popDesc": "Atrapa la Mulassa. Evita els Dracs.",
+  "memory": "Memory",
+  "memoryDesc": "Fes parelles amb el Seguici.",
   "tapDesc": "Balla amb les figures al ritme de la música.",
+  "lane": "Lane",
+  "laneDesc": "Corre cap a Valls sense xocar.",
   "soon": "Sorpresa",
   "soonDesc": "Un joc nou està de camí.",
   "new": "Nou!",
@@ -13,7 +17,7 @@
   "rotate.tablet": "Gira la tauleta",
   "rotate.phoneSub": "En vertical per jugar",
   "rotate.tabletSub": "En horitzontal per jugar",
-  "fail.title": "Ups! No s’ha pogut carregar",
+  "fail.title": "No s’ha pogut carregar",
   "fail.text": "Refresca la pàgina per tornar-ho a provar.",
   "fail.retry": "Torna-ho a provar"
 }

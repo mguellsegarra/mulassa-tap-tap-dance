@@ -30,11 +30,12 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 /* boot: the running Mulassa until main.js adds .ready; then it fades out and the menu in, all of it at once.
    Like the main game's #loader: opaque and unblurred, with the blurred menu not drawn under it, so nothing is re-blurred each
    frame and her compositor-run stride keeps going while the boot holds the main thread. */
-#boot { z-index: 4; overflow: hidden; background: var(--page-bg, var(--page-edge, #140c07)); -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .3s; }
+#boot { z-index: 4; overflow: hidden; background: var(--boot-bg, var(--page-bg, var(--page-edge, #140c07))); /* --boot-bg: a game whose page (the phone's bars) is another colour */ -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity var(--boot-fade, .3s); }
+@media (pointer: fine) { #boot { will-change: opacity; } } /* desktop: fade #boot on its own layer without repainting the scene behind it */
 /* mulassa.cat's page loader (index.html #loader.page): the card, its words, and the drifting pattern behind, in each game's
    own colour: its page (--page-bg), the pattern a shade lighter over it (a mask, so the tile's own brown never shows) */
-#boot .boot-card { display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; max-width: min(360px, 100vw - 32px); padding: 24px; border-radius: 20px; background: #0000008c; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-#boot::before { content: ''; position: absolute; z-index: -1; inset: -180px 0 0 -180px; pointer-events: none; background: #ffffff0d; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; animation: boot-tiles 9s linear infinite; will-change: transform; }
+#boot .boot-card { display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; max-width: min(360px, 100vw - 32px); padding: 24px; border-radius: 20px; background: var(--boot-card, #0000008c); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+#boot::before { content: ''; position: absolute; z-index: -1; inset: -180px 0 0 -180px; pointer-events: none; background: var(--boot-tile, #ffffff0d); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%2324170f' stroke='%2324170f'%3E%3Cpath transform='translate(50 54) rotate(-14) scale(1.5) translate(-41 -39)' stroke='none' d='M18 42h34l2 14H16zM20 36h30v8H20zM21 56h4v5h-4zM43 56h4v5h-4zM47 40l6-15h5l-5 15zM54 22h12v7H54zM55 23l-1-6 3 5zM59 22l1-6 2 6z'/%3E%3Cpath transform='translate(140 118) rotate(16) scale(1.5) translate(-134 -109)' stroke-width='.8' d='M131 102h6v24q0 3-3 3t-3-3zM132 103l-5-17 7 16zM134 102v-18l2 18zM136 103l5-16-3 17zM132 130l-1 4M134 130v4M136 130l1 4'/%3E%3Cpath transform='translate(134 34) rotate(14) scale(1.5)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath transform='translate(40 146) rotate(-20) scale(1.2)' stroke='none' d='M0-8l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3C/svg%3E") 0 0 / 180px 180px; animation: boot-tiles 9s linear infinite; will-change: transform; }
 @keyframes boot-tiles { to { transform: translate3d(180px, 180px, 0); } }
 @media (prefers-reduced-motion: reduce) { #boot::before { animation: none; } }
 #boot .art { flex: none; width: 180px; height: 138px; }
@@ -54,16 +55,13 @@ a.round-btn { box-sizing: border-box; display: inline-flex; align-items: center;
 @media (prefers-reduced-motion: reduce) { #count b { animation: none; } }
 /* The way back to Mulassa Games (/jocs/): the site's games icon, round as the music button, and a bubble that pops in
    once the home is up and comes back every few seconds (hover holds it). Without the selector behind (main.js: .more)
-   the bubble invites, «Més jocs!», and a pink dot beats on the button */
+   the bubble invites, «Més jocs!». */
 /* the corner row's size: 44 px on a phone, up to 72 on a tall screen (2560×1440); a game may raise the floor */
 :root { --round-size: clamp(44px, 5dvh, 72px); }
 a.exit { position: absolute; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: var(--exit-size, var(--round-size)); height: var(--exit-size, var(--round-size)); border: 2px solid var(--button-border); border-radius: 50%; background: var(--button-bg); color: var(--button-text); font: 800 var(--exit-font, calc(var(--round-size) * .36))/1 'Baloo 2', system-ui, sans-serif; text-decoration: none; }
 a.exit svg { flex: none; width: var(--exit-icon, calc(var(--round-size) * .55)); height: var(--exit-icon, calc(var(--round-size) * .55)); } /* a game may size it: --exit-size, --exit-icon, --exit-font */
 a.exit:active { transform: scale(.96); }
 .exit-dot { display: none; }
-a.exit.more .exit-dot { display: block; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--page-edge); }
-a.exit.more .exit-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: exit-ping 1.8s ease-out infinite; }
-@keyframes exit-ping { 0% { scale: 1; opacity: .8; } 80%, 100% { scale: 2.6; opacity: 0; } }
 .exit-tip { position: absolute; left: calc(100% + 12px); top: 50%; translate: 0 -50%; padding: 8px 14px; border-radius: 14px; background: var(--button-text); color: var(--ink); white-space: nowrap; filter: drop-shadow(0 3px 4px #0008); opacity: 0; pointer-events: none; }
 /* one shape with the bubble (its shadow is the bubble's drop-shadow); a plain triangle reaching 3px into the bubble, not a
    rotated square: iOS Safari resamples the rotated piece and its join with the pill shows */
@@ -72,7 +70,9 @@ a.exit.more .exit-dot::after { content: ""; position: absolute; inset: 0; border
 a.exit:focus-visible .exit-tip { animation: none; opacity: 1; }
 @media (hover: hover) { a.exit:hover .exit-tip { animation: none; opacity: 1; } } /* a tap leaves :hover on a touch screen: the tip stuck up */
 @keyframes exit-tip { 0% { opacity: 0; translate: -8px -50%; scale: .9; } 3% { opacity: 1; translate: 0 -50%; scale: 1.08; } 5%, 58% { opacity: 1; translate: 0 -50%; scale: 1; } 60%, 100% { opacity: 0; translate: 0 -50%; scale: 1; } }
-@media (prefers-reduced-motion: reduce) { a.exit.more .exit-dot::after { animation: none; } @keyframes exit-tip { 0% { opacity: 0; } 3%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { @keyframes exit-tip { 0% { opacity: 0; } 3%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } } }
+/* the home's first screen (tap-start.js): #tap-start wears .btn-invite (base.css); each game's .sp-in brings the rest in with sp-fade */
+@keyframes sp-fade { from { opacity: 0; translate: 0 8px; } }
 /* the board sheet: the top 50, your row lit */
 .board-sheet { display: flex; flex-direction: column; gap: 12px; width: min(400px, 100%); }
 .board-list { min-height: 0; flex: 1 1 auto; margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 60%, transparent) transparent; }
@@ -98,7 +98,7 @@ a.exit:focus-visible .exit-tip { animation: none; opacity: 1; }
 .lvl0 { background: var(--lvl0); } .lvl1 { background: var(--lvl1); } .lvl2 { background: var(--lvl2); }
 .board-list .who i { justify-self: center; font-style: normal; color: var(--muted); text-align: center; }
 .board-list .who i.pos { color: #2a1a10; } /* 1-2-3: mulassa.cat's medal (src/styles/medal.css) */
-.board-list .who .score { justify-self: end; font-size: 17px; font-weight: 800; color: #c9a7ff; font-variant-numeric: tabular-nums; } /* mulassa.cat's points: lilac, every row */
+.board-list .who .score { justify-self: end; font-size: 17px; font-weight: 800; color: var(--score, #c9a7ff); font-variant-numeric: tabular-nums; } /* mulassa.cat's points: lilac, every row */
 /* a second figure beside the pill (Pop: the taps), as mulassa.cat's streak: quiet, its number bright */
 .board-list .who .streak { font-size: 10.5px; color: #e8d8b8b3; white-space: nowrap; }
 .board-list .who .streak b { color: #fff; font-weight: 800; }
@@ -115,10 +115,11 @@ li.me .alias.guest { color: inherit; }
 .player-badge svg { display: block; width: 100%; height: 100%; stroke: none; }
 /* a player's card */
 .card-sheet { display: grid; gap: 16px; width: min(360px, 100%); }
+:is(.board-sheet, .card-sheet) > .sheet-actions { margin-top: 0; } /* parent flex/grid already owns the gap */
 .card-name { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; color: var(--button-text); }
 .card-name .verified-check, .card-name .player-badge { width: 22px; height: 22px; }
 .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
-.card-stats div { display: grid; justify-items: center; gap: 2px; padding: 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--page-edge) 40%, transparent); }
+.card-stats div { display: grid; justify-items: center; gap: 2px; padding: 12px 8px; border-radius: var(--button-radius); background: color-mix(in srgb, var(--page-edge) 40%, transparent); }
 .card-stats dt { font-size: 14px; color: var(--muted); }
 .card-stats dd { margin: 0; font-size: 28px; line-height: 1; color: var(--accent); }
 .rank-line { line-height: 1.5; } /* a set height: a fallback font (Japanese) is a pixel taller and would nudge the sheet */
@@ -205,7 +206,7 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
 @keyframes ml-sad-sigh{0%,100%{transform:rotate(12deg)}42%{transform:rotate(9deg)}65%{transform:rotate(13deg)}}
 @keyframes ml-tear{0%{opacity:0;transform:translate(0,0) scale(.45)}10%{opacity:1;transform:translate(0,1px) scale(.85)}26%{opacity:1;transform:translate(2px,7px) scale(1)}48%{opacity:1;transform:translate(5px,19px) scale(.95,1.08)}60%{opacity:.8;transform:translate(7px,28px) scale(.9,1.12)}72%,100%{opacity:0;transform:translate(9px,37px) scale(.8,1.15)}}
 @media (prefers-reduced-motion: reduce){.mula-load *{animation:none!important}}
-/* a title's word popping letter by letter now and then (Mulassa Games' GAMES, Pop's POP: each page's own `i` rule runs it) */
+/* a title's word popping letter by letter now and then (Mulassa Games' GAMES; Pop's POP, Memory's MEMORY and Lane's LANE: .logo-word) */
 @keyframes games-pop { 0%, 20%, 100% { translate: 0 0; scale: 1; } 8% { translate: 0 -.28em; scale: 1.18; } 14% { translate: 0 .04em; scale: .97; } }
 /* MULASSA's glint (Pop's home, the games menu): mulassa.cat's splash glint (src/hud/title.js glint, logo-motion.js GLINT),
    its numbers in CSS: a white copy of the letters through a band leaning 0.3 × the letters' size, a soft wide part (.22) and
@@ -214,8 +215,52 @@ div.mula-load{display:flex;align-items:center;justify-content:center;container-t
    (docs/agents/graphics.md). In the logo's 308.6 units: the window 110 wide (the band and its lean), its centre from -25.7 to
    334.3 */
 .logo-box { position: relative; display: block; }
+.logo-box > .logo { display: block; height: auto; overflow: visible; } /* no inline gap under it, or the glint's copy sits low */
 .logo-glint { --b: #0000 32.5%, #00000038 32.5% 44.5%, #0000009c 44.5% 55.5%, #00000038 55.5% 67.5%, #0000 67.5%; position: absolute; inset: 0 auto 0 0; width: 35.64%; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask-image: linear-gradient(112deg, var(--b)); mask-image: linear-gradient(112deg, var(--b)); animation: logo-glint 5s infinite; }
 .logo-glint > svg { position: absolute; top: 0; left: 0; width: 280.6%; height: 100%; overflow: visible; animation: logo-glint-in 5s infinite; }
 @keyframes logo-glint { 0%, 84% { translate: -73.4%; opacity: 0; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 92% { opacity: 1; } 100% { translate: 253.9%; opacity: 0; } }
 @keyframes logo-glint-in { 0%, 84% { translate: 26.15%; animation-timing-function: cubic-bezier(.333, 0, .667, 1); } 100% { translate: -90.5%; } }
 @media (prefers-reduced-motion: reduce) { .logo-glint { display: none; } }
+/* a game's word under the glinting MULASSA, in its own colour (--word); its title is the cqi container */
+.logo-word { margin-top: -1cqi; font: 800 15cqi/1 'Baloo 2', system-ui, sans-serif; letter-spacing: 2cqi; color: var(--word); -webkit-text-stroke: 2.3cqi #2a1a10; paint-order: stroke fill; }
+.logo-word i { display: inline-block; font-style: normal; animation: games-pop 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .07s); }
+@media (prefers-reduced-motion: reduce) { .logo-word i { animation: none; } }
+/* A game's board (src/jocs/ranking/ui.js: Pop's, Lane's): the home's Top 3 (hidden here; a game shows it where it has room), the
+   board sheet's long list and a player's card */
+.c-top { display: none; }
+.c-top-head { justify-content: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 1px solid #fff3d61c; border-radius: 0; background: #00000026; font-size: 16px; color: var(--button-text); }
+.c-top-head svg { width: 20px; height: 20px; color: var(--button-border); }
+/* the board's mark, as mulassa.cat's «Top 3» head (select-sizes.css .sel-standings-head svg): a line podium */
+svg.podium { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.c-top-head .go { margin-left: auto; width: 16px; height: 16px; }
+.c-top-head .count { margin-left: auto; font-size: 14px; color: var(--muted); } /* «43 participants», by the chevron */
+.c-top-head .count:empty { display: none; }
+.c-top-head .count:not(:empty) + .go { margin-left: 0; }
+.c-top .board-list { overflow: visible; padding: 2px 0; }
+.c-top .board-list li + li { border-top: 1px solid #fff3d61c; }
+/* the board sheet's long list (ranking-ui.js): the link to the top / the own row under the title, kept in place where there is
+   nowhere to go; the status row closing the loaded top (loading, retry, the 500 cap) */
+#board-menu .board-sheet { height: min(640px, 100%); } /* one height from the first frame: loading, a short board, a long one */
+#board-menu .board-list:is(:empty, :has(> .more[hidden]:only-child)) { display: none; } #board-note { margin-block: auto; } /* loading, empty, error: centred */
+#board-menu .board-list { overflow-anchor: none; } /* a page lands under the rows in view or before the gap: nothing to anchor, and Safari has none */
+/* rows out of view skip style and layout: 63 of them on opening cost a 50-73 ms task on the S10, none with this (12 Nov
+   2026); 46 px, a row's own height, so the jump to the own row lands where it should */
+#board-list > li:not(.gap, .more) { content-visibility: auto; contain-intrinsic-size: auto 46px; } /* rows only: «…» and the end line are another height */
+.board-sheet .board-jump { align-self: center; min-height: 32px; margin: -6px 0 -4px; padding-block: 0; font-size: 14px; }
+.board-sheet .board-jump.off { visibility: hidden; } .board-sheet .board-jump.none { display: none; }
+.board-list li.more { display: grid; place-items: center; min-height: 40px; color: var(--muted); font-size: 14px; }
+.board-list :is(li.more, li.gap) .btn-link { min-height: 40px; font-size: 14px; }
+.board-list li.gap:has(button) { display: grid; place-items: center; padding: 4px 0; } .board-list li.gap .btn-link:not([hidden]) { display: block; }
+.c-top .board-list .who { min-height: 40px; padding: 0 12px 0 0; grid-template-columns: 36px minmax(0, 1fr) auto; }
+.c-top .board-list .who .name { display: flex; align-items: center; gap: 8px; }
+.c-top .board-list .who .sub { margin: 0; }
+/* a game's ⚙ and «Instal·la l'app» (src/jocs/settings.js), drawn as lines */
+:is(#settings, #menu-install) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* corner buttons on a game's home (Pop, Lane): --m sets the inset (default 16 px) */
+.corner-l, .corner-r { position: absolute; z-index: 1; top: calc(var(--sat) + var(--m, 16px)); }
+.corner-l { left: var(--m, 16px); } .corner-r { right: var(--m, 16px); }
+.corner-row { display: flex; gap: 8px; }
+/* Safari before iOS 18 composites endless HTML animations over WebGL at ~12 fps (docs/agents/graphics.md): stop them there */
+@supports not (content-visibility: hidden) {
+  .logo-glint, .logo-glint > svg, .logo-word i, .btn-invite, .btn-invite::after, .ready .exit-tip { animation: none !important; }
+}

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { launchBrowser } from '../../tools/qa/capture-lib.mjs';
+import { checkLanePause } from '../jocs/lane-pause.mjs';
 
 const pw = process.env.PLAYWRIGHT_DIR ?? '/tmp/ui-inv-pw', entry = join(pw, 'node_modules/playwright/index.mjs');
 if (!existsSync(entry)) { console.log(`prod play: skipped (no Playwright at ${pw})`); process.exit(0); }
@@ -93,4 +94,41 @@ try {
   assert.equal(end.buffer, home.buffer, 'the end sheet keeps the figures\' WebGL buffer');
   assert.deepEqual(errors, [], 'no page error in Mulassa Pop\'s production build');
   console.log('prod play: Mulassa Pop\'s splash tap and end sheet keep their WebGL buffer');
+  // Memory's first tap used to open the output device (191 ms on the X230). The cover
+  // prepares it, and only the player's gesture starts the music on that same context.
+  const memory = await browser.newPage();
+  await memory.addInitScript(() => {
+    const link = WebGL2RenderingContext.prototype.linkProgram;
+    window.__memoryLinks = 0;
+    WebGL2RenderingContext.prototype.linkProgram = function (program) {
+      window.__memoryLinks++;
+      return link.call(this, program);
+    };
+    window.AudioContext = class extends AudioContext {
+      constructor(...args) { super(...args); window.__memoryContexts.push(this); }
+    };
+    window.__memoryContexts = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop && this.buffer) window.__memoryLoop = this;
+      return start.apply(this, args);
+    };
+  });
+  await memory.goto(`${server.resolvedUrls.local[0]}jocs/memory/`);
+  await memory.waitForSelector('#tap-start');
+  await memory.locator('#boot').waitFor({ state: 'hidden' });
+  assert.equal(await memory.evaluate(() => window.__memoryContexts.length), 1, 'output device opened before the tap');
+  assert.equal(await memory.evaluate(() => !!window.__memoryLoop), false, 'no music before the tap');
+  await memory.click('#tap-start', { force: true });
+  await memory.waitForFunction(() => window.__memoryLoop?.context.state === 'running');
+  assert(await memory.evaluate(() => window.__memoryLoop.context === window.__memoryContexts[0]), 'the tap reused the prepared context');
+  await memory.waitForFunction(() => !document.body.matches('.sp-home, .sp-in'));
+  const warmLinks = await memory.evaluate(() => window.__memoryLinks);
+  assert(warmLinks > 0, 'the loading cover linked board programs');
+  await memory.locator('#play').press('Enter');
+  await memory.waitForFunction(() => document.querySelector('.card-btn') && document.getElementById('next-menu').hidden);
+  assert.equal(await memory.evaluate(() => window.__memoryLinks), warmLinks, 'the first deal reuses the linked card program');
+  await memory.close();
+  console.log('prod play: Memory prepares its output device under the cover and plays its music on tap');
+  await checkLanePause(browser, `${server.resolvedUrls.local[0]}jocs/lane/?mute`);
 } finally { await server?.close(); await browser.close(); rmSync(outDir, { recursive: true, force: true }); }

@@ -233,10 +233,20 @@ autoplay), which orchestrate `hud/`, `scene/` and `ui/`.
   steps sheet warmed under the menu), `style.css`, `locales/`.
 - `src/jocs/install.js` (a game page's install button) and `src/jocs/main-sheets.js` (`mountMainSheets`: mulassa.cat's
   own sheets on a game page, the ones it names in `<!-- mulassa-sheets: … -->`).
+- `src/jocs/ranking/` — a game's public board, shared by Pop and Lane: `ui.js` (the end's line, the home's Top 3, the board
+  sheet, a player's card), `service.js` (its RPCs and `<game>-score`, the run kept with no name), `mock.js` (a dev server with
+  no Supabase), `board-pages.js`. `src/jocs/settings.js` is a game's ⚙ (mulassa.cat's sheets), `src/jocs/settings-chunk.js`
+  loads it. Each game binds them with its name (docs/jocs/lane-ranking.md).
+- `src/jocs/figures/` — the games' voxel Mulassa and Drac, shared by Pop and Lane: `rigs.js` (postures, rigs, the fake
+  figures' colours) and `models.js` (the voxel models); `bou.js` (`bouRig`: mulassa.cat's Bou, `figures/bou/bou.js`, on one
+  frame a game moves, with its carriers' trot; Lane's second runner, `games/lane/figures.js` `createRunners`).
+- `src/jocs/songs/` — the games' tunes as data for a live sequencer (notes, harmony, form, tempo range, phrases; Pop keeps
+  its own copy, which its server replay needs). Lane plays them: `games/lane/music.js` (the player: tempo and voices rise with
+  her speed, a level enters on a phrase) through `games/lane/band.js` (the voices); `games/lane/sound.js` `music` binds it to
+  the page (one tune a run, the ♪ switch, `?mute`). `tools/music/render_lane_run.mjs` renders a run's music to listen to.
 - `src/jocs/games/<id>/` — a mini-game, its own page and its own code (docs/jocs/README.md). `pop/` is Mulassa Pop, at
   `pop/index.html` (mulassa.cat/pop):
-  - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `rigs.js` (postures, rigs, the fake
-    figures' colours), `models.js` (the voxel models), `board-sparks.js`, `board-blast.js` (the game-over blast: its
+  - `main.js` (composition root), `rules.js` (no drawing), `board.js` (the 3D board), `board-sparks.js`, `board-blast.js` (the game-over blast: its
     waves, flings, colours and flash; `fresh.js` keeps each draw from repeating the last), `audio.js` + `sequencer.js` +
     `melody.js`, `autoplay.js` (dev `?autoplay`), `locales/`; its models review page is `tools/dev/pop-models.html`.
   - Outside `src/jocs/` and Plassa it still imports mulassa.cat's modules, a transitional exception until they move into
@@ -289,6 +299,11 @@ Nothing in it may be imported statically unless it is tiny: the published game d
 
 ## Generated files and generators
 
+- `src/brand/` (`logo.js`, `mulassa.svg`, `m.svg`, `mulassa-<game>.svg`) — **generated** by `tools/brand/logo.py` (never hand-edit): the
+  MULASSA logo from Baloo's own outlines; it also rewrites the logo in `index.html`, `jocs/index.html`, `pop/index.html`, the apps'
+  launcher logo (iOS `mulassa_logo.imageset`, Android `drawable/mulassa_logo.xml`) and the README header. Then
+  `tools/brand/icons.py` writes every app icon (iOS, Android, `public/jocs-icon-*.png`) and `tools/social/og/build.py` the
+  link previews. `tests/ui/title-lettering.mjs` fails when a copy is stale.
 - `src/song-mulassa.json` — **generated** (never hand-edit): bpm, beats, sections, finale, end, notes
   `[t, don|ka, level, big, holdEnd]` (`holdEnd`: a time, 0, or one per level), hashed audio URLs.
 - `src/song-bou.json` — **generated** by `node tools/music/build_bou_chart.mjs` from the approved package in

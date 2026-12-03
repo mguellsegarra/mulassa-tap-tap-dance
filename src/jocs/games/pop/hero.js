@@ -3,8 +3,8 @@
 // it sits over the home's blur, which would blur the board's canvas; main.js draws it only while the home shows.
 // The end sheet borrows it (solo): the one that ended the run, alone and alive, where the sheet shows it (results.js).
 import * as THREE from 'three';
-import { mulaRig, dracRig, poseMula, poseDrac, MULA_POSES, MULA_SCALE, MULA_YAW, DRAC_K, bake, redScales, greenVelvet } from './rigs.js';
-import { buildPopPetard } from './models.js';
+import { mulaRig, dracRig, poseMula, poseDrac, MULA_POSES, MULA_SCALE, MULA_YAW, DRAC_K, bake, redScales, greenVelvet } from '../../figures/rigs.js';
+import { buildPopPetard } from '../../figures/models.js';
 import { createSparks } from './board-sparks.js';
 import { waitForWarmup, linkPrograms } from '#plassa/boot.js';
 import { rendererOrCard } from '#plassa/gpu-guard.js';

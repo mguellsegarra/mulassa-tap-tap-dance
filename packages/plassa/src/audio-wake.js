@@ -28,7 +28,7 @@ export function createAudioRecovery({ context, epoch, hearing, hush, wake, focus
   function confirm() {
     const from = context().currentTime;
     setTimeout(() => {
-      if (!pending) return;
+      if (!pending || !hearing()) return; // the tap silenced the page (music off, «Surt»): nothing should sound, as checkBack
       if (running() && context().currentTime - from >= moved) { waiting = false; pending = null; return; }
       report(pending, { audioState: context().state });
       pending = null;

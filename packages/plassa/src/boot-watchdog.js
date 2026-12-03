@@ -2,7 +2,7 @@
    (<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js">), before the module: a classic script, so it runs even when
    the module fails to load. main.js marks <html class="ready"> once the home is whole. A module that fails to load, an error
    before then, or 30 s on screen without it turns the boot screen (#boot, its art #boot-art) into the error card, in
-   __gameBootWords once the game's catalogue is in (Catalan before). __gameFail shows the same card later (a GPU gone for good). */
+   __gameBootWords from the inline boot language selection. __gameFail shows the same card later (a GPU gone for good). */
 (function () {
   var root = document.documentElement, shown = false, seen = 0, last = Date.now();
   window.__gameFail = function (title, text, reason, cause) {

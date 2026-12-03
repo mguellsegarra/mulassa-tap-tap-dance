@@ -5,7 +5,9 @@
 // the selector) and plays `diff`; without one it only loads and taps (does this phone boot the game at all?).
 // `phases` ([{ label, seconds, css?, awake? }]) run first, on the selector: an A/B there, one injected CSS at a time.
 // Packaged and sent by farm-run.mjs. Docs: docs/agents/device-profiling.md («A rented phone»).
+// Mini-game flows (`game: 'memory' | 'lane'`) delegate to farm-jocs.mjs on the same Appium WebDriver session.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { runJocsFlow } from './farm-jocs.mjs';
 
 // In the page. PROBE: every frame's gap; in a song, per second of song (frames, frames over 25 and 50 ms, the worst) and
 // the long ones with their song time; out of one, the frames over 50 ms with the page's ms (`mark`: when
@@ -31,7 +33,8 @@ export const COUNT = 'return [performance.now(), window.__farm.n, document.body.
 const DONE = 'const anims = {}; for (const a of document.getAnimations?.() ?? []) { const e = a.effect?.target, k = (a.animationName ?? "transition") + " " + (e ? e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + [...e.classList].join(".") + (a.effect.pseudoElement ?? "") : "?"); if (a.playState === "running") anims[k] = (anims[k] ?? 0) + 1; } return { ...window.__farm, anims, loaded: performance.getEntriesByType("resource").filter(r => /textures\\//.test(r.name)).map(r => [r.name.split("/").pop(), Math.round(r.responseEnd)]), ua: navigator.userAgent, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, booted: window.__mulassaBooted ?? null };';
 
 async function main() {
-  const plan = JSON.parse(readFileSync(new URL('./farm-plan.json', import.meta.url), 'utf8')), out = `${process.env.DEVICEFARM_LOG_DIR ?? '.'}/mulassa-perf.json`;
+  const plan = JSON.parse(readFileSync(new URL('./farm-plan.json', import.meta.url), 'utf8'));
+  const logDir = process.env.DEVICEFARM_LOG_DIR ?? '.', out = `${logDir}/mulassa-perf.json`;
   const base = `http://127.0.0.1:4723${process.env.APPIUM_BASE_PATH ?? ''}`, sleep = ms => new Promise(r => setTimeout(r, ms));
   const wd = async (method, path, body) => {
     const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), j = await r.json();
@@ -47,10 +50,38 @@ async function main() {
   // (no second try: a phone whose inspector is not there after 30 s was not there after 60 either, and the minutes are metered)
   const { sessionId } = await open().catch(e => { result.stopped = e.message; save(); throw e; });
   const S = `/session/${sessionId}`, js = (script, args = []) => wd('POST', `${S}/execute/sync`, { script, args });
+  const clickSel = async sel => {
+    const el = await wd('POST', `${S}/element`, { using: 'css selector', value: sel });
+    await wd('POST', `${S}/element/${Object.values(el)[0]}/click`, {});
+  };
+  const tapPoint = async (x, y) => {
+    try {
+      await wd('POST', `${S}/actions`, {
+        actions: [{ type: 'pointer', id: 'finger1', parameters: { pointerType: 'touch' },
+          actions: [{ type: 'pointerMove', duration: 0, x, y }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 50 }, { type: 'pointerUp', button: 0 }] }],
+      });
+    } catch {
+      await js('const [x, y] = arguments, c = document.getElementById("game"); if (c) { const o = { clientX: x, clientY: y, bubbles: true, pointerId: 1, pointerType: "touch" }; c.dispatchEvent(new PointerEvent("pointerdown", o)); c.dispatchEvent(new PointerEvent("pointerup", o)); }', [x, y]);
+    }
+  };
+  const background = async seconds => {
+    await wd('POST', `${S}/appium/device/background_app`, { seconds });
+    return { mode: 'appium:background_app' };
+  };
+  const makeScreenshot = label => async step => {
+    try {
+      const b64 = await wd('GET', `${S}/screenshot`);
+      if (typeof b64 === 'string' && b64.length) writeFileSync(`${logDir}/${label}-${step}.png`, Buffer.from(b64, 'base64'));
+    } catch { /* non-fatal: video still records the whole run */ }
+  };
   try {
     for (const flow of plan.flows) {
       const run = { ...flow, samples: [], notes: [] }; result.flows.push(run);
       try {
+        if (flow.game) {
+          await runJocsFlow({ flow, run, nav: url => wd('POST', `${S}/url`, { url }), js, clickSel, tapPoint, background, screenshot: makeScreenshot(flow.label), sleep, save });
+          continue;
+        }
         await wd('POST', `${S}/url`, { url: flow.url });
         let up = false;
         for (let i = 0; i < 60 && !(up = await js('return !!window.__dbg && (document.getElementById("loader")?.hidden ?? true)')); i++) await sleep(1000);

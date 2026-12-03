@@ -1,20 +1,17 @@
 /* Mulassa Games (jocs/index.html, main.js, carousel.js): the whole screen, the chosen game in the hero, the row of cards under it. */
 :root { --page-edge: #120b07; --page-bg: #120b07; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#games-menu { --row: min(33dvh, 66vw); --card-w: calc(var(--row) * .8); --bottom: var(--sab); /* the row's foot clears the home indicator */ position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #120b07; outline: 0; }
+#games-menu { --logo: clamp(200px, 27vw, 380px); --row: min(33dvh, 66vw); --card-w: calc(var(--row) * .8); --bottom: var(--sab); /* the row's foot clears the home indicator */ position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; background: #120b07; outline: 0; }
 /* shown whole, once its words and the chosen game are in (main.js): the hero's text jumped into place under the fade */
 html:not(.ready) #games-menu { visibility: hidden; }
 html.ready #games-menu { animation: games-in .6s ease-in-out both; }
 @keyframes games-in { from { opacity: 0; } }
 #games-title { position: absolute; z-index: 3; top: calc(12px + var(--sat, 0px)); left: max(24px, 6vw); margin: 0; display: grid; justify-items: center; pointer-events: none; }
-#games-title .games-logo { display: block; width: clamp(150px, 20vw, 280px); height: auto; overflow: visible; /* the outline's edge */ }
-#games-title .games-word { margin-top: -.15em; font: 800 clamp(18px, 2.6vw, 34px)/1 'Baloo 2', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #f5c518; -webkit-text-stroke: .2em #2a1a10; paint-order: stroke fill; }
-/* GAMES pops letter by letter now and then, as TAP TAP DANCE pops on the title's beat (hud/title.js); after «Juga»'s hop */
-#games-title .games-word i { display: inline-block; font-style: normal; animation: games-pop 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .07s); }
+#games-title .games-logo { display: block; width: var(--logo); height: auto; overflow: visible; /* the outline's edge */ }
 
-/* mulassa.cat's speaker (base.css .round-btn) on the logo's margins, at the other side */
+/* mulassa.cat's speaker (base.css .round-btn) on the logo's margins, at the other side, centred on the logo's height (its viewBox: 80 / 308.6 of its width) */
 /* «Instal·la l'app» (only where this page can install, main.js) then the speaker, one row on the logo's margins */
-#games-corner { position: absolute; z-index: 3; top: calc(12px + var(--sat, 0px)); right: max(24px, 6vw); display: flex; gap: 8px; }
+#games-corner { position: absolute; z-index: 3; top: calc(12px + var(--sat, 0px) + (var(--logo) * .2592 - var(--round-size, 44px)) / 2); right: max(24px, 6vw); display: flex; gap: 8px; }
 #games-music[data-state="off"] .on, #games-music[data-state="on"] .off { display: none; }
 #games-corner svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* a line icon, as mulassa.cat draws its buttons' */
 
@@ -24,6 +21,11 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
 @keyframes games-art-drift { from { translate: 0 0; scale: 1; } to { translate: 1.5% 1%; scale: 1.08; } }
 /* slow drift so the blurred backdrop feels alive */
 @keyframes games-drift { from { translate: -4% -3%; scale: 1.12; } to { translate: 4% 3%; scale: 1.3; } }
+#games-hero-media { position: absolute; inset: 0; }
+#games-hero-media .incoming, #games-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#games-hero-video { opacity: 0; }
+#games-hero-video.on { opacity: 1; }
+#games-hero-media.playing > img:not(.incoming) { visibility: hidden; }
 #games-hero-art { position: absolute; }
 #games-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #120b07cc, #0000 60%), linear-gradient(#0000 70%, #120b07); pointer-events: none; }
 #games-hero-text { position: absolute; z-index: 1; left: max(24px, 6vw); right: 24px; bottom: 28px; display: grid; justify-items: start; gap: 8px; max-width: min(46vw, 760px); }
@@ -64,27 +66,25 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
 /* each game's own colour, the same as the second word of its logo; the new ones are provisional */
 /* a card's and, by the same attribute, the hero's (carousel.js): never copied by script, which read it before this file had
    arrived on a first visit in Safari (a white name, «Juga» without its shadow) */
-[data-game="tap"] { --game: #ffd23f; } [data-game="pop"] { --game: #ff7ac6; } [data-game="aviat-1"] { --game: #6ec8ff; } [data-game="aviat-2"] { --game: #8be04e; } [data-game="aviat-3"] { --game: #ff7a1a; } /* the next games' own colours: Memory, Crush, Drop */
+[data-game="tap"] { --game: #ffd23f; } [data-game="pop"] { --game: #ff7ac6; } [data-game="memory"] { --game: #5ee0a8; } [data-game="lane"] { --game: #ff8a3d; } [data-game="aviat-2"] { --game: #8be04e; } /* the next game's own colour: Crush */
 #games-hero.soon .game-play { visibility: hidden; }
 #games-grid .game-card[data-soon] .por img { object-position: top; } /* its «?» floats at the top of the picture */
 
 /* a phone's hero is narrow: the picture becomes its background, the text stands on it */
 @media not all and (min-width: 701px) { /* what carousel.js's `wide` is not: no width falls between the two */
   #games-hero-art { display: none; }
-  #games-hero-back { filter: saturate(1.1) brightness(.7); }
-  #games-hero.clip #games-hero-back { animation: none; } /* the clip's first frame, still, right under the clip */
-  #games-hero-video { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.1) brightness(.7); opacity: 0; } /* gone at once on a change of game, never shown empty */
-  #games-hero-video.on { opacity: 1; transition: opacity .3s ease; }
-  #games-hero-text { max-width: none; }
+  #games-hero-media { filter: saturate(1.1) brightness(.7); }
+  #games-hero-media.clip #games-hero-back { animation: none; }
+  #games-menu:has(#games-install:not([hidden])) { --logo: min(clamp(200px, 27vw, 380px), 100vw - 2 * max(24px, 6vw) - 2 * var(--round-size, 44px) - 16px); }
+  #games-hero-text { max-width: none; grid-template-columns: minmax(0, 1fr); }
+  #games-hero-name { max-inline-size: 100%; hyphens: auto; overflow-wrap: anywhere; }
 }
-@media (prefers-reduced-motion: reduce) { #games-grid .game-card { transition: none; } }
 
 /* a big screen: one grid of margins for the logo, the speaker, the hero's two columns and the row; every card shows at once */
 @media (min-width: 701px) {
-  #games-menu { --m: max(32px, 5vw); --gap: 16px; --top: 128px; --logo: clamp(240px, 21vw, 570px); --bottom: max(16px, var(--sab)); }
+  #games-menu { --m: max(32px, 5vw); --gap: 16px; --top: 128px; --logo: clamp(320px, 28vw, 760px); --bottom: max(16px, var(--sab)); }
   #games-menu #games-title { top: clamp(28px, 7dvh, 72px); left: var(--m); }
-  #games-menu #games-title .games-logo { width: var(--logo); }
-  #games-menu #games-corner { top: clamp(28px, 7dvh, 72px); right: var(--m); --round-size: clamp(56px, 2.9vw, 84px); } /* grows with the logo on a large display */
+  #games-menu #games-corner { top: calc(clamp(28px, 7dvh, 72px) + (var(--logo) * .2592 - var(--round-size)) / 2); right: var(--m); --round-size: clamp(56px, 2.9vw, 84px); } /* grows with the logo on a large display */
   /* the row ends on the same margins as everything else: five cards share its width, the ring has room above and below */
   #games-menu #games-grid { padding: 0 var(--m); gap: var(--gap); scroll-snap-type: x mandatory; scroll-padding-inline: var(--m); }
   #games-menu #games-grid .game-card { --card-w: max(140px, (100vw - 2 * var(--m) - 4 * var(--gap)) / 5); width: var(--card-w); height: calc(var(--row) - 24px); transform: none; scroll-snap-align: start; }
@@ -103,20 +103,20 @@ html.ready #games-menu { animation: games-in .6s ease-in-out both; }
   #games-menu { --play-w: clamp(170px, 14vw, 360px); }
   #games-menu .game-play { min-width: var(--play-w); height: clamp(60px, 5vw, 126px); margin: 0 0 6px; padding: 0 1.45em 0 1.15em; gap: .45em; border-radius: 63px; font-size: clamp(24px, 2.1vw, 54px); box-shadow: 0 6px 0 color-mix(in srgb, var(--game) 55%, #120b07); }
 
-  /* no blurred copy of the picture: a plain wash of the game's colour, so the eye rests on the sharp picture */
+  /* no blurred copy of the picture: a gentle wash of the game's colour, so the eye rests on the sharp picture */
   #games-menu #games-hero-back { display: none; }
-  #games-menu #games-hero { background: radial-gradient(120% 140% at 85% 30%, color-mix(in srgb, var(--game) 22%, #120b07), #120b07 70%); }
+  #games-menu #games-hero { background: radial-gradient(110% 130% at 85% 30%, color-mix(in srgb, var(--game) 8%, #120b07), #120b07 65%); }
   /* the picture stands at the right at the hero's full height, no frame: it melts into the backdrop on its left and at the bottom */
-  #games-menu #games-hero-art { top: 0; right: 0; height: 100%; width: auto; max-width: 100%; object-fit: cover;
+  #games-menu #games-hero-media { left: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 8 / 3;
     -webkit-mask-image: linear-gradient(90deg, #0000, #000 40%), linear-gradient(#000 75%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #0000, #000 40%), linear-gradient(#000 75%, #0000); mask-composite: intersect; }
-  #games-menu #games-hero-video { display: block; position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: 100%; aspect-ratio: 8 / 3; object-fit: cover; opacity: 0;
-    -webkit-mask-image: linear-gradient(90deg, #0000, #000 40%), linear-gradient(#000 75%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #0000, #000 40%), linear-gradient(#000 75%, #0000); mask-composite: intersect; }
-  #games-menu #games-hero-video.on { opacity: 1; transition: opacity .3s ease; }
-  /* the still drifts; under a clip it is the clip's first frame and stands still (both fade out on the left with the same mask) */
-  #games-menu #games-hero-art { transform-origin: right center; animation: games-art-drift 12s ease-in-out infinite alternate; }
-  #games-menu #games-hero.clip #games-hero-art { animation: none; }
-  /* gone once the clip has faded in over it: through the clip's faded left side it stood behind as a ghost of the first frame */
-  #games-menu #games-hero.playing #games-hero-art { opacity: 0; transition: opacity 0s .3s; }
+  #games-menu #games-hero-art { inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: right center; animation: games-art-drift 12s ease-in-out infinite alternate; }
+  #games-menu #games-hero-media.clip #games-hero-art { animation: none; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #games-grid .game-card { transition: none; }
+  #games-menu #games-hero-back, #games-menu #games-hero-art { animation: none; }
 }
 
 /* «Juga» answers at once (main.js open): the page fades to its own background while the game's page loads; no second tap */

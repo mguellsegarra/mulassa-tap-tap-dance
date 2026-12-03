@@ -2,15 +2,17 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { UNRELEASED_IDS } from '../../src/figures/index.js';
+import { LEVELS } from '../../src/jocs/games/memory/figures.js';
 
 const OMIT = new Set(['music/mulassa-taiko.wav', 'music/mulassa-taiko.mid', 'music/drac-taiko.mid', '.DS_Store']);
 // A root 404 disables Pages' SPA fallback: unknown URLs must not serve the game with HTTP 200.
 const REQUIRED = ['index.html', '404.html', '_headers', 'favicon.ico', 'favicon.svg', 'favicon-32.png',
-  'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', // index.html's, jocs/'s and pop/'s og:image / twitter:image (tools/social/og/build.py)
-  'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', // their square twins, in each page's JSON-LD image (Google's thumbnail)
+  'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'og.jpg', 'og-jocs.jpg', 'og-pop.jpg', 'og-lane.jpg', 'og-memory.jpg', // index.html's, jocs/'s, pop/'s, jocs/lane/'s and jocs/memory/'s og:image / twitter:image (tools/social/og/build.py)
+  'og-1x1.jpg', 'og-jocs-1x1.jpg', 'og-pop-1x1.jpg', 'og-lane-1x1.jpg', 'og-memory-1x1.jpg', // their square twins, in each page's JSON-LD image (Google's thumbnail)
   'share/mulassa-valls.jpg', 'share/drac-valls.jpg', // the share card's fixed photos (share-card.js loadPhoto)
   'sfx/applause.mp3', // the crowd's applause (platform/audio.js loadApplause; tools/music/build_applause.mjs)
-  'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png']; // Mulassa Pop and Mulassa Games installed as their own apps
+  'pop.webmanifest', 'pop-icon-180.png', 'pop-icon-512.png', 'jocs.webmanifest', 'jocs-icon-180.png', 'jocs-icon-512.png', 'lane.webmanifest', 'lane-icon-180.png', 'lane-icon-512.png',
+  'memory.webmanifest', 'memory-icon-180.png', 'memory-icon-512.png'];
 
 // Reject unexpected public files rather than accidentally publishing sources or server code.
 export async function preparePages(directory, song) {
@@ -34,7 +36,10 @@ export async function preparePages(directory, song) {
     }
     return url.split('?')[0];
   });
-  const required = [...REQUIRED, ...audio];
+  const memoryCards = files.includes('jocs/memory/index.html')
+    ? ['jocs/memory/cards/back.svg', 'jocs/memory/cards/table.jpg', ...new Set(LEVELS.flatMap(l => l.figures.map(f => `jocs/memory/cards/${f.id}.jpg`)))]
+    : [];
+  const required = [...REQUIRED, ...audio, ...memoryCards];
   for (const name of required) {
     if (!files.includes(name)) throw new Error(`Missing deployment file: ${name}`);
   }

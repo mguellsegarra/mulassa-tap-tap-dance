@@ -6,13 +6,13 @@ Data: 2026-11-03. Llegiu aquest document i [README.md](README.md) per reprendre 
 
 Conservar i reutilitzar el muntatge de tres stories de les novetats d'insígnies i cors. L'eina es prepara a **`release/1.3.0`**, tota dins de `tools/social/instagram/`; el test és `tools/social/instagram/tests/build.mjs`. Per comprovar l'estat de commit i push, consultar Git: aquest document no substitueix l'estat actual de la branca. No s'ha publicat res a Instagram.
 
-Ubicació en aquesta màquina (`mac-studio`):
+Ubicació a la màquina de treball:
 
-- Checkout de destí: `/Volumes/development/worktrees/mulassa-tap-tap-dance/release-1.3.0`.
-- Treball original i exports finals: `/Volumes/development/artifacts/mulassa-instagram-2026-11-03/`.
+- Checkout de destí: el worktree `release-1.3.0` del repositori.
+- Treball original i exports finals: la carpeta d'artefactes local `mulassa-instagram-2026-11-03/` (fora del repositori).
 - Sortida regenerada des de l'eina: `output/instagram/1.3.0/`, dins el checkout de destí, ignorada per Git.
 
-El checkout principal `/Volumes/development/projects/mulassa-tap-tap-dance` estava a `release/1.2.7`. **No és el destí on s'ha guardat l'eina.** Les rutes absolutes d'aquest apartat són context de la sessió; el generador desat no en depèn.
+El checkout principal del repositori estava a `release/1.2.7`. **No és el destí on s'ha guardat l'eina.** Les rutes d'aquest apartat són context de la sessió; el generador desat no en depèn.
 
 Hi havia molts altres canvis en curs al worktree 1.3.0, incloent Pop, jocs, menú i documentació. No s'han incorporat a aquesta feina. Cal revisar el diff i l'índex abans de qualsevol commit. Seguiu `AGENTS.md` per a confirmacions de commit, push i publicació; no s'han autoritzat en aquest xat.
 
@@ -159,7 +159,7 @@ Són resultats datats, no una garantia de l'estat d'una futura sessió. El test 
 
 ## Evidència i scripts històrics fora de Git
 
-A `/Volumes/development/artifacts/mulassa-instagram-2026-11-03/`:
+A la carpeta d'artefactes local `mulassa-instagram-2026-11-03/` (fora del repositori):
 
 - `stories.html` i `stories-D.html`: últim muntatge interactiu; `D1.mp4`, `D2.mp4`, `D3.mp4`: exports finals; `D1.png`–`D3.png`: posters.
 - `qa-D.mjs`, `check-details.mjs`, `check-heart-spread.mjs`, `verify-exports.mjs`: scripts de mesura i evidència de la sessió. Encara tenen rutes locals; per reutilitzar-los cal adaptar les entrades, no afegir-los com a dependència de l'eina.
@@ -182,7 +182,7 @@ Els navegadors propis es van tancar i els temporals de la tasca es van netejar. 
 
 A petició de Marc, s'ha afegit `export-hq.mjs` per lliurar els tres vídeos finals sense tornar a comprimir una gravació WebM. Captura 450 PNG a instants exactes (`frame/30`), i els envia per pipe a FFmpeg: H.264 libx264, CRF 16, preset medium, yuv420p, BT.709 i faststart. El temps que triga a capturar no altera els 15 s del vídeo. Vegeu el README per a les comandes i l'obtenció temporal del binari FFmpeg amb uv/imageio-ffmpeg; no hi ha dependència nova al joc ni instal·lació global.
 
-La sortida final d'aquesta passada és `/Volumes/development/artifacts/mulassa-instagram-2026-11-03/finals/`. Aquest camí substitueix l'exportador de gravació del navegador com a opció preferida per als lliuraments finals; el camí antic queda com a alternativa.
+La sortida final d'aquesta passada és `finals/` dins la carpeta d'artefactes `mulassa-instagram-2026-11-03/`. Aquest camí substitueix l'exportador de gravació del navegador com a opció preferida per als lliuraments finals; el camí antic queda com a alternativa.
 
 Exportació HQ completada i verificada per a les tres stories: 1080×1920, 30 fps, 450 fotogrames, 15 s, H.264 i descodificació íntegra sense errors. Fotogrames dels segons 0, 3, 7 i 14,9 extrets per a revisió; revisats visualment D1 al segon 3, D2 al 7 i D3 al 3. Lliuraments: `finals/01-novetats.mp4`, `02-insignies.mp4`, `03-cors.mp4` i `mulassa-stories-instagram.zip`. Informe `finals/verified.json`. Les còpies D1–D3 del directori d’artefactes pare també s’han actualitzat a HQ.
 

@@ -197,10 +197,11 @@ const hint = setupDeviceHint({ focusIn, store, softwareGl, // the device tips, l
   account: () => (ownerKey(kv) ? (savedName(kv).verified ? 'linked' : 'guest') : 'none'), confirm: back => { profile.open('link', back); if (!profile.isOpen) back?.(); } }); // offline the profile sheet stays shut: focus back to the selector
 sheets.hint = hint;
 sheets.freeGate = setupFreeGate({ focusIn, store, onEnter: () => enterFree() }); // an upright iPhone is asked to turn before free play
-// a mini-game sends a player who has no name for its board here (Mulassa Pop: /#nom-pop, or /#nom-pop-canvi for a released
-// one): the name sheet at once, and back to the game once it closes, made or not (docs/jocs/pop-ranking.md)
-const nameFor = globalThis.location?.hash?.match(/^#nom-pop(-canvi)?$/);
-if (nameFor) { history.replaceState(null, '', '/' + location.search); profile.open(nameFor[1] ? 'rename' : 'create', () => location.replace('/pop/')); }
+// a mini-game sends a player who has no name for its board here (/#nom-pop or /#nom-lane, -canvi for a released one): the name
+// sheet at once, and back to the game once it closes, made or not (docs/jocs/pop-ranking.md)
+const NAME_BACK = { pop: '/pop/', lane: '/jocs/lane/' };
+const nameFor = globalThis.location?.hash?.match(/^#nom-(pop|lane)(-canvi)?$/);
+if (nameFor) { history.replaceState(null, '', '/' + location.search); profile.open(nameFor[2] ? 'rename' : 'create', () => location.replace(NAME_BACK[nameFor[1]])); }
 const news = setupNews({ focusIn, store, played: () => hasPlayed(store), onGames: openGames, force: Q.has('novetats'), ...(!mockBoard && { service, notices: seenNotices }) }); // seen per profile on any device (the mock: device only); ?novetats on a dev host shows it again
 sheets.news = news;
 // The greeting waits for calm: a playable figure (Mulassa, Drac) on screen and no touch or key for a while, so its sheet never

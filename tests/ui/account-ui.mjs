@@ -516,7 +516,7 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   const shown = t => ['go', 'confirm', 'ok', 'steps'].filter(x => !t.$(`inapp-hint-${x}`).hidden);
   assert.equal(browserJump(ANDROID_IG, HREF), 'intent://mulassa.cat/joc/?r=abc#Intent;scheme=https;action=android.intent.action.VIEW;end', 'Android: the default browser, the query kept, no hash to cut the intent');
   assert.equal(browserJump(IOS(18), HREF), null, 'iOS: no jump (Instagram swallowed x-safari-https://), only the menu steps');
-  assert.equal(browserJump(ANDROID_IG, 'http://192.168.1.232:5190/'), 'intent://192.168.1.232:5190/#Intent;scheme=http;action=android.intent.action.VIEW;end', 'a LAN dev server keeps http (https failed on the S10)');
+  assert.equal(browserJump(ANDROID_IG, 'http://192.168.1.20:5190/'), 'intent://192.168.1.20:5190/#Intent;scheme=http;action=android.intent.action.VIEW;end', 'a LAN dev server keeps http (https failed on the S10)');
   // no profile: the jump and the menu steps; the GPU tip waits
   const t = make({ ua: ANDROID_IG });
   assert.equal(t.hint.show(), true);

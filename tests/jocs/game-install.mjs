@@ -1,4 +1,4 @@
-// Pop and Mulassa Games install as their own apps (their own manifest, icons and start page, never mulassa.cat's), with the
+// The games install as their own apps (their own manifest, icons and start page, never mulassa.cat's), with the
 // install button by the sound one, kept off Pop's splash; and a game's t() picks plural forms by count, as the main game's tr().
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -10,7 +10,9 @@ const read = p => readFileSync(join(root, p), 'utf8');
 const pngSize = p => { const b = readFileSync(join(root, 'public', p)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
 
 const apps = [
+  { page: 'jocs/memory/index.html', manifest: 'memory.webmanifest', start: '/jocs/memory/', button: 'menu-install' },
   { page: 'pop/index.html', manifest: 'pop.webmanifest', start: '/pop/', button: 'menu-install' },
+  { page: 'jocs/lane/index.html', manifest: 'lane.webmanifest', start: '/jocs/lane/', button: 'menu-install' },
   { page: 'jocs/index.html', manifest: 'jocs.webmanifest', start: '/jocs/', button: 'games-install' },
 ];
 const ids = new Set([JSON.parse(read('public/manifest.webmanifest')).id ?? '/']);
@@ -37,6 +39,13 @@ for (const { page, manifest, start, button } of apps) {
 // the splash shows only the title, the figures and «Toca per jugar»: the install button comes in with the home
 const popCss = read('src/jocs/games/pop/style.css');
 for (const state of ['sp-home', 'sp-in']) assert(popCss.includes(`.${state} #menu-install`), `Pop's .${state} covers #menu-install`);
+// Memory and Lane wait for the same tap (tap-start.js): the corner holding their install button stays out until it
+for (const [game, corner] of [['memory', '#home .memory-tools'], ['lane', '.home-cover .corner-r']]) {
+  const boot = game === 'lane' ? 'home-boot.js' : 'main.js';
+  assert(/\b(?:waitForTap|prepareTap)\(/.test(read(`src/jocs/games/${game}/${boot}`)), `${game}: its home waits for the tap`);
+  const css = read(`src/jocs/games/${game}/style.css`);
+  for (const state of ['sp-home', 'sp-in']) assert(css.includes(`.${state} ${corner}`), `${game}'s .${state} covers ${corner} (#menu-install)`);
+}
 
 // plural forms: a child process per language, as the language is chosen once per page
 const words = lang => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `

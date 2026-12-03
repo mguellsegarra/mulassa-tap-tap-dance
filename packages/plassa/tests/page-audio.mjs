@@ -108,3 +108,76 @@ console.log('page audio: the first tap counts on a context autoplay already let 
   assert.deepEqual(reports.splice(0), ['audio-resume-failed'], 'refused inside a tap: reported');
 }
 console.log('page audio: a refused resume reported only inside a tap ok');
+
+// window blur with document.hasFocus() still true (iOS Safari Control Centre) hushes audio;
+// AudioContext 'interrupted' statechange pauses an active run immediately without waiting STALL_MS.
+{
+  const ctx4 = Object.assign(new EventTarget(), {
+    state: 'running', currentTime: 1, destination: {}, sampleRate: 48000,
+    resume() { this.state = 'running'; return Promise.resolve(); },
+    suspend() { this.state = 'suspended'; return Promise.resolve(); },
+    createBuffer: () => ({}), createBufferSource: () => ({ connect() {}, start() {} }),
+  });
+  const out4 = { gain: { value: 1, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } } };
+  let paused = 0;
+  const life4 = createPageAudio(ctx4, out4, { hearing: () => true, stall: () => (++paused, true) });
+  life4.gesture();
+  focused = true;
+  document.hidden = false;
+  win.dispatchEvent(new Event('blur'));
+  assert.equal(out4.gain.value, 0, 'window blur fades out even when hasFocus() is still true');
+  fire();
+  assert.equal(ctx4.state, 'suspended', 'window blur suspends the context');
+  ctx4.state = 'running';
+  ctx4.state = 'interrupted';
+  ctx4.dispatchEvent(new Event('statechange'));
+  assert.equal(paused, 1, 'interrupted AudioContext pauses a run immediately');
+}
+console.log('page audio: window blur with hasFocus() and iOS interrupted statechange ok');
+
+// iOS, a run left by a window blur with hasFocus() still true: the run pauses and the sound fades; the session's interruption
+// ends on its own and brings the context back `running` (the 80 ms suspend did not stick), its gain still at 0. «Continua»'s
+// tap must bring the sound back: the game is running again before wake() (a paused run is not hearing(): silent on iOS),
+// and any later tap on a running, hushed context restores the gain too.
+for (const stuck of [false, true]) {
+  const ctx5 = Object.assign(new EventTarget(), {
+    state: 'running', currentTime: 1, destination: {}, sampleRate: 48000, resumed: 0,
+    resume() { this.resumed++; this.inTap = navigator.userActivation.isActive; this.state = 'running'; return Promise.resolve(); },
+    suspend() { if (stuck || this.state !== 'interrupted') this.state = 'suspended'; return Promise.resolve(); },
+    createBuffer: () => ({}), createBufferSource: () => ({ connect() {}, start() {} }),
+  });
+  const out5 = { gain: { value: 1, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } } };
+  let mode = 'run';
+  const life5 = createPageAudio(ctx5, out5, { hearing: () => mode === 'run', stall: () => mode === 'run' && (mode = 'paused', true) });
+  life5.gesture();
+  focused = true; document.hidden = false;
+  win.dispatchEvent(new Event('blur'));
+  mode = 'paused'; // page-leave.js's pause
+  ctx5.state = 'interrupted'; ctx5.dispatchEvent(new Event('statechange'));
+  fire();
+  assert.equal(out5.gain.value, 0, 'leaving hushes');
+  if (!stuck) ctx5.state = 'running'; // iOS ends the interruption on its own
+  life5.gesture(); // Continua's touchend, still paused: nothing should sound yet
+  mode = 'run'; life5.wake(); // Continua's click (Lane's resume): running first, then wake inside the tap
+  assert.deepEqual([ctx5.state, out5.gain.value], ['running', 1], `Continua brings the sound back (${stuck ? 'suspended' : 'running'} context)`);
+  if (stuck) assert.deepEqual([ctx5.resumed, ctx5.inTap], [1, true], 'a suspended context is resumed inside Continua\'s tap');
+  win.dispatchEvent(new Event('blur')); mode = 'paused'; fire();
+  ctx5.state = 'running'; mode = 'run';
+  life5.gesture(); // a tap on a running, hushed context (a game that resumed without wake())
+  assert.equal(out5.gain.value, 1, 'a tap restores the gain of a context iOS brought back running');
+}
+console.log('page audio: Continua after a blur, an interruption and a hush brings the sound back ok');
+
+// back with the sound stopped, and the tap that should wake it is «Surt» with the music off: the page went silent, so the
+// sound not coming back is no fault (audio-wake.js's confirm, as checkBack)
+{
+  const ctx6 = { ...ctx, state: 'running', currentTime: 1, resume() { return Promise.resolve(); } }; // refused without a tap
+  let on6 = true;
+  const life6 = createPageAudio(ctx6, out, { hearing: () => on6 });
+  life6.gesture();
+  document.hidden = true; document.dispatchEvent(new Event('visibilitychange')); fire();
+  document.hidden = false; document.dispatchEvent(new Event('visibilitychange')); await flush(); fire();
+  on6 = false; life6.gesture(); fire();
+  assert.deepEqual(reports, [], 'a tap that leaves the page silent reports no lost sound');
+}
+console.log('page audio: a silent page reports no audio-not-back ok');

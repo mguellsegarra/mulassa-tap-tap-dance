@@ -1,9 +1,13 @@
 {
   "title": "Mulassa Games",
-  "pop": "Mulassa Pop",
+  "pop": "Pop",
   "play": "Joga",
   "popDesc": "Apanha a Mulassa. Evita os Dracs.",
+  "memory": "Memory",
+  "memoryDesc": "Forma pares com as figuras do cortejo.",
   "tapDesc": "Dança com as figuras ao ritmo da música.",
+  "lane": "Lane",
+  "laneDesc": "Corre para Valls sem chocar.",
   "soon": "Surpresa",
   "soonDesc": "Um novo jogo está a caminho.",
   "new": "Novo!",
@@ -13,7 +17,7 @@
   "rotate.tablet": "Roda o tablet",
   "rotate.phoneSub": "Na vertical para jogar",
   "rotate.tabletSub": "Na horizontal para jogar",
-  "fail.title": "Ups! Não foi possível carregar",
+  "fail.title": "Não foi possível carregar",
   "fail.text": "Atualiza a página para tentar outra vez.",
   "fail.retry": "Tentar outra vez"
 }

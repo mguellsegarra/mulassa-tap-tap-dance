@@ -1,9 +1,13 @@
 {
   "title": "Mulassa Games",
-  "pop": "Mulassa Pop",
+  "pop": "Pop",
   "play": "Jòga",
   "popDesc": "Atrapa era Mulassa. Evita es Dracs.",
+  "memory": "Memory",
+  "memoryDesc": "Tròba es parelhs deth seguici.",
   "tapDesc": "Bala damb es figures ath ritme dera musica.",
+  "lane": "Lane",
+  "laneDesc": "Cor entà Valls sense trucar.",
   "soon": "Sorpresa",
   "soonDesc": "Un jòc nau ei en camin.",
   "new": "Nau!",
@@ -13,7 +17,7 @@
   "rotate.tablet": "Vira era tauleta",
   "rotate.phoneSub": "En vertical entà jogar",
   "rotate.tabletSub": "En orizontau entà jogar",
-  "fail.title": "Uep! Non s’a pogut cargar",
+  "fail.title": "Non s’a pogut cargar",
   "fail.text": "Actualiza era pagina tà tornar-ac a provar.",
   "fail.retry": "Torna-ac a provar"
 }

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import musicEditor from './tools/music/music-editor/vite-plugin.mjs';
 import bestiariMedia from './tools/bestiari/media-plugin.mjs';
@@ -32,16 +32,27 @@ const pages = ['index.html', 'pop/index.html', 'jocs/index.html', ...readdirSync
 // Its boot screen's running Mulassa is painted before any script: one copy for every game (packages/plassa/src/mula-load.html).
 const WATCHDOG = '<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>';
 // and its first funny line, before the first paint (packages/plassa/src/boot-first-line.js), from every language's boot catalogue
-const bootLinesTable = () => JSON.stringify({ aliases: bootAliases(), lines: Object.fromEntries(readdirSync('src/i18n/locales').filter(code => existsSync(`src/i18n/locales/${code}/boot.json`))
-  .map(code => [code, Object.entries(JSON.parse(readFileSync(`src/i18n/locales/${code}/boot.json`, 'utf8'))).filter(([k]) => k.startsWith('boot.joke.')).map(([, v]) => v)])) });
+function bootLinesTable(withLines) {
+  const aliases = bootAliases(), lines = {}, recovery = {};
+  for (const code of new Set(Object.values(aliases))) {
+    const words = JSON.parse(readFileSync(`src/jocs/menu/locales/${code}.json`, 'utf8'));
+    recovery[code] = { title: words['fail.title'], text: words['fail.text'], retry: words['fail.retry'] };
+    if (withLines) {
+      const boot = JSON.parse(readFileSync(`src/i18n/locales/${code}/boot.json`, 'utf8'));
+      lines[code] = Object.entries(boot).filter(([key]) => key.startsWith('boot.joke.')).map(([, line]) => line);
+    }
+  }
+  return JSON.stringify({ aliases, lines, recovery });
+}
 // mulassa.cat's own sheets (Configuració, Perfil, Bústia, Privadesa…), one copy in index.html: a game page names them in
 // <!-- mulassa-sheets: id … --> and gets those <dialog>s as they are, in a <template> (no DOM on the boot); their code is
 // mulassa.cat's, loaded by the game, which puts them in the page
 const mainSheet = id => readFileSync('index.html', 'utf8').match(new RegExp(`<dialog id="${id}"[\\s\\S]*?</dialog>`))?.[0] ?? (() => { throw new Error(`index.html has no <dialog id="${id}">`); })();
 const jocsPage = { name: 'jocs-page', transformIndexHtml: { order: 'pre', handler: html => html
   .replace(/<!-- mulassa-sheets: ([\w\s-]+?) -->/, (_, ids) => `<template id="mulassa-sheets">${ids.split(/\s+/).map(mainSheet).join('\n')}</template>`)
-  .replace('<!-- boot-first-line -->', () => `<script id="boot-first-line">${readFileSync('packages/plassa/src/boot-first-line.js', 'utf8').replace('__BOOT_LINES__', bootLinesTable)}</script>`)
+  .replace('<!-- boot-first-line -->', () => `<script id="boot-first-line">${readFileSync('packages/plassa/src/boot-first-line.js', 'utf8').replace('__BOOT_LINES__', () => bootLinesTable(html.includes('id="boot-line"')))}</script>`)
   .replace(WATCHDOG, () => `<script id="boot-watchdog">${readFileSync('packages/plassa/src/boot-watchdog.js', 'utf8')}</script>`)
-  .replace('<!-- mula-load -->', () => readFileSync('packages/plassa/src/mula-load.html', 'utf8').trim()) } };
+  .replace('<!-- mula-load -->', () => readFileSync('packages/plassa/src/mula-load.html', 'utf8').trim())
+  .replaceAll(/<!-- (music-icon|dice-icon) -->/g, (_, icon) => readFileSync(`packages/plassa/src/${icon}.html`, 'utf8').trim()) } }; // every game's ♫ button, one copy
 // Keep playtests intact until a manual reload; file watching still invalidates cached modules.
 export default defineConfig({ define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build), __QA_BUILD__: JSON.stringify(qa) }, build: { rollupOptions: { input: pages } }, server: { https, hmr: false }, plugins: [jocsPage, musicEditor(), bestiariMedia(), bouTimeline(), unreleasedFigure(UNRELEASED_IDS), buildStamp] }); // dev-only backends; buildStamp: the build's /version.json

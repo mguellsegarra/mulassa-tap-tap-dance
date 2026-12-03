@@ -102,13 +102,15 @@ assert.ok(html.indexOf('id="boot-line"') < html.indexOf('<!-- boot-first-line --
   'the first line is written right after its element, before the module');
 {
   const first = readFileSync(new URL('../../packages/plassa/src/boot-first-line.js', import.meta.url), 'utf8');
-  const T = { aliases: { ca: 'ca', en: 'en', 'en-gb': 'en' }, lines: { ca: ['a', 'b', 'c'], en: ['x', 'y'] } };
+  const T = { aliases: { ca: 'ca', en: 'en', 'en-gb': 'en' }, lines: { ca: ['a', 'b', 'c'], en: ['x', 'y'] }, recovery: { ca: { retry: 'Torna-hi' }, en: { retry: 'Retry' } } };
   const line = (search, store) => {
-    const el = { textContent: '' };
+    const el = { textContent: '' }, root = {}, window = {};
     vm.runInNewContext(first.replace('__BOOT_LINES__', JSON.stringify(T)), {
-      URLSearchParams, JSON, Math, String, location: { search }, document: { getElementById: () => el },
+      URLSearchParams, JSON, Math, String, location: { search }, window, document: { documentElement: root, getElementById: () => el },
       localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
     });
+    assert.ok(T.lines[root.lang].includes(el.textContent), 'first paint already declares the language of the line');
+    assert.equal(window.__gameBootWords.retry, T.recovery[root.lang].retry, 'retry works in the same language before modules load');
     return el.textContent;
   };
   assert.ok(T.lines.en.includes(line('?lang=en_GB', {})), '?lang= picks the language, by locale.js aliases');

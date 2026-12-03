@@ -21,7 +21,29 @@ function selectors(css) {
   }
   return out;
 }
-const base = new Set([...selectors(read('packages/plassa/src/base.css')), ...selectors(read('packages/plassa/src/game.css'))]);
+// A pulsing play button can fill its column. Its animation must never enlarge it.
+const baseCss = read('packages/plassa/src/base.css');
+const invite = baseCss.match(/@keyframes\s+btn-invite\s*\{((?:[^{}]|\{[^{}]*\})*)\}/);
+assert(invite, 'the shared play button has an invitation animation');
+for (const [, value] of invite[1].matchAll(/\bscale:\s*([^;}]+)/g)) {
+  assert(value.trim().split(/\s+/).every(v => Number(v) <= 1), `btn-invite enlarges the play button: scale ${value}`);
+}
+const gameCss = read('packages/plassa/src/game.css');
+assert.match(read('packages/plassa/src/tap-start.js'), /id: 'tap-start',\s*className: '[^']*\bbtn-invite\b/);
+function checkButtonMotion(css) {
+  for (const [, selector, animation] of css.matchAll(/([^{}]+)\{[^{}]*?\banimation(?:-name)?:\s*([^;}]+)/g)) {
+    if (!selector.split(',').some(s => /(?:#tap-start|\.btn(?:-[\w-]+)?|\.game-play|\bbutton)\s*$/.test(s))) continue;
+    for (const [, name, frames] of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
+      if (!animation.split(/[\s,]+/).includes(name)) continue;
+      for (const [, values] of frames.matchAll(/\bscale(?:\s*:\s*|[XY]?\()([^;})]+)/gi)) {
+        assert(values.trim().split(/[\s,]+/).every(v => Number(v) <= 1), `${name} enlarges the button`);
+      }
+    }
+  }
+}
+checkButtonMotion(baseCss + gameCss);
+assert.throws(() => checkButtonMotion('#tap-start { animation: sp-breathe 2s infinite } @keyframes sp-breathe { 50% { scale: 1.04 } }'), /sp-breathe enlarges the button/);
+const base = new Set([...selectors(baseCss), ...selectors(gameCss)]);
 base.delete(':root'); // a game's tokens
 
 for (const id of games) {
@@ -32,6 +54,12 @@ for (const id of games) {
   assert(page.includes('<script id="boot-watchdog" src="/packages/plassa/src/boot-watchdog.js"></script>'), `${pageOf(id)}: the shared boot watchdog`);
   assert(page.indexOf('id="boot-watchdog"') < page.indexOf('type="module"'), `${pageOf(id)}: the watchdog before the module`);
   assert(page.includes('<!-- mula-load -->'), `${pageOf(id)}: the boot art comes from mula-load.html`);
+
+  for (const [, body] of page.matchAll(/<button\b[^>]*\bdata-t-aria="music"[^>]*>([\s\S]*?)<\/button>/g)) {
+    assert.equal(body.trim(), '<!-- music-icon -->', `${pageOf(id)}: use the shared music icon`);
+  }
+
+  if (id === 'memory') assert.match(page, /id="home-free"[^>]*><!-- dice-icon -->/, 'Memory takes its dice from Plassa');
 
   const dir = `src/jocs/games/${id}`;
   for (const f of readdirSync(join(root, dir)).filter(f => f.endsWith('.css'))) {

@@ -52,12 +52,15 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false }) {
   function resume() { return resumeAudioContext(ctx, wakeHost); }
   function wake() { wakeAudioContext(ctx, wakeHost); }
   function gesture() {
+    // a hush (leaving, a stall) outlives a context iOS brought back running on its own after an interruption
+    if (hearing() && running()) unhush();
     if (recovery.gesture()) return;
     if (hearing() && !running()) wake();
     else if (hearing()) woke = true;
   }
   function activity(e) {
-    if (!pageActive()) {
+    // WebKit/iOS Safari can leave document.hasFocus() true during window blur; blur does not bubble.
+    if ((e?.type === 'blur' && (!e.bubbles || e.target === globalThis)) || !pageActive()) {
       epoch++;
       hush();
       // iOS, back from another tab or the URL bar: shown, but no focus until a tap
@@ -67,10 +70,15 @@ export function createPageAudio(ctx, out, { hearing, stall = () => false }) {
     } else hush(); // a hidden page may never have run hush()'s timer
   }
   document.addEventListener('visibilitychange', activity);
+  document.addEventListener('freeze', () => { epoch++; hush(); });
   addEventListener('blur', activity);
   addEventListener('focus', activity);
   addEventListener('pageshow', activity);
   addEventListener('pagehide', () => { epoch++; hush(); });
+  // iOS audio session interruption (Control Centre, call, Siri, lock): pause a run immediately instead of waiting STALL_MS.
+  ctx.addEventListener?.('statechange', () => {
+    if (ctx.state === 'interrupted' && woke && hearing()) { stallT = null; if (!stall()) stalled(); }
+  });
 
   // each frame: a clock standing still while something should sound. `stall()` returns true when the game handled it
   // (a run pauses: the pause's hush and Continua's wake inside a tap restart it); else it waits for the next tap.

@@ -1,5 +1,8 @@
 import { chromium } from '/tmp/ui-inv-pw/node_modules/playwright/index.mjs';
 import fs from 'node:fs/promises';
+// Usage: node tools/dev/pop-home/codex/inspect.mjs --url=http://<dev-host>:<port>/tools/dev/pop-home/codex/ (or POP_HOME_URL)
+const BASE=process.argv.find(a=>a.startsWith('--url='))?.slice(6)??process.env.POP_HOME_URL;
+if(!BASE){console.error('give the codex page, --url=http://<dev-host>:<port>/tools/dev/pop-home/codex/ or POP_HOME_URL');process.exit(2);}
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal']});
 try{
 const page=await browser.newPage({viewport:{width:1400,height:900}});
@@ -11,7 +14,7 @@ const name=v+'-'+w+'x'+h;imgs.push('<figure><figcaption>'+name+'</figcaption><im
 await page.setContent('<style>body{background:#11152c;color:white;font:16px sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}figure{margin:0}img{width:100%;height:370px;object-fit:contain}</style>'+imgs.join(''));
 await page.screenshot({path:'/tmp/pop-home-codex/'+v+'-overview.png',fullPage:true});
 }
-await page.goto('http://192.168.1.232:5191/tools/dev/pop-home/codex/');
+await page.goto(BASE);
 await page.locator('#phone').waitFor();
 await page.locator('#note').fill('Nota de comprovació');
 await page.reload();await page.waitForFunction(()=>document.querySelector('#note').value==='Nota de comprovació');

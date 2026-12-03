@@ -156,25 +156,25 @@ svg.badge-flame { fill: #e73449; } /* .player-badge svg.badge-flame below: the f
 html:not([lang="ca"]) .board-links { row-gap: 16px; } /* longer words wrap the two 32 px links onto two rows: each keeps its own 44 px slop (Catalan fits one row, or stacks 44 px links) */
 .board-text { margin: 0 0 10px; text-align: center; font-size: 16px; line-height: 1.35; color: #e8d8b8; text-wrap: pretty; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.board-tip { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid #f5c518; border-radius: 4px; background: #fff3d60d; color: #fff3d6; font-size: 15px; line-height: 1.35; text-wrap: pretty; } /* notes: flat, coloured strip */
+.board-tip { margin: 0 0 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--button-text, #fff3d6) 12%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--button-text, #fff3d6) 5%, transparent); color: var(--button-text, #fff3d6); font-size: 15px; line-height: 1.35; text-wrap: pretty; }
 /* the prompt (opens by itself after an eligible run): the run in one big line, the alias (or its field), Publica */
 /* the publish / alias sheet: a centred header (title, the run), then one column left-aligned to the field (label,
    field, its hint or its error, the consent note) on a 4 / 8 / 12 / 16 px rhythm, then the status and the actions */
-.publish-run { margin: 0 0 16px; text-align: center; font-size: 22px; line-height: 1.2; color: #f5c518; text-wrap: balance; }
+.publish-run { margin: 0 0 16px; text-align: center; font-size: 22px; line-height: 1.2; color: var(--accent, #f5c518); text-wrap: balance; }
 .publish-body { display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .board-label { display: block; margin: 0 0 4px; color: #e8d8b8; font-size: 14px; letter-spacing: .08em; }
 .publish-as-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 4px 0 12px; border-radius: 10px; background: #fff3d60d; }
 .publish-as-row b { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; color: #fff3d6; font-size: 18px; } /* the check centred on the name, not on its baseline */
-#publish-alias { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid #f5c51899; border-radius: 10px; background: #140c07; color: #fff3d6; font: 700 18px 'Baloo 2', system-ui, sans-serif; user-select: text; -webkit-user-select: text; touch-action: manipulation; } /* 18 px: iOS doesn't zoom; body's user-select: none must not reach the caret */
+#publish-alias { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid color-mix(in srgb, var(--accent, #f5c518) 60%, transparent); border-radius: 10px; background: var(--page-edge, #140c07); color: var(--button-text, #fff3d6); font: 700 18px 'Baloo 2', system-ui, sans-serif; user-select: text; -webkit-user-select: text; touch-action: manipulation; } /* 18 px: iOS doesn't zoom; body's user-select: none must not reach the caret */
 #publish-alias { text-align: center; } #publish-menu .board-label { display: block; text-align: center; } /* label, field and placeholder on the sheet's axis */
-#publish-alias:focus { outline: none; border-color: #f5c518; box-shadow: 0 0 0 3px #f5c51840; }
+#publish-alias:focus { outline: none; border-color: var(--accent, #f5c518); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #f5c518) 25%, transparent); }
 #publish-alias[aria-invalid="true"] { border-color: #ff8a7a; }
 #publish-alias[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px #ff8a7a40; }
 #publish-alias[readonly] { opacity: .75; }
 .publish-hint { margin: 4px 0 0; text-align: center; color: #e8d8b8b3; font-size: 14px; line-height: 1.3; text-wrap: pretty; }
 .publish-error { margin: 4px 0 0; padding-left: 8px; border-left: 3px solid #ff8a7a; color: #ffb4a8; font-size: 14px; line-height: 1.3; }
 .publish-error .btn-link { display: inline; min-height: 0; padding: 0; border: 0; font: inherit; font-weight: 700; color: inherit; text-wrap: wrap; text-decoration-color: currentColor; } /* «recupera el perfil» runs on in the sentence */ /* the field's own error, where the hint was */
-.publish-note { margin: 0; padding: 8px 12px; border: 1px solid #f5c51833; border-radius: 8px; background: #fff3d60a; text-align: center; color: #e8d8b8cc; font-size: 13px; line-height: 1.35; text-wrap: pretty; } /* consent: a flat note + Privadesa */
+.publish-note { margin: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--accent, #f5c518) 20%, transparent); border-radius: 8px; background: #fff3d60a; text-align: center; color: #e8d8b8cc; font-size: 13px; line-height: 1.35; text-wrap: pretty; } /* consent: a flat note + Privadesa */
 .publish-note .btn-link { display: inline; min-height: 0; padding: 0 2px; font-size: 13px; }
 #profile-note { padding: 0 4px; border: 0; background: none; color: #e8d8b899; font-size: 11px; } /* small print: quieter than the lead above it */
 #profile-note .btn-link { font-size: 11px; }

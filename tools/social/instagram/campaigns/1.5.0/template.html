@@ -1,0 +1,214 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory i Lane · 1.5.0</title><style>
+/* The capture timeline drives every animation and gameplay cut in seconds. */
+@font-face{font-family:Baloo;src:url({{FONT}});font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;font-family:Baloo,system-ui;color:var(--foreground,#fff);background:var(--background,#121219)}
+main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}figure{margin:0;min-width:0}figcaption{padding:10px 0 18px;font:14px/1.3 system-ui;color:var(--muted-foreground,#aaa)}
+.story{container-type:inline-size;position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:var(--radius,16px);background:#0a2a20;color:#fff;isolation:isolate}
+/* each game's colours, as its page (src/jocs/games/<id>/style.css): --boot-bg its loading screen, --tile its pattern's ink */
+.memory{--word:#5ee0a8;--boot-bg:radial-gradient(ellipse at 50% 35%,#1d644d,#042519 72%) #042519;--tile:#ffffff12}
+.lane{--word:#ff8a3d;--boot-bg:radial-gradient(ellipse 110% 42% at 50% 42%,#ff9a52,#e8681c) #e8681c;--tile:#2a140524}
+.story.lane{background:#262a33}
+/* the loading screen's background: its colour and the Mulassa-and-calçot pattern drifting (Plassa game.css #boot::before) */
+.bg{position:absolute;inset:0;z-index:-4;overflow:hidden;background:var(--boot-bg)}
+.bg::before{content:'';position:absolute;inset:-30cqw 0 0 -30cqw;background:var(--tile);-webkit-mask:{{PATTERN}} 0 0/30cqw 30cqw;mask:{{PATTERN}} 0 0/30cqw 30cqw;animation:tiles 9s linear infinite}
+@keyframes tiles{to{transform:translate(30cqw,30cqw)}}
+.story video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.shade::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000b,#0000 30%,#0000 70%,#0008)}
+.cut{position:absolute;inset:0;z-index:-3}
+/* a gameplay window with no frame, as Pop's story: the clip fades into the background at its edges */
+.window{position:absolute;left:0;right:0;overflow:hidden;z-index:-3;-webkit-mask:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+/* side: a clip whose own background differs from the story's (Memory's felt) fades at the sides too */
+.window.side{-webkit-mask:linear-gradient(transparent,#000 6%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 6%,#000 94%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
+.window video{position:absolute;inset:auto;height:auto;object-fit:fill;z-index:0}
+/* the game's own title: MULASSA with its glint (copied from the game page at build time) and its word, as Plassa's game.css */
+.title{position:absolute;left:15cqw;right:15cqw;display:grid;justify-items:center;container-type:inline-size;animation:logo .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--at,0s)}
+.logo-box{position:relative;display:block;width:100%}.logo-box>.logo{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 1cqw 1.6cqw #0008)}
+.logo-glint{--b:#0000 32.5%,#00000038 32.5% 44.5%,#0000009c 44.5% 55.5%,#00000038 55.5% 67.5%,#0000 67.5%;position:absolute;inset:0 auto 0 0;width:35.64%;overflow:hidden;pointer-events:none;opacity:0;-webkit-mask-image:linear-gradient(112deg,var(--b));mask-image:linear-gradient(112deg,var(--b));animation:logo-glint 5s infinite;animation-delay:var(--glint,-3.4s)}
+.logo-glint>svg{position:absolute;top:0;left:0;width:280.6%;height:100%;overflow:visible;animation:logo-glint-in 5s infinite;animation-delay:var(--glint,-3.4s)}
+@keyframes logo-glint{0%,84%{translate:-73.4%;opacity:0;animation-timing-function:cubic-bezier(.333,0,.667,1)}92%{opacity:1}100%{translate:253.9%;opacity:0}}
+@keyframes logo-glint-in{0%,84%{translate:26.15%;animation-timing-function:cubic-bezier(.333,0,.667,1)}100%{translate:-90.5%}}
+.word{margin-top:-1cqi;font:800 15cqi/1 Baloo,system-ui;letter-spacing:2cqi;color:var(--word);-webkit-text-stroke:2.3cqi #2a1a10;paint-order:stroke fill}
+/* in letter by letter, then the game's own pop now and then (games-pop) */
+.word i{display:inline-block;font-style:normal;animation:letter .45s cubic-bezier(.3,1.6,.5,1) both,games-pop 2.4s ease-in-out infinite;animation-delay:calc(var(--at,0s) - .2s + var(--i) * .05s),calc(var(--at,0s) + 1.2s + var(--i) * .07s)}
+@keyframes games-pop{0%,20%,100%{translate:0 0;scale:1}8%{translate:0 -.28em;scale:1.18}14%{translate:0 .04em;scale:.97}}
+@keyframes logo{from{scale:.55;opacity:0}}@keyframes letter{from{translate:0 40%;scale:.4;opacity:0}}
+/* Overlay typography */
+.ph{position:absolute;left:8cqw;right:8cqw;display:grid;gap:1.6cqw;justify-items:center;text-align:center;animation:rise .45s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--at,0s)}
+.ph>span{display:inline-block;max-width:100%;padding:1cqw 3cqw;border-radius:2.4cqw;background:#0009;font-weight:800;line-height:1.15;color:#fff3d6;text-shadow:0 .3cqw .8cqw #000}
+.ph .k{font-size:6.7cqw}.ph .h{font-size:7.8cqw}.ph .s{font-size:5.4cqw}
+/* the announcements' copy in Pop's story type (11 Nov 2026): a cream line with its last words in yellow over the logo, and a
+   big white line under the game */
+.ph.plain>span{padding:0;border-radius:0;background:none;outline:0;text-shadow:0 .4cqw 1.2cqw #0007}
+.ph.plain .k{font-size:6.7cqw;color:#fff3d6}.ph.plain .k em{font-style:normal;color:#f5c518}.ph.plain .h{font-size:7.8cqw;color:#fff}
+/* keep the bright letters readable over moving scenery */
+.lane .ph.plain>span{-webkit-text-stroke:.9cqw #2a1a10;paint-order:stroke fill}
+@keyframes rise{from{translate:0 4cqw;opacity:0}}
+.title.out{animation:logo .5s cubic-bezier(.3,1.5,.5,1) both,gone .3s ease-in forwards;animation-delay:var(--at,0s),var(--off)}.ph.out{animation:rise .45s cubic-bezier(.2,.9,.3,1) both,gone .3s ease-in forwards;animation-delay:var(--at,0s),var(--off)}@keyframes gone{to{opacity:0;translate:0 -3cqw}}
+/* mulassa.cat as Pop's story: the yellow pill under the copy */
+.pill{position:absolute;left:50%;translate:-50% 0;padding:1.6cqw 5.4cqw;border-radius:99cqw;background:#f5c518;color:#2a1a10;font:800 4.6cqw/1 Baloo,system-ui;white-space:nowrap;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--at,0s)}
+@keyframes pop{from{scale:.4;opacity:0}}
+/* a level's name from the game (locales/ca.json), as a label */
+.tag{position:absolute;left:50%;translate:-50% 0;padding:1.2cqw 4cqw;border-radius:99cqw;background:#0f3328e8;border:.5cqw solid var(--word);color:#fff3d6;font:800 5.6cqw/1 Baloo,system-ui;white-space:nowrap;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--at,0s)}
+.tag.out{animation:pop .4s ease-out both,gone .2s ease-in forwards;animation-delay:var(--at),var(--off)}
+.end{position:absolute;inset:0;animation:fade .35s ease-out both;animation-delay:var(--at)}
+@keyframes fade{from{opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .25s ease-out forwards;animation-delay:var(--at)}@keyframes flash{0%{opacity:.85}to{opacity:0}}
+/* where Marc puts the link sticker in the app: on the review page only, never in an export */
+.sticker{position:absolute;left:28cqw;right:28cqw;top:152cqw;height:12cqw;border:.4cqw dashed #fff9;border-radius:3cqw;display:grid;place-items:center;font:600 3.2cqw system-ui;color:#fffc;background:#0006}
+body.export .sticker,body.export .guides{display:none}
+.guides{display:none;position:absolute;inset:0;z-index:50;pointer-events:none}.show-guides .guides{display:block}
+.guides::before{content:'';position:absolute;top:25cqw;bottom:39cqw;left:7.4cqw;right:7.4cqw;border:.3cqw dashed #59efa7;box-shadow:0 0 0 100cqw #c0283c22}
+.reel .guides::before{bottom:64cqw;right:18cqw}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px;font:14px system-ui}button{font:inherit;min-height:44px;border:1px solid var(--border,#777);border-radius:var(--radius,12px);padding:8px 16px;background:var(--secondary,#222);color:var(--foreground,#fff);cursor:pointer}.controls input{width:200px}.clock{font-variant-numeric:tabular-nums}
+h2{grid-column:1/-1;margin:8px 0 0;font:700 18px system-ui}
+@media(max-width:1100px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.export{background:#000}body.export main{display:block}body.export figure,body.export h2{display:none}body.export figure.selected{display:block}body.export .story{width:1080px;max-width:none;border-radius:0}body.export figcaption,body.export .controls{display:none}
+</style><main>
+
+<h2>Mulassa Memory</h2>
+
+<figure><section class="story memory" data-name="memory-anunci-b" data-duration="10.3">
+<div class="bg"></div>
+<div class="window side" style="top:57cqw;height:72cqw;left:14cqw;right:14cqw"><video muted playsinline preload="auto" src="clips2/m-window.mp4" data-from="0.25" style="left:-20cqw;width:112cqw;top:-11cqw"></video></div>
+<div class="ph plain" style="top:22cqw;--at:-.3s"><span class="k">Troba la <em>parella!</em></span></div>
+<div class="title" style="top:30cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">M</i><i style="--i:1">E</i><i style="--i:2">M</i><i style="--i:3">O</i><i style="--i:4">R</i><i style="--i:5">Y</i></span></div>
+<div class="ph plain" style="top:131cqw;--at:-.2s"><span class="h">Ja pots jugar!</span></div>
+<b class="pill" style="top:142cqw;--at:-.1s">mulassa.cat</b>
+<div class="sticker">adhesiu d’enllaç</div><div class="guides"></div></section>
+<figcaption>M1 · Anunci · 10,3 s · amb so · versió B (tipografia de Pop)</figcaption></figure>
+
+<figure><section class="story memory" data-name="memory-story-2" data-duration="15">
+<div class="bg"></div>
+<video muted playsinline preload="auto" src="clips2/m-seguici.mp4" data-from="1.1"></video>
+<div class="title" style="top:9cqw;left:22cqw;right:22cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">M</i><i style="--i:1">E</i><i style="--i:2">M</i><i style="--i:3">O</i><i style="--i:4">R</i><i style="--i:5">Y</i></span></div>
+<div class="ph" style="top:36cqw;--at:-.1s"><span class="h">On era l'altre?</span></div>
+<div class="guides"></div></section>
+<figcaption>M2 · El Seguici, 30 cartes · 15 s · amb so</figcaption></figure>
+
+<figure><section class="story memory" data-name="memory-story-3" data-duration="9.5">
+<div class="bg"></div>
+<video muted playsinline preload="auto" src="clips2/m-bestiari.mp4" data-from="1.1"></video>
+<div class="title" style="top:9cqw;left:22cqw;right:22cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">M</i><i style="--i:1">E</i><i style="--i:2">M</i><i style="--i:3">O</i><i style="--i:4">R</i><i style="--i:5">Y</i></span></div>
+<div class="ph" style="top:36cqw;--at:-.1s"><span class="h">Troba les últimes!</span></div>
+<div class="sticker">adhesiu d’enllaç</div><div class="guides"></div></section>
+<figcaption>M3 · El Bestiari fins a la pluja final · 9,5 s · amb so</figcaption></figure>
+
+<figure><section class="story reel memory" data-name="memory-reel-1" data-duration="16">
+<div class="bg"></div>
+<div class="cut" data-in="0" data-out="12.7"><video muted playsinline preload="auto" src="clips2/m-barreja.mp4" data-from="1.2"></video></div>
+<div class="ph out" style="top:12cqw;--at:-.2s;--off:4s"><span class="h">32 cartes de cop?</span></div>
+<div class="end" style="--at:12.7s">
+<div class="bg"></div>
+<div class="title" style="top:52cqw;--at:12.8s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">M</i><i style="--i:1">E</i><i style="--i:2">M</i><i style="--i:3">O</i><i style="--i:4">R</i><i style="--i:5">Y</i></span></div>
+<div class="ph" style="top:90cqw;--at:13.2s"><span class="h">Ara et toca a tu!</span></div>
+<b class="pill" style="top:104cqw;--at:13.5s">mulassa.cat</b></div>
+<div class="guides"></div></section>
+<figcaption>MR1 · Reel: la Gran barreja, 32 cartes d’una tirada · 16 s</figcaption></figure>
+
+<figure><section class="story reel memory" data-name="memory-reel-2" data-duration="20">
+<div class="bg"></div>
+<div class="cut" data-in="0" data-out="3.2"><video muted playsinline preload="auto" src="clips2/m-l3.mp4" data-from="1.2"></video></div>
+<div class="cut" data-in="3.2" data-out="6.4"><video muted playsinline preload="auto" src="clips2/m-l2.mp4" data-from="1.2"></video></div>
+<div class="cut" data-in="6.4" data-out="9.6"><video muted playsinline preload="auto" src="clips2/m-l5.mp4" data-from="1.2"></video></div>
+<div class="cut" data-in="9.6" data-out="12.8"><video muted playsinline preload="auto" src="clips2/m-l4.mp4" data-from="1.2"></video></div>
+<div class="cut" data-in="12.8" data-out="16"><video muted playsinline preload="auto" src="clips2/m-l0.mp4" data-from="1.2"></video></div>
+<b class="tag out" style="top:14cqw;--at:0s;--off:3s">Gegants</b>
+<b class="tag out" style="top:14cqw;--at:3.2s;--off:6.2s">Calçotada</b>
+<b class="tag out" style="top:14cqw;--at:6.4s;--off:9.4s">Gegantons</b>
+<b class="tag out" style="top:14cqw;--at:9.6s;--off:12.6s">Nans i gegants</b>
+<b class="tag out" style="top:14cqw;--at:12.8s;--off:15.8s">Primeres figures</b>
+<div class="flash" style="--at:3.2s"></div><div class="flash" style="--at:6.4s"></div><div class="flash" style="--at:9.6s"></div><div class="flash" style="--at:12.8s"></div>
+<div class="end" style="--at:16s">
+<div class="bg"></div>
+<div class="title" style="top:52cqw;--at:16.1s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">M</i><i style="--i:1">E</i><i style="--i:2">M</i><i style="--i:3">O</i><i style="--i:4">R</i><i style="--i:5">Y</i></span></div>
+<div class="ph" style="top:90cqw;--at:16.5s"><span class="h">Quin tries ara?</span></div>
+<b class="pill" style="top:104cqw;--at:16.8s">mulassa.cat</b></div>
+<div class="guides"></div></section>
+<figcaption>MR2 · Reel: un nivell rere l’altre · 20 s</figcaption></figure>
+
+<h2>Mulassa Lane</h2>
+
+<figure><section class="story lane shade" data-name="lane-anunci-nit" data-duration="12">
+<video muted playsinline preload="auto" src="clips2/lane-nit.mp4" data-from="4"></video>
+<div class="ph plain" style="top:3cqw;--at:-.3s"><span class="k">Esquiva <em>els Nans!</em></span></div>
+<div class="title" style="top:11.5cqw;left:32cqw;right:32cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">L</i><i style="--i:1">A</i><i style="--i:2">N</i><i style="--i:3">E</i></span></div>
+<div class="ph plain" style="top:146cqw;--at:-.2s"><span class="h">Ja pots jugar!</span></div>
+<b class="pill" style="top:157cqw;--at:-.1s">mulassa.cat</b>
+<div class="sticker">adhesiu d’enllaç</div><div class="guides"></div></section>
+<figcaption>L1 · Anunci · 12 s · amb so · cursa nocturna</figcaption></figure>
+
+<figure><section class="story lane shade" data-name="lane-story-2" data-duration="15">
+<video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="6"></video>
+<div class="title" style="top:6cqw;left:27cqw;right:27cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">L</i><i style="--i:1">A</i><i style="--i:2">N</i><i style="--i:3">E</i></span></div>
+<div class="ph" style="top:43cqw;--at:-.1s"><span class="h">Llisca per esquivar</span></div>
+<div class="guides"></div></section>
+<figcaption>L2 · Sortint cap a Valls · 15 s · amb so</figcaption></figure>
+
+<figure><section class="story lane shade" data-name="lane-story-3" data-duration="15">
+<video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="21"></video>
+<div class="title" style="top:6cqw;left:27cqw;right:27cqw;--at:-.3s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">L</i><i style="--i:1">A</i><i style="--i:2">N</i><i style="--i:3">E</i></span></div>
+<div class="ph" style="top:43cqw;--at:-.1s"><span class="h">Esquiva'n un més!</span></div>
+<div class="sticker">adhesiu d’enllaç</div><div class="guides"></div></section>
+<figcaption>L3 · De la nit a l'alba · 15 s · amb so</figcaption></figure>
+
+<figure><section class="story reel lane shade" data-name="lane-reel-1" data-duration="20">
+<div class="cut" data-in="0" data-out="3.4"><video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="18.95"></video></div>
+<div class="cut" data-in="3.4" data-out="6.8"><video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="13.4"></video></div>
+<div class="cut" data-in="6.8" data-out="10.2"><video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="21.8"></video></div>
+<div class="cut" data-in="10.2" data-out="13.6"><video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="27.6"></video></div>
+<div class="cut" data-in="13.6" data-out="17"><video muted playsinline preload="auto" src="clips2/lane-current.mp4" data-from="31.85"></video></div>
+<div class="ph out" style="top:12cqw;--at:-.2s;--off:4s"><span class="h">Mira, un Nan!</span></div>
+<div class="end" style="--at:17s">
+<div class="bg"></div>
+<div class="title" style="top:52cqw;--at:17.1s">{{GAME_LOGO_BOX}}<span class="word"><i style="--i:0">L</i><i style="--i:1">A</i><i style="--i:2">N</i><i style="--i:3">E</i></span></div>
+<div class="ph" style="top:90cqw;--at:17.5s"><span class="h">Fem una cursa?</span></div>
+<b class="pill" style="top:104cqw;--at:17.8s">mulassa.cat</b></div>
+<div class="guides"></div></section>
+<figcaption>LR1 · Reel: les esquivades més justes, una rere l’altra · 20 s</figcaption></figure>
+
+
+</main>
+<div class="controls"><button id="play">▶ Reprodueix</button><button id="pause">Pausa</button><button id="guides">Zones segures</button><label>Temps <input id="timeline" type="range" min="0" max="20" step="0.1" value="0"></label><output class="clock" id="clock">0,0 s</output></div>
+<script>
+// One clock for every piece: seek(t) sets each CSS animation and each video to t (a video only inside its cut, from its
+// data-from second), so an export frame is exact. Play runs the same seek on the wall clock.
+(async () => {
+  const q = new URLSearchParams(location.search), stories = [...document.querySelectorAll('.story')], slide = Number(q.get('slide'));
+  if (slide >= 1 && slide <= stories.length) { document.body.classList.add('export'); stories[slide - 1].closest('figure').classList.add('selected'); }
+  if (q.has('guides')) document.body.classList.add('show-guides');
+  const shown = slide ? [stories[slide - 1]] : stories, duration = Math.max(...shown.map(s => Number(s.dataset.duration)));
+  const videos = shown.flatMap(s => [...s.querySelectorAll('video')]);
+  await document.fonts.ready;
+  await Promise.all(videos.map(v => v.readyState >= 2 ? 0 : new Promise((ok, no) => { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', () => no(Error(`no clip: ${v.src}`)), { once: true }); })));
+  const range = (el, t) => { const c = el.closest('.cut'); return !c || (t >= Number(c.dataset.in) && t < Number(c.dataset.out)); };
+  const seekVideo = (v, to) => Math.abs(v.currentTime - to) < .001 ? 0 : new Promise(ok => { v.addEventListener('seeked', ok, { once: true }); v.currentTime = to; });
+  let now = 0;
+  async function seek(t, exact = true) {
+    now = t;
+    const story = s => Math.min(t, Number(s.dataset.duration) - .001);
+    for (const a of document.getAnimations()) { a.pause(); const s = a.effect?.target?.closest?.('.story'); a.currentTime = (s ? story(s) : t) * 1000; }
+    for (const s of shown) s.querySelectorAll('.cut').forEach(c => { c.style.visibility = range(c, story(s)) ? 'visible' : 'hidden'; });
+    const jobs = [];
+    for (const v of videos) {
+      const s = v.closest('.story'), st = story(s), c = v.closest('.cut'), into = st - (c ? Number(c.dataset.in) : 0);
+      const to = Math.min(Number(v.dataset.from) + into, v.duration - .45) + .001; // never into the clip's loop dissolve (record-clip.mjs FADE); +1 ms: inside the frame
+      if (!range(v, st)) continue;
+      if (exact || Math.abs(v.currentTime - to) > .2) jobs.push(seekVideo(v, to));
+    }
+    await Promise.all(jobs);
+    document.getElementById('timeline').value = t; document.getElementById('clock').value = `${t.toFixed(1).replace('.', ',')} s`;
+  }
+  let playing = 0;
+  const play = () => { const t0 = performance.now() - (now >= duration ? 0 : now) * 1000, id = ++playing;
+    const tick = () => { if (id !== playing) return; const t = (performance.now() - t0) / 1000; if (t >= duration) { seek(duration); playing++; return; } seek(t, false); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); };
+  document.getElementById('timeline').max = duration;
+  document.getElementById('play').onclick = () => { if (now >= duration) now = 0; play(); };
+  document.getElementById('pause').onclick = () => { playing++; };
+  document.getElementById('guides').onclick = () => document.body.classList.toggle('show-guides');
+  document.getElementById('timeline').oninput = e => { playing++; seek(Number(e.target.value)); };
+  await seek(q.has('t') ? Number(q.get('t')) : 0);
+  window.storyTimeline = { ready: true, duration, seek, play, pause: () => { playing++; } };
+  if (!q.has('still')) play();
+})();
+</script></html>

@@ -81,6 +81,8 @@ First paints and layer changes:
   player's eyes unless it is warmed.
 - To warm a sheet, paint it once as it will look, not modal (`show()`, under the boot screen, not in the top layer). A copy
   at 1% opacity does not warm it (another blend). Pop's first ⚙: frame 435-469 → 34-67 ms (`settings.js` `warm`).
+- After 4 s idle on Lane's home, the Galaxy S10 still took 50.1 ms for one frame when opening credits and 50.2 ms
+  when opening the ranking. For the next release, try painting both sheets under the boot cover and repeat the idle measurement.
 - A full-screen dim needs a layer of its own, or it is merged with what lies under it and repainted the first time it
   shows: `will-change: transform` on `.sheet-dim` (`packages/plassa/src/sheets.css`), 168-201 → 34-67 ms.
 - A change in which elements have a layer of their own costs like a first paint (13-23 programs, 85-140 ms on the S10),

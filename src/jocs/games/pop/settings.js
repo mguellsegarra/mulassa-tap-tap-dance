@@ -3,4 +3,4 @@
 import { setupSettings } from '../../settings.js';
 import { t } from './i18n.js';
 
-export const { openSettings, warm, openProfile, promptName, deviceHint, mockNamed } = await setupSettings({ game: 'pop', t });
+export const { openSettings, warm, openProfile, promptName, deviceHint, mockNamed, onAccount } = await setupSettings({ game: 'pop', t });

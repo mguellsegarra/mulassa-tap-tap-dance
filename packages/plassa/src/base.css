@@ -28,7 +28,7 @@ a.btn-primary { display: grid; place-content: center; } /* a link as a main butt
 .btn-link::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 100%; min-height: 44px; translate: 0 -50%; } /* touch slop: a 44 px target whatever the text's height */
 p .btn-link::after { display: none; } /* a link inside a sentence: its slop would cover the lines around it (WCAG 2.5.8 exempts inline targets) */
 /* .btn-big: a game home's buttons, as tall as the tap that starts it (tap-start.js); the sheets keep .btn's 48 px */
-.btn-big { min-height: clamp(60px, 7dvh, 88px); font-size: clamp(22px, 2.6dvh, 32px); } /* a tall screen gets a bigger one; a phone stays at 60 */
+.btn-big { min-height: var(--btn-big-h, clamp(60px, 7dvh, 88px)); font-size: var(--btn-big-font, clamp(22px, 2.6dvh, 32px)); } /* a tall screen gets a bigger one; a phone stays at 60 */
 /* its icons grow with the label: --icon is the icon's size (1em: .btn's own 22 px at the phone's 22 px label), the «?» disc
    in proportion (28 px at 22); a game whose labels are smaller sets a bigger --icon (Pop's halves) */
 .btn-big { --icon: 1em; } .btn-big > svg { width: var(--icon); height: var(--icon); } .btn.btn-big .q { width: 1.65em; height: 1.65em; font-size: calc(var(--icon) * .77); }
@@ -37,7 +37,7 @@ p .btn-link::after { display: none; } /* a link inside a sentence: its slop woul
    label (negative z in the button's own stacking context), clipped to the button. */
 .btn-invite { overflow: hidden; isolation: isolate; box-shadow: 0 4px 14px #0007; transition: transform .12s, filter .12s, box-shadow .12s; animation: btn-invite 3.6s ease-in-out infinite; }
 .btn-invite::after { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(90deg, #fff0, #fffa, #fff0); transform: skewX(-20deg); animation: btn-glint 5s ease-in-out infinite; pointer-events: none; }
-@keyframes btn-invite { 0%, 100% { scale: 1; rotate: -.25deg; } 50% { scale: 1.018; rotate: .25deg; } }
+@keyframes btn-invite { 0%, 100% { scale: 1; rotate: -.25deg; } 50% { scale: .984; rotate: .25deg; } }
 @keyframes btn-glint { 0%, 84% { translate: 0; } 100% { translate: 420%; } }
 @media (hover: hover) { .btn-invite:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 18px #0008; } }
 .btn-invite:active { transform: translateY(1px) scale(.98); filter: brightness(.94); box-shadow: 0 2px 8px #0006; }
@@ -48,7 +48,7 @@ p .btn-link::after { display: none; } /* a link inside a sentence: its slop woul
 .btn-compact { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 4px 10px; color: var(--muted); font-size: 15px; line-height: 1.1; white-space: nowrap; }
 .btn-compact > svg { margin: 0; width: 18px; height: 18px; fill: currentColor; stroke: none; } /* filled marks (the apps' own logos, Simple Icons CC0) */
 .btn-compact > svg.line { fill: none; stroke: currentColor; stroke-width: 2.2; } /* our own line icons (share, link) */
-.sheet-actions { display: grid; gap: 12px; margin-top: 14px; } /* a sheet's stack of .btn */
+.sheet-actions { display: grid; gap: 12px; margin-top: 16px; } /* a sheet's stack of .btn */
 .howto-pill { min-height: 44px; padding: 6px 18px 6px 8px; gap: 8px; border-width: 1.5px; border-color: var(--pill-border, var(--button-border)); border-radius: 999px; font-size: 15px; letter-spacing: .03em; } /* #howto and «QUI BALLA?»'s #select-howto */
 :is(.howto-pill, .btn) .q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--button-border); color: var(--ink); font-size: 17px; line-height: 1; }
 .btn > .q { display: inline-grid; width: 24px; height: 24px; margin: -3px 10px 0 0; vertical-align: middle; font-size: 15px; } /* the «?» before a .btn's label, where an icon sits */

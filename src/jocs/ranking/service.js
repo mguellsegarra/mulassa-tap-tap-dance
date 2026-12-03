@@ -27,6 +27,13 @@ export function rankingService(game, scoreOf) {
     if (p?.owner && p.owner !== uid) store.set(PENDING, JSON.stringify({ ...body, owner: uid }));
     else if (p && !p.owner && p.v === body.v && p.seed === body.seed) store.set(PENDING, JSON.stringify({ ...p, owner: uid }));
   }
+  function unclaim(body, uid) {
+    const p = pending();
+    if (p && p.owner === uid && p.v === body.v && p.seed === body.seed) {
+      const { owner: _, ...rest } = p;
+      store.set(PENDING, JSON.stringify(rest));
+    }
+  }
   return {
     pending,
     forget: () => store.remove(PENDING),
@@ -65,7 +72,28 @@ export function rankingService(game, scoreOf) {
       const { data, error } = await c.functions.invoke(`${game}-score`, { body, headers: { Authorization: `Bearer ${token}` } });
       if (!error) return data;
       const code = (await error.context?.json?.().catch(() => null))?.error ?? 'unavailable';
-      throw fail(code === `${game}_profile_required` ? 'released' : code === 'authentication_required' ? 'noname' : code);
+      if (code === 'authentication_required' || code === 'leaderboard_auth_required') {
+        if (!owner) unclaim(body, uid);
+        throw fail('noname');
+      }
+      if (code === `${game}_profile_required`) {
+        // Both «no profile row yet» and «released name» raise <game>_profile_required: check which one this session has.
+        if ((await client()).uid !== uid) throw fail('unavailable');
+        const { data: profile, error: profErr } = await Promise.resolve().then(() => c.rpc('my_profile_v2')).catch(() => ({ error: {} }));
+        if ((await client()).uid !== uid) throw fail('unavailable');
+        if (profErr) {
+          if (String(profErr.message ?? '').includes('leaderboard_auth_required')) {
+            if (!owner) unclaim(body, uid);
+            throw fail('noname');
+          }
+          throw fail('unavailable');
+        }
+        const p = profile?.[0];
+        if (p?.released) throw fail('released');
+        if (!p) { if (!owner) unclaim(body, uid); throw fail('noname'); }
+        throw fail('unavailable');
+      }
+      throw fail(code);
     },
   };
 }

@@ -72,7 +72,7 @@ function buildAudio() {
   music = ctx.createGain();
   music.gain.value = on ? 1 : 0;
   music.connect(out);
-  home = createMenuMusic(ctx, music, { url: homeUrl, loop: homeLoop });
+  home = createMenuMusic(ctx, music, { url: homeUrl, loop: homeLoop, level: 1.4 });
 }
 // every tap or key: the first one the browser counts lets the context run (a suspended one stays as it is)
 export const unlock = () => life?.gesture(); // never a paused run's: nothing should sound then (its menu is tapped too)

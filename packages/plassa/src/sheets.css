@@ -10,22 +10,24 @@
    screen at its first showing, new GPU programs included (S10: the first ⚙ 168–201 ms, as the ::backdrop was; with its
    own layer 34–67 ms, graphics.md). Above the game's covers (z-index 3, last in <body>), under the boot screen (4). */
 dialog.sheet::backdrop { background: none; }
-.sheet-dim { position: fixed; inset: 0; z-index: 3; background: #120d09b3; pointer-events: none; will-change: transform; transition: opacity var(--dim-fade, 0s) ease-out, display var(--dim-fade, 0s) allow-discrete; }
+.sheet-dim { position: fixed; inset: 0; z-index: 3; background: #120d09b3; pointer-events: none; will-change: transform; transition: opacity var(--dim-fade, 0s) var(--dim-ease, ease-out), display var(--dim-fade, 0s) allow-discrete; }
 .sheet-dim[hidden] { opacity: 0; } @starting-style { .sheet-dim:not([hidden]) { opacity: 0; } } /* --dim-fade: a game whose phone bars retint with its sheets (Lane) fades the dim as Safari fades its bars */
 body.wrong-orient dialog[open] { visibility: hidden; } body.wrong-orient dialog::backdrop { display: none; }
-#settings-menu { width: min(400px, calc(100vw - 32px)); padding: 20px 20px 18px; }
+#settings-menu { width: min(400px, calc(100vw - 32px)); padding: 20px; }
 #settings-menu .sheet-actions { grid-template-columns: minmax(0, 1fr); } /* a long label wraps in its row instead of widening the column past the sheet (Português at 320) */
 :root[data-kb] dialog.sheet[open]:focus-within { inset-block: var(--kb-top) var(--kb-bottom); max-height: calc(var(--kb-h) - 16px) !important; } /* keyboard-room.js: above the on-screen keyboard (!important: each sheet's #id max-height) */
 /* a sheet that scrolls fades out under its frame instead of cutting text at the border, and the fade hints there is more:
    sticky ghosts at both ends, shown by data-more-up / data-more-down (mulassa.cat's src/ui/sheet-fade.js). Dialogs only: a
    cover's .sheet keeps game.css's .scroll-hint. */
 :is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::before, :is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::after { content: ""; display: block; position: sticky; z-index: 3; height: 30px; pointer-events: none; flex: none; opacity: 0; transition: opacity .15s; }
-:is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::before { top: 0; margin-bottom: -30px; background: linear-gradient(var(--sheet-color) 35%, transparent); }
-:is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::after { bottom: 0; margin-top: -30px; background: linear-gradient(transparent, var(--sheet-color) 65%); }
+:is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::before { top: calc(-1 * var(--ring-room, 0px)); margin-bottom: -30px; background: linear-gradient(var(--sheet-color) 35%, transparent); }
+:is(dialog.sheet, .sheet-body.fade, .feedback-scroll)::after { bottom: calc(-1 * var(--ring-room, 0px)); margin-top: -30px; background: linear-gradient(transparent, var(--sheet-color) 65%); }
 :is(dialog.sheet, .sheet-body.fade, .feedback-scroll)[data-more-up]::before, :is(dialog.sheet, .sheet-body.fade, .feedback-scroll)[data-more-down]::after { opacity: 1; }
 .sheet-x { position: absolute; top: -14px; right: -14px; z-index: 1; display: grid; place-items: center; --round-bg: var(--sheet-color); cursor: pointer; } /* the round icon button, as the corner ones */
 /* shared X component: any .sheet whose first child is a .sheet-x sits it on the frame's corner (no clipping: the frame stops
    scrolling) and scrolls its .sheet-body instead; no per-sheet rules, no «Tanca» button */
+dialog.sheet:has(> .sheet-x) { inset-block: var(--sat) var(--sab); max-height: calc(100dvh - var(--sat) - var(--sab) - 32px); }
+dialog#account-menu { height: fit-content; } /* mini-games show the profile choices without statistics */
 .sheet[open]:has(> .sheet-x) { display: flex; flex-direction: column; overflow: visible; }
 .sheet > .sheet-body { min-height: 0; overflow: auto; scrollbar-width: none; --ring-room: 8px; margin: calc(-1 * var(--ring-room)); padding: var(--ring-room); scroll-padding: var(--ring-room); } /* overflow clips the keyboard ring (3px + 3px offset) on every side: room for it, taken back with the margin so nothing moves */ .sheet > .sheet-body::-webkit-scrollbar { display: none; }
 .sheet-bar { position: absolute; right: 6px; width: 4px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 16%, transparent); pointer-events: none; } /* src/ui/sheet-fade.js: the body's drawn scrollbar */
@@ -36,13 +38,13 @@ body.wrong-orient dialog[open] { visibility: hidden; } body.wrong-orient dialog:
 .sheet-x:focus-visible { outline-offset: 1px; } /* a full-height sheet puts the X 2 px under the screen's top */
 /* Privadesa: one sheet, one <section data-privacy="…"> per service (hosting/analytics, this device, rankings…) */
 .sheet-actions > .btn-link { justify-self: center; } /* a minor action under the stack, centred */
-#privacy-menu { width: min(440px, calc(100vw - 32px)); padding: 20px 20px 14px; }
+#privacy-menu { width: min(440px, calc(100vw - 32px)); padding: 20px 20px 16px; }
 #privacy-menu .privacy-lead { margin: 0 0 4px; text-align: center; font-size: 15px; line-height: 1.3; color: var(--muted); text-wrap: pretty; }
-#privacy-menu section { margin-top: 12px; padding: 8px 12px 6px; border-left: 3px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--button-text) 5%, transparent); } /* notes, not buttons: flat, coloured strip */
+#privacy-menu section { margin-top: 12px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--button-text) 12%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--button-text) 5%, transparent); }
 #privacy-menu h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; color: var(--accent); }
 #privacy-menu p { margin: 0 0 6px; font-size: 15px; line-height: 1.35; color: var(--muted); text-wrap: pretty; }
 #privacy-menu b { color: var(--button-text); }
-#privacy-menu .sheet-actions { position: sticky; bottom: -14px; margin: 12px -20px -14px; padding: 10px 20px 14px; background: linear-gradient(transparent, var(--sheet-color) 12px); } /* a long read: Entesos stays in reach */
+#privacy-menu .sheet-actions { position: sticky; bottom: -16px; margin: 12px -20px -16px; padding: 12px 20px 16px; background: linear-gradient(transparent, var(--sheet-color) 12px); } /* a long read: Entesos stays in reach */
 @media (max-height: 500px) { /* landscape phones: two columns, so Configuració fits without scrolling */
   #settings-menu { width: min(600px, calc(100vw - 32px)); padding: 14px 16px 10px; }
   #settings-menu h2, #privacy-menu h2 { font-size: 24px; margin-bottom: 6px; }
@@ -86,7 +88,7 @@ body.wrong-orient dialog[open] { visibility: hidden; } body.wrong-orient dialog:
 @media (max-height: 720px) and (orientation: portrait) { /* short phones (iPhone SE): Configuració fits without scrolling */
   #settings-menu { padding: 14px 16px 10px; }
   #settings-menu h2 { margin-bottom: 4px; }
-  #settings-menu .sheet-actions { gap: 7px; margin-top: 8px; }
+  #settings-menu .sheet-actions { gap: 8px; margin-top: 8px; }
   #settings-menu .btn { min-height: 44px; padding-block: 5px; }
   #settings-menu .btn .sub { margin-top: 0; font-size: 13px; }
   #settings-menu .switch-row:not(.lang-pick) { min-height: 44px; }
@@ -100,7 +102,7 @@ body.wrong-orient dialog[open] { visibility: hidden; } body.wrong-orient dialog:
   .about-links { gap: 4px; } .about-links a, #settings-privacy { padding: 0 2px; font-size: 14px; } .about-links a { gap: 4px; }
 }
 @media (max-width: 359px) and (max-height: 720px) { /* 320×568: the gaps give the last 12 px so Configuració needs no scroll */
-  #settings-menu .sheet-actions { gap: 5px; } .settings-about { gap: 2px; }
+  #settings-menu .sheet-actions { gap: 4px; } .settings-about { gap: 2px; }
 }
 .setting-row .btn { flex: none; width: auto; min-height: 44px; padding: 0 14px; border-width: 1.5px; font-size: 15px; }
 .setting-row .sub { overflow-wrap: anywhere; color: var(--accent); }

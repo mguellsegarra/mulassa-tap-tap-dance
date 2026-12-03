@@ -40,3 +40,34 @@ export function linkPrograms(programs = [], { budget = 8, now = () => performanc
     if (list.length) timers.setTimeout(slice); else done();
   })());
 }
+
+// Let the loading cover paint before the next piece of work (the main game's loader does the same).
+export function yieldBoot() {
+  return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+}
+
+// The loading cover leaves, kept in the page for the watchdog's error card; a card already up (a failure in the
+// meantime, boot-watchdog.js's __gameFail) stays.
+export function hideBoot(boot = document.getElementById('boot')) {
+  if (!boot.classList.contains('fail')) boot.hidden = true;
+}
+
+// Check between complete pieces, so a fast device can finish several in one frame.
+export function bootBudget() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < 8) return;
+    await yieldBoot();
+    since = performance.now();
+  };
+}
+
+// Link before the first draw so the driver does not link every program in that frame. A stalled
+// compile falls back to the real draw, under the same cover, as in the main game's loader.
+export async function warmScene(renderer, scene, camera) {
+  await yieldBoot();
+  await waitForWarmup(() => renderer.compileAsync(scene, camera));
+  await linkPrograms(renderer.info.programs);
+  await yieldBoot();
+  renderer.render(scene, camera);
+}

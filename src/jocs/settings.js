@@ -32,8 +32,20 @@ export async function setupSettings({ game, t }) {
   const service = mock ? (await import('../dev/mock-leaderboard.js')).mockLeaderboard({ account: mockAccount }) : leaderboard;
   const kv = mock ? (m => ({ get: k => m.get(k) ?? null, set: (k, v) => m.set(k, String(v)), remove: k => m.delete(k) }))(new Map()) : store;
   if (mock && mockAccount !== 'new') kv.set(ALIAS_KEY, 'Prova123'); // the mock's own player (DEMO_SELF)
-  // dev: a name made in the mock's profile steps, for ranking-mock.js's ?sense-nom player
-  const mockNamed = () => mock && !!kv.get(ALIAS_KEY);
+  const accountListeners = new Set();
+  const notifyAccount = e => { for (const f of accountListeners) try { f(e); } catch { /* a listener never breaks the call */ } };
+  const onAccount = fn => { accountListeners.add(fn); return () => accountListeners.delete(fn); };
+  // dev: the alias made or recovered in the mock's profile steps (null when nameless/released), for ranking-mock.js
+  let mockAlias = mock && mockAccount !== 'new' && mockAccount !== 'released' ? 'Prova123' : null;
+  let mockRead = null, mockSeq = 0;
+  service.onAccount?.(e => {
+    if (mock) {
+      const seq = ++mockSeq;
+      mockRead = service.profile().then(p => { if (seq === mockSeq) mockAlias = p && !p.released ? p.alias : null; }, () => {});
+    }
+    notifyAccount(e);
+  });
+  const mockNamed = async () => { if (!mock) return null; await mockRead; return mockAlias; };
 
   // mulassa.cat's sheets, with its CSS for them kept inside them: it also names #music, #settings and #board-menu, which here are the game's
   mountMainSheets([boardCss, profileCss, feedbackCss]);
@@ -53,7 +65,7 @@ export async function setupSettings({ game, t }) {
   const needConfirmed = setupConfirmGate({ focusIn, identity: () => service.identity(), hasProfile: async () => !!kv.get(ALIAS_KEY) || !!(await service.profile?.())?.alias,
     openProfile: (what, back, opts) => profile.open(what, back, opts) });
   const profile = setupProfile({ focusIn, captcha, store: kv, aliasKey: ALIAS_KEY, deviceNote, service, offerLink: (back, title) => needConfirmed.offer(back, title) });
-  const badges = setupBadges({ focusIn, service, store: kv, onSaved: id => { profile.badgeSaved(id); refreshIdentity(service, kv, { fresh: true }); } });
+  const badges = setupBadges({ focusIn, service, store: kv, onSaved: id => { profile.badgeSaved(id); refreshIdentity(service, kv, { fresh: true }); notifyAccount({ type: 'changed' }); } });
   // the form's own sender (services/feedback.js), as the main game's: `service` here is the leaderboard, which has no send();
   // `game` names the game in the e-mail
   const feedback = setupFeedback({ focusIn, captcha, game, accessToken: () => service.accessToken() });
@@ -161,5 +173,5 @@ export async function setupSettings({ game, t }) {
   const hint = setupDeviceHint({ focusIn, store: kv, account: () => (ownerKey(kv) ? (savedName(kv).verified ? 'linked' : 'guest') : 'none'),
     confirm: back => openProfile('link', back) });
   const deviceHint = () => hint.show(() => $('play').focus({ focusVisible: false }));
-  return { openSettings, warm, openProfile, promptName, deviceHint, mockNamed };
+  return { openSettings, warm, openProfile, promptName, deviceHint, mockNamed, onAccount };
 }

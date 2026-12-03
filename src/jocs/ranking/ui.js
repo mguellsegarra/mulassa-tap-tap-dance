@@ -15,11 +15,11 @@ const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? 
 // game: its board's name (pop, lane); service(): its calls, loaded; body(run): what a finished run sends; raiseBest(n): this
 // device's best when the board's is higher; sub(row): what goes under a row's name; runLine(body): that run as the name step
 // shows it. askName(run nodes): the name step opening by itself after a nameless run (src/jocs/settings.js promptName)
-export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: underName = () => [], runLine: lineOf = () => [], t, focusBack, askName = () => {} }) {
+export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: underName = () => [], runLine: lineOf = () => [], t, focusBack, askName = () => {}, onAccount = null }) {
   const $ = id => document.getElementById(id);
   // the server's no to the run itself (<game>-score): sent again it can never pass, so it is not kept to retry
   const REFUSED = new Set(['version', 'mismatch', 'invalid', 'too_large', `${game}_seed_used`, 'implausible']);
-  let sent = 0, boardReq = 0, cardReq = 0, waiting = null; // waiting: the run the name step is for
+  let sent = 0, boardReq = 0, cardReq = 0, topReq = 0, waiting = null, sending = null; // waiting: the run the name step is for
 
   // After a run: the server plays it again and answers with the place; a player with no name makes one in the profile's
   // steps right here (src/jocs/settings.js; mulassa.cat's /#nom-<game> if that chunk fails), and the run waits (ranking.keep) to go then.
@@ -30,6 +30,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
     line.hidden = false; name.hidden = true; line.classList.remove('good');
     line.textContent = '\u00a0'; // the line's height is kept from the start: the answer fades in, nothing moves (no «sending…» swapped out)
     let m;
+    sending = body;
     try {
       m = await service();
       m.keep(body); // before the request: a tab closed meanwhile keeps the run for the next visit
@@ -54,28 +55,50 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
       // recordar»); the button stays for after «Ara no» (a released name keeps only the button: its sheet says why)
       waiting = body;
       if (ask && e.code === 'noname') setTimeout(() => { if (mine === sent && !name.hidden && !$('end-menu').hidden) askName(runLine()); }, 700);
+    } finally {
+      if (sending === body) sending = null;
     }
   }
   // back from the profile's steps: the kept run tries again, its answer on the end sheet
   async function named() {
     const kept = (await service().catch(() => null))?.pending();
-    if (kept) send(kept, false);
+    if (kept && (!sending || sending.v !== kept.v || sending.seed !== kept.seed)) return send(kept, false);
   }
   // that run as the name step shows it (the main game's publish sheet shows its run the same way)
   const runLine = () => (waiting ? lineOf(waiting) : []);
   function endScreen() { $('end-rank').hidden = $('end-name').hidden = true; }
 
   // The home's place on the board, and a run kept from before (no name then, or offline) sent now if it can go.
-  async function sync() {
-    if (!RANKING) return;
-    const m = await service().catch(() => null); // offline with the chunk not yet loaded: the place waits for the next visit
-    if (!m) return;
-    const kept = m.pending();
-    if (kept) try { await m.publish(kept); forgetSent(m, kept); } catch (e) { if (REFUSED.has(e.code)) forgetSent(m, kept); }
-    const { place } = await m.me().catch(() => ({}));
-    if ($('menu-top')) top3(m); // not awaited: the home shows without it, the three come in when they are here
-    raiseBest(place?.score); // played elsewhere: the HUD and the end sheet measure a run against it; the home's button never shows the place (the owner's call, 10 Nov 2026)
+  // Coalesced so back-to-back account events send a pending run once and still finish with the latest profile.
+  let syncing = null, syncAgain = false;
+  function sync() {
+    if (!RANKING) return Promise.resolve();
+    if (syncing) { syncAgain = true; return syncing; }
+    syncing = (async () => {
+      do {
+        syncAgain = false;
+        const m = await service().catch(() => null); // offline with the chunk not yet loaded: the place waits for the next visit
+        if (!m) return;
+        const kept = m.pending();
+        if (kept) try { await m.publish(kept); forgetSent(m, kept); } catch (e) { if (REFUSED.has(e.code)) forgetSent(m, kept); }
+        const { place } = await m.me().catch(() => ({}));
+        if ($('menu-top')) top3(m); // not awaited: the home shows without it, the three come in when they are here
+        raiseBest(place?.score); // played elsewhere: the HUD and the end sheet measure a run against it; the home's button never shows the place (the owner's call, 10 Nov 2026)
+      } while (syncAgain);
+    })().finally(() => { syncing = null; });
+    return syncing;
   }
+  // An account change from ⚙ → Perfil (create, recover, switch, sign out, delete) or another tab: on the end sheet while its
+  // name dialog is open, named() publishes on close; otherwise sync right away so an unclaimed/matching run goes and Top 3 refreshes.
+  function accountChanged() {
+    if (!RANKING) return;
+    if ($('end-menu') && !$('end-menu').hidden) {
+      if (!document.querySelector('dialog[open]')) named();
+      return;
+    }
+    sync();
+  }
+  onAccount?.(accountChanged);
 
   // the board's look (Plassa's board.js): mulassa.cat's badge art, their names in this game's words
   const lookOf = ({ badgeArtOf, CHECK_SVG }) => ({ checkSvg: CHECK_SVG, badgeOf: id => { const art = badgeArtOf(id); return art && { art, name: badgeName(id, k => t(`badge.${k}`)) }; } });
@@ -85,8 +108,10 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   // the home's Top 3 (a tall phone's, style.css .c-top): the board's first three rows, a tap on one opens its card, the head
   // opens the board; none yet (an empty board, offline) and it stays hidden
   async function top3(m) {
-    const [rows, art] = await Promise.all([m.board(), marks()]).catch(() => [[]]);
-    if (!rows.length) return;
+    const req = ++topReq;
+    const [rows, art] = await Promise.all([m.board(), marks()]).catch(() => [null]);
+    if (req !== topReq || !rows) return;
+    if (!rows.length) { $('menu-top').hidden = true; $('menu-top').closest('.c-hero')?.classList.remove('has-top'); return; }
     const look = lookOf(art);
     const total = Number(rows[0].total); // every row carries the board's size (get_<game>_board)
     if (total) $('menu-top-count').textContent = t('rank.players', { count: total, n: total.toLocaleString(document.documentElement.lang) });
@@ -227,7 +252,7 @@ export function setupRankingUI({ game, service, body: bodyOf, raiseBest, sub: un
   $('board-list').addEventListener('scroll', jumpLabel, { passive: true });
   $('card-close').addEventListener('click', closeCard);
   return {
-    openBoard, publish, named, endScreen, sync, runLine,
+    openBoard, publish, named, endScreen, sync, accountChanged, runLine,
     // Escape closes the top sheet; false when none was open
     escape() {
       if (!$('card-menu').hidden) closeCard();

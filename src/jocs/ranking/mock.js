@@ -14,31 +14,42 @@ export function rankingMock({ scoreOf, extra = () => ({}), mine: mineOf = () => 
   const N = Math.min(Math.max(Number(q.get('jugadors')) || NAMES.length, 1), 100000);
   const step = (N > NAMES.length ? 4 : 17) * k; // the short board keeps its old points
   const rows = Array.from({ length: N }, (_, i) => ({ alias: i < NAMES.length ? NAMES[i] : `${NAMES[i % NAMES.length]}${i}`, score: 10 * k + (N - i) * step, ...extra(i), is_self: false, released: false, verified: i % 3 !== 1, badge_id: BADGES[i % BADGES.length], public_id: `mock-${i}` }));
-  const named = !q.has('sense-nom');
+  const startNamed = !q.has('sense-nom');
   const at = Number(q.get('posicio')) || 0; // between the players at P-1 and P: place P
-  let mine = named && at ? (rows[Math.min(at, N) - 1].score + (at > N ? -2 : 2)) : null, mineCols = {}; // a new player: on the board only once a run is published, as on the real one (a fresh page starts over)
-  let pages = 0, kept = null;
-  const ranked = () => {
-    const all = [...rows, ...(mine == null ? [] : [{ alias: 'Tu_mateix', score: mine, ...mineCols, is_self: true, released: false, verified: false, badge_id: null, public_id: 'mock-me' }])]
+  let mine = startNamed && at ? (rows[Math.min(at, N) - 1].score + (at > N ? -2 : 2)) : null, mineCols = {}; // a new player: on the board only once a run is published, as on the real one (a fresh page starts over)
+  let pages = 0, kept = null, lastAlias = 'Tu_mateix'; // i18n-ok: dev mock fallback alias
+  async function selfAlias() {
+    const made = madeName ? await Promise.resolve(madeName()).catch(() => null) : null;
+    const alias = typeof made === 'string' && made ? made : made === true ? 'Tu_mateix' : startNamed ? 'Tu_mateix' : null;
+    if (alias) lastAlias = alias;
+    return alias;
+  }
+  const ranked = alias => {
+    const all = [...rows, ...(mine == null ? [] : [{ alias: alias || lastAlias, score: mine, ...mineCols, is_self: Boolean(alias), released: false, verified: false, badge_id: null, public_id: 'mock-me' }])]
       .sort((a, b) => b.score - a.score);
     let pos = 0;
     return all.map((r, i) => ({ ...r, position: pos = i && r.score === all[i - 1].score ? pos : i + 1, total: all.length }));
   };
   return {
     async me() {
-      const self = ranked().find(r => r.is_self);
-      return wait({ name: named ? 'Tu_mateix' : null, released: false, place: self ? { score: self.score, position: self.position, public_id: self.public_id } : null });
+      const alias = await selfAlias();
+      const self = ranked(alias).find(r => r.is_self);
+      return wait({ name: alias, released: false, place: self ? { score: self.score, position: self.position, public_id: self.public_id } : null });
     },
-    board: (offset = 0, limit = 50) => (offset && q.has('falla-pagina') && ++pages % 2 ? new Promise((_, no) => setTimeout(() => no(fail('unavailable')), 400)) : wait(ranked().slice(offset, offset + Math.min(limit, 50)))),
+    async board(offset = 0, limit = 50) {
+      if (offset && q.has('falla-pagina') && ++pages % 2) return new Promise((_, no) => setTimeout(() => no(fail('unavailable')), 400));
+      return wait(ranked(await selfAlias()).slice(offset, offset + Math.min(limit, 50)));
+    },
     async player(publicId) {
-      const r = ranked().find(o => o.public_id === publicId);
+      const r = ranked(await selfAlias()).find(o => o.public_id === publicId);
       return wait(r && { ...r, best: r.score, runs: 3 + r.score % 17, average: Math.round(r.score * .6) });
     },
     async publish(run) {
-      if (!named && !(await madeName())) throw fail('noname'); // ?sense-nom until the name step makes one
+      const alias = await selfAlias();
+      if (!alias) throw fail('noname'); // ?sense-nom until the name step makes one
       const improved = mine == null || scoreOf(run) > mine;
       if (improved) { mine = scoreOf(run); mineCols = mineOf(run); }
-      return wait({ score: scoreOf(run), best: mine, improved, position: ranked().find(r => r.is_self).position });
+      return wait({ score: scoreOf(run), best: mine, improved, position: ranked(alias).find(r => r.is_self).position });
     },
     keep: run => { if (!kept || scoreOf(run) > scoreOf(kept)) kept = run; },
     pending: () => kept,

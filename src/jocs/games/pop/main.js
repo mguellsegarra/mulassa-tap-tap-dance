@@ -24,11 +24,12 @@ import { setupSheetKeys } from '#plassa/sheet-keys.js';
 import { closeOnBackdrop } from '#plassa/backdrop.js';
 import { scrollHints } from '#plassa/scroll-hint.js';
 import { bootLines } from '#plassa/boot-lines.js';
+import { hideBoot } from '#plassa/boot.js';
 import { onPageLeave } from '#plassa/page-leave.js';
 import '#plassa/focus.js'; // keyboard vs pointer: <html data-keys> while keys drive the page
 
 const $ = id => document.getElementById(id);
-// the error card's words in the player's language, for the shared boot watchdog (Catalan until here)
+// the loaded game's recovery and WebGL messages for the shared error card
 window.__gameBootWords = { title: t('fail.title'), text: t('fail.text'), retry: t('fail.retry'),
   webglTitle: t('fail.webglTitle'), webglText: t('fail.webglText') };
 const board = createBoard($('game'));
@@ -87,7 +88,9 @@ $('pause').addEventListener('click', () => flow.pause(true));
 $('resume').addEventListener('click', flow.resume);
 // ⚙ Configuració (settings.js, mulassa.cat's sheets and code), loaded at the boot (below), opened by a tap; closed, the focus is
 // back on ⚙. A chunk that cannot load reloads the page once (settings-chunk.js)
-const settings = settingsChunk('pop', () => import('./settings.js'));
+let settingsBound = false;
+const loadSettings = settingsChunk('pop', () => import('./settings.js'));
+const settings = () => loadSettings().then(m => { if (!settingsBound) { settingsBound = true; m.onAccount?.(rankingUI.accountChanged); } return m; });
 $('settings').addEventListener('click', () => settings().then(m => m.openSettings(() => $('settings').focus({ focusVisible: false })), () => {}));
 // a run with no name for the board: the profile's own steps here, then the kept run goes (ranking-ui.js)
 $('end-name').addEventListener('click', e => {
@@ -186,5 +189,5 @@ requestAnimationFrame(() => {
   // the tap the home's music needs (tap-start.js): the live Mulassa and Drac fade, the title glides to its place
   waitForTap({ label: t('home.tap'), onGo: unlock, into: $('play').parentElement, art: document.querySelector('#menu .c-art'), title: document.querySelector('#menu .pop-title'),
     onIn: () => sheetsLoad.then(m => { if (flow.mode === 'menu') m?.deviceHint(); }) }); // an app's own browser: its tip, over the whole home (still there when a slow chunk comes)
-  setTimeout(() => { $('boot').hidden = true; }, 400); // kept, still: the error card comes up in it (index.html's watchdog)
+  setTimeout(hideBoot, 400);
 });

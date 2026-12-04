@@ -45,6 +45,19 @@ p.win.__gameBootWords = { title: 'Oops', text: 'Reload', retry: 'Retry' };
 p.listeners.unhandledrejection({});
 assert.deepEqual([p.parts.h2.textContent, p.parts.button.textContent], ['Oops', 'Retry'], "the player's language once main.js has it");
 
+// the watchdog keeps the error's name and place in our files for errors.js
+{
+  const q = page();
+  q.listeners.error({ target: {}, message: 'private text', error: { name: 'TypeError' }, filename: 'https://mulassa.cat/assets/home-boot-abc.js', lineno: 1, colno: 2345 });
+  assert.deepEqual([q.win.__mulassaBootFailure.errName, q.win.__mulassaBootFailure.at], ['TypeError', '/assets/home-boot-abc.js:1:2345']);
+  const r = page();
+  r.listeners.error({ target: {}, message: 'x', error: { name: 'Error' }, filename: 'chrome-extension://abc/x.js', lineno: 1, colno: 2 });
+  assert.equal(r.win.__mulassaBootFailure.at, undefined, 'another origin\'s file is not ours to name');
+  const s = page();
+  s.listeners.unhandledrejection({ reason: { name: 'NotAllowedError' } });
+  assert.equal(s.win.__mulassaBootFailure.errName, 'NotAllowedError');
+}
+
 // Sentry gets a fixed cause (never the message): which kind of failure showed the card
 // a picture of ours that does not load (the help's portraits, a phone's network) is no boot failure: a breadcrumb, not the card
 {
@@ -74,6 +87,13 @@ for (const [fire, cause] of [[q => q.listeners.error({ target: { tagName: 'LINK'
     const events = [], w = { __mulassaBootFailure: { phase: 'init', reason: 'deadline', step } };
     vm.runInNewContext(bridge, { w, errors: { report: (kind, tags) => events.push(tags), start() {} } });
     assert.equal(events[0].step, sent, `forwarded step for ${step}`);
+  }
+  // the error's name and its place in our bundle, never its message or another site's file
+  for (const [errName, at, sent] of [['TypeError', '/assets/home-boot-AbC_1.js:1:2345', { errName: 'TypeError', at: '/assets/home-boot-AbC_1.js:1:2345' }],
+    ['private text', 'https://x.test/a.js:1:2', {}], [undefined, '/assets/a.js?t=1:1:2', {}]]) {
+    const events = [], w = { __mulassaBootFailure: { phase: 'init', reason: 'startup', errName, at } };
+    vm.runInNewContext(bridge, { w, errors: { report: (kind, tags) => events.push(tags), start() {} } });
+    assert.deepEqual([events[0].errName, events[0].at], [sent.errName, sent.at], `forwarded name and place for ${errName}`);
   }
   const crumbs = [], w = { __gameBootSkipped: ['IMG', 'https://x.test/private'] };
   vm.runInNewContext(bridge, { w, errors: { report() {}, start() {}, breadcrumb: (kind, data) => crumbs.push([kind, { ...data }]) } });

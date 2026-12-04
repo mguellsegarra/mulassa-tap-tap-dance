@@ -89,7 +89,6 @@ await yieldBoot();
 
 function start() {
   if (blocked() || (mode !== 'menu' && mode !== 'over')) return;
-  wake(); // inside the tap: the run's sounds may start at once
   crashFx.clear();
   music.start();
   road.clear();
@@ -101,6 +100,7 @@ function start() {
   mula.persistNext(); // reload from run or end still swaps runner next visit
   player.visible = true;
   mode = 'run';
+  wake(); // inside the tap, after mode: the end sheet is not hearing(), and iOS would leave the run's session 'ambient'
   last = performance.now();
   entering = true;
 }

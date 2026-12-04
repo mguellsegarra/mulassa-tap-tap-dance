@@ -72,6 +72,15 @@ export async function checkLanePause(browser, url, pageOptions) {
     await page.clock.runFor(150);
     assert.ok(Number(await metres()) > Number(atHide), 'run resumes after visibilitychange pause');
 
+    // «Torna a jugar» from the end sheet: the new run's tap wakes the sound as a run, not as the silent end sheet (iOS)
+    for (let i = 0; i < 120 && await page.locator('#end-menu').isHidden(); i++) await page.clock.runFor(500);
+    assert.ok(await page.locator('#end-menu').isVisible(), 'the unplayed run ends');
+    await page.clock.runFor(1000); // past the sheet's arming (backdrop.js)
+    await page.evaluate(() => document.getElementById('again').click());
+    await page.clock.runFor(250);
+    assert.ok(await page.locator('#end-menu').isHidden(), 'Torna a jugar starts a run');
+    assert.equal(await page.evaluate(() => navigator.audioSession.type), 'playback', 'Torna a jugar keeps the run\'s audio session');
+
     // pagehide (bfcache / navigation) also auto-pauses.
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     assert.ok(await page.locator('#pause-menu').isVisible(), 'pagehide auto-pauses');

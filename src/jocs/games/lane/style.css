@@ -156,6 +156,9 @@ canvas#game { position: fixed; left: 0; top: 0; width: 100%; height: 100dvh; tou
     :is(#pause-menu, #end-menu, #board-menu, #card-menu, #credits-menu)[hidden] { opacity: 0; }
     @starting-style { :is(#pause-menu, #end-menu, #board-menu, #card-menu, #credits-menu):not([hidden]) { opacity: 0; } }
     #board-menu:has(~ #card-menu:not([hidden])) { background: none; } /* a card over the board: one dim, not two */
+    /* ...handed over at once: a fading card dim left no dim at all for its first frames, a flash of the road (owner's recording, 4 Dec 2026) */
+    #board-menu:not([hidden]) ~ #card-menu { transition: none; }
+    @starting-style { #board-menu:not([hidden]) ~ #card-menu:not([hidden]) { opacity: 1; } }
     /* The home blur samples beyond the canvas. Blend its last pixels into the
        sky and road colours at the viewport edge (inside the 24px outer border). */
     .home-cover { inset: -24px; border: 24px solid transparent; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: linear-gradient(to bottom, var(--edge-top, #8fd0f5) 24px, transparent 46px, transparent calc(100% - 46px), var(--edge-bottom, #a09c98) calc(100% - 24px)) border-box; }

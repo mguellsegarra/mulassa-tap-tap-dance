@@ -14,6 +14,9 @@ import { figureSeasons, boardName } from './seasons-ui.js';
 import { ALIAS_KEY } from '../services/leaderboard-identity.js';
 
 const HALL_FIGURE = 'mulassa-valls'; // the figure whose first season holds everything played before the seasons
+// «Nova temporada!» names Tardor 2026 (opened with 1.2.0 on 29 Oct): told for its first two weeks, then never; an unseen
+// profile's statistics still wait for a notice (stats-sync.js: creating or publishing in the game shows it)
+export const SEASON_NOTICE_UNTIL = Date.parse('2026-10-29T00:00:00+01:00') + 14 * 864e5;
 const BADGE_TIP_KEY = 'badge-edit-tip-seen', BADGE_TIP_MS = 6000, BADGE_TIP_LEAVE_MS = 260; // LEAVE: sel-tip-out's length
 
 export function setupAccount({ focusIn, profile, badges, service, store, stats, onSync = () => {}, onHall = () => {}, doc = document, now = () => Date.now() }) {
@@ -136,7 +139,7 @@ export function setupAccount({ focusIn, profile, badges, service, store, stats, 
     get isOpen() { return menu.open || notice.open; },
     // true once shown
     notice(onBack = null) {
-      if (!stats.noticeNeeded() || notice.open) return false;
+      if (now() >= SEASON_NOTICE_UNTIL || !stats.noticeNeeded() || notice.open) return false;
       noticeBack = onBack;
       notice.showModal(); focusIn(notice, 'stats-notice-ok');
       notice.querySelector?.('.sheet-body')?.scrollTo?.(0, 0); // a small phone scrolls: it starts at the title, not at the focused button

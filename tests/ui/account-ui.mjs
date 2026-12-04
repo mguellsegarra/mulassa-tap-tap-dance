@@ -7,7 +7,7 @@ import { statsData, renderStats, playTime, sinceText } from '../../src/ui/stats-
 import { calendarSeason, seasonLine, ofSeason, boardName, setupSeasons, forgetSeasons, figureSeasons, seasonDates, hallSeasons } from '../../src/ui/seasons-ui.js';
 import { setupSeasonEnd, seasonSeenKey } from '../../src/ui/season-end-ui.js';
 import { setupCard } from '../../src/ui/player-card.js';
-import { setupAccount } from '../../src/ui/account-ui.js';
+import { setupAccount, SEASON_NOTICE_UNTIL } from '../../src/ui/account-ui.js';
 import { setupGreeting } from '../../src/ui/greeting.js';
 import { setupDeviceHint, browserJump } from '../../src/ui/device-hint.js';
 import { refreshIdentity, savedName } from '../../src/services/leaderboard-identity.js';
@@ -287,6 +287,9 @@ const service = (o = {}) => ({ configured: true, asked: [], async seasons(f) { t
   { const html = (await import('node:fs')).readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     assert(!/stats-notice-(confirm|guest)/.test(html) && /id="stats-notice-ok"[^>]*class="btn btn-primary"/.test(html), 'the notice: only «D’acord», no confirmation'); }
   f.$('stats-notice-hall').click(); assert(accepted === 2 && halls.at(-1)[0] === 'mulassa-valls' && halls.at(-1)[1] === backFn && !f.$('stats-notice-menu').open, 'the season button: seen, then the Saló de la fama, back to where the notice would go (never back over it)');
+  { needed = true; const late = setupAccount({ focusIn() {}, profile: { refresh() {}, open() {}, forget() {}, isOpen: false }, service: svc, store, doc: f.doc, now: () => SEASON_NOTICE_UNTIL,
+      stats: { noticeNeeded: () => needed, acceptNotice() {} } });
+    assert.equal(late.notice(), false, 'past its days: never told, though not seen'); assert(!f.$('stats-notice-menu').open); }
 }
 // --- markup: the sheets exist, copy is Catalan, one primary each, «Dades enviades…» and «Convidat» words
 {

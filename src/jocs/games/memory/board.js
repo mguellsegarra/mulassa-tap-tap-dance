@@ -136,7 +136,13 @@ export async function createBoard(canvas) {
     // Loads a level's pictures and sets out its cards. Returns false if superseded while decoding.
     async setLevel(deck) {
       const token = ++levelToken, list = [...new Set(deck.cards.map(c => c.figure))];
-      const pictures = await Promise.all(list.map(async x => { const i = new Image(); i.src = pictureOf(x); await i.decode(); return i; }));
+      // the load event decides: decode() rejected valid JPEGs on some Android phones (Mali-G52, Adreno 618; Sentry 1B), so it only warms one
+      const pictures = await Promise.all(list.map(x => new Promise((ok, fail) => {
+        const i = new Image();
+        i.onload = () => i.decode().then(() => ok(i), () => ok(i));
+        i.onerror = () => fail(new Error('Memory picture did not load'));
+        i.src = pictureOf(x);
+      })));
       if (token !== levelToken) return false;
       clearMoves(); clearConfetti(); disposeLevel();
       const checkpoint = bootBudget();

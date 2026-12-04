@@ -58,6 +58,23 @@ try {
 } finally {
   globalThis.fetch = previousFetch;
 }
+// The menu loop's failure says where it broke (Sentry 19 only said phase: unknown)
+{
+  const previousFetch = globalThis.fetch;
+  try {
+    for (const [answer, tags] of [[() => Promise.reject(new TypeError('Failed to fetch')), { name: 'TypeError', phase: 'fetch' }],
+      [async () => ({ ok: false, status: 404 }), { name: 'Error', phase: 'http', status: 404 }],
+      [async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }), { name: 'EncodingError', phase: 'decode' }]]) {
+      globalThis.fetch = answer;
+      const c = Object.create(Chip.prototype);
+      c.ctx = { decodeAudioData: async () => { throw new DOMException('x', 'EncodingError'); } };
+      const failure = await c.loadAmbient().then(() => null, e => e);
+      assert.deepEqual(audioFailureTags(failure), tags, `menu loop ${tags.phase}`);
+    }
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+}
 console.log('audio fetch failure and retry contract ok');
 
 const previousDocument = globalThis.document;

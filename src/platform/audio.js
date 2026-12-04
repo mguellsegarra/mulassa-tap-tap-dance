@@ -57,8 +57,13 @@ export class Chip {
     amb.catch(() => { if (this.ambient === amb) this.ambient = null; }); // menu() retries
   }
 
-  loadAmbient() {
-    return fetch((this.menuUrls ?? this.urls)?.ambient ?? 'music/mulassa-taiko-ambient.mp3').then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a));
+  loadAmbient() { // the phase goes to menu-load-failed, as a recording's does
+    let phase = 'fetch', status;
+    return fetch((this.menuUrls ?? this.urls)?.ambient ?? 'music/mulassa-taiko-ambient.mp3').then(r => {
+      if (!r.ok) { phase = 'http'; status = r.status; throw new Error(); }
+      phase = 'read';
+      return r.arrayBuffer();
+    }).then(a => { phase = 'decode'; return this.ctx.decodeAudioData(a); }).catch(e => { throw new AudioFailure(phase, e, status); });
   }
 
   loadRecording() {

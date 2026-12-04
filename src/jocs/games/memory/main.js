@@ -163,7 +163,7 @@ async function play(i, free = 0, from = 'home') {
   try {
     await Promise.all([deal(mine), new Promise(go => setTimeout(go, 1400))]); // wait for cards to land and title hold
   } catch (err) {
-    errors.capture(err, { game: 'memory', where: 'level', level: level.id }); // a picture that would not load
+    errors.capture(err, { game: 'memory', where: 'level', memoryLevel: level.id }); // a picture that would not load
     if (run === mine) { $('next-menu').hidden = true; sheets.toHome(); $('pitch').textContent = t('fail.level'); }
     return;
   }

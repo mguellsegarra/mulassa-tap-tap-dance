@@ -65,7 +65,8 @@ export function sentryOptions({ dsn, environment, release, tags = () => ({}), de
     enhanceFetchErrorMessages: 'report-only', // never rewrite the game's own error messages
     maxBreadcrumbs: 30,
     // Microsoft's mail link scanner (CefSharp) rejects with this on any page it opens: not a player, not our code
-    ignoreErrors: [/Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/],
+    // and the browser's own ResizeObserver note (a layout that settled a frame later), not an error of ours
+    ignoreErrors: [/Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/, /ResizeObserver loop (limit exceeded|completed with undelivered notifications)/],
     beforeBreadcrumb: scrubBreadcrumb,
     beforeSend(event, hint) {
       if (hint?.originalException?.mulassaReported) return null; // e.g. no WebGL: already a warning, not a crash
@@ -166,6 +167,8 @@ if (w) {
     for (const key of ['visibleMs', 'phaseMs']) if (Number.isFinite(failure[key]) && failure[key] >= 0) timing[key] = Math.min(300000, Math.round(failure[key]));
     if (/^(error|rejection|resource:[A-Z]{1,12})$/.test(failure.cause)) timing.cause = failure.cause; // only the games' watchdog (plassa/boot-watchdog.js) sets it
     if (typeof failure.step === 'string' && /^[a-z]{1,12}$/.test(failure.step)) timing.step = failure.step; // a game's boot step, a word from its own code
+    if (typeof failure.errName === 'string' && /^[A-Z][A-Za-z]{0,39}$/.test(failure.errName)) timing.errName = failure.errName; // TypeError…, never its message
+    if (typeof failure.at === 'string' && /^\/[\w./-]{1,120}\.js:\d{1,7}:\d{1,7}$/.test(failure.at)) timing.at = failure.at; // our bundle's file:line:col
     errors.report('boot-failed', { phase, reason, ...timing });
     errors.start();
   };

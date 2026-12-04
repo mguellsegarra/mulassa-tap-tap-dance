@@ -10,7 +10,8 @@
     if (shown || !boot) return;
     shown = true;
     /* step: the boot's await it was on (window.__gameBootStep, set by the game's main.js), to tell where a deadline stalled */
-    window.__mulassaBootFailure = { phase: 'init', reason: reason || 'startup', cause: cause, step: window.__gameBootStep, visibleMs: seen }; /* plassa/errors.js reports it */
+    window.__mulassaBootFailure = { phase: 'init', reason: reason || 'startup', cause: cause, step: window.__gameBootStep,
+      errName: window.__gameBootErrorName, at: window.__gameBootErrorAt, visibleMs: seen }; /* plassa/errors.js reports it */
     if (window.__mulassaReportBoot) window.__mulassaReportBoot();
     root.classList.remove('ready');
     boot.className = 'cover fail';
@@ -23,8 +24,8 @@
     boot.querySelector('button').onclick = function () { location.reload(); };
   };
   var early = function (reason, cause) { if (!root.classList.contains('ready')) window.__gameFail(null, null, reason, cause); };
-  /* __gameBootError: what stopped it, for a look in the console (never sent: errors.js reports the reason and a fixed cause:
-     error, rejection or resource:<TAG> for a file of ours that did not load) */
+  /* __gameBootError: what stopped it, for a look in the console (never sent: errors.js reports the reason, a fixed cause:
+     error, rejection or resource:<TAG> for a file of ours that did not load, and the error's name and place) */
   /* a file from another site that fails to load is not ours to fail on: the host adds its analytics script to the page, and
      an ad blocker stopping it showed this card on beta over a game that had loaded */
   var theirs = function (t) { var url = t && (t.src || t.href) || ''; return url && url.indexOf(location.origin + '/') !== 0; };
@@ -34,9 +35,15 @@
   addEventListener('error', function (e) { if (theirs(e.target)) return;
     var tag = e.target && e.target.tagName;
     if (minor(e.target)) { if (window.__mulassaBootSkip) window.__mulassaBootSkip(tag); else (window.__gameBootSkipped = window.__gameBootSkipped || []).push(tag); return; }
-    if (!root.classList.contains('ready')) window.__gameBootError = e.message;
+    if (!root.classList.contains('ready')) {
+      window.__gameBootError = e.message;
+      window.__gameBootErrorName = e.error && e.error.name; /* errName and at (a file of ours, line and column) do go to errors.js */
+      if (e.filename && e.filename.indexOf(location.origin + '/') === 0) window.__gameBootErrorAt = e.filename.slice(location.origin.length) + ':' + e.lineno + ':' + e.colno;
+    }
     early(tag === 'SCRIPT' ? 'module-load' : 'startup', tag ? 'resource:' + tag : 'error'); }, true);
-  addEventListener('unhandledrejection', function (e) { if (!root.classList.contains('ready')) window.__gameBootError = String(e.reason && e.reason.stack || e.reason); early('startup', 'rejection'); });
+  addEventListener('unhandledrejection', function (e) { if (!root.classList.contains('ready')) {
+    window.__gameBootError = String(e.reason && e.reason.stack || e.reason); window.__gameBootErrorName = e.reason && e.reason.name; }
+    early('startup', 'rejection'); });
   (function tick() { /* only time on screen counts: a tab opened in the background is not stuck */
     var now = Date.now();
     if (!document.hidden) seen += now - last;

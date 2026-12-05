@@ -275,7 +275,7 @@ window.__gameBootStep = 'warm';
 await board.warm();
 deals = createDeals(board);
 deals.warm(LEVELS[doneCount()]);
-addEventListener('resize', layout);
+new ResizeObserver(() => layout()).observe($('area'));
 await yieldBoot();
 prepareAudio();
 window.__gameBootStep = 'fonts';

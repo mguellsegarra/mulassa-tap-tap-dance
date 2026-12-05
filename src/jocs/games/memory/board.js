@@ -121,12 +121,16 @@ export async function createBoard(canvas) {
     for (const c of cards) { scene.remove(c.holder); c.front.material.dispose(); c.back.material.dispose(); }
     cards = [];
   };
+  // the canvas's own box, not innerWidth/innerHeight: an iPad home-screen web app reports a window that is not the
+  // full-screen canvas, and the board drawn for it sank its last row off the screen. Such an app also settles its size
+  // without a resize event: main.js lays the board out again whenever #area changes size.
   const syncBuffer = () => {
-    const W = innerWidth, H = innerHeight, pr = dpr();
-    if (W === lastW && H === lastH && pr === lastPr) return [W, H];
-    lastW = W; lastH = H; lastPr = pr;
-    renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
-    return [W, H];
+    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height, pr = dpr();
+    if (W !== lastW || H !== lastH || pr !== lastPr) {
+      lastW = W; lastH = H; lastPr = pr;
+      renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+    }
+    return [W, H, r.left, r.top];
   };
 
   let bw = 0, bh = 0;
@@ -167,7 +171,7 @@ export async function createBoard(canvas) {
 
     // Fits the board inside `rect` (px) and returns each card's rectangle on the screen.
     layout(rect) {
-      const [W, H] = syncBuffer(), count = cards.length;
+      const [W, H, ox, oy] = syncBuffer(), count = cards.length;
       const { cols, rows } = bestGrid(count, rect.width, rect.height, CW, CH, GAP);
       bw = cols * CW + (cols - 1) * GAP; bh = rows * CH + (rows - 1) * GAP;
       cards.forEach((c, i) => {
@@ -176,7 +180,7 @@ export async function createBoard(canvas) {
       });
       camera.aspect = W / H; camera.clearViewOffset(); camera.updateProjectionMatrix();
       const box = points => {
-        const xs = points.map(p => (p.x + 1) / 2 * W), ys = points.map(p => (1 - p.y) / 2 * H);
+        const xs = points.map(p => ox + (p.x + 1) / 2 * W), ys = points.map(p => oy + (1 - p.y) / 2 * H);
         return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
       };
       const place = d => { camera.position.set(0, d * Math.cos(TILT), d * Math.sin(TILT)); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); return box(corners(0, 0, bw, bh)); };
@@ -275,8 +279,8 @@ export async function createBoard(canvas) {
       // Keep the textured program on backMat. Disposing both warm-up faces makes Three unlink it before the deal.
       const c = makeCard(backMat), bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(.26, .4), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 1);
       c.holder.position.y = 0; bits.setColorAt(0, new THREE.Color(CONFETTI[0])); confetti.add(bits);
-      syncBuffer();
-      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); camera.position.set(0, 60, 15); camera.lookAt(0, 0, 0);
+      const [W, H] = syncBuffer();
+      camera.aspect = W / H; camera.updateProjectionMatrix(); camera.position.set(0, 60, 15); camera.lookAt(0, 0, 0);
       await yieldBoot();
       if (floor.material.map) renderer.initTexture(floor.material.map);
       await yieldBoot();

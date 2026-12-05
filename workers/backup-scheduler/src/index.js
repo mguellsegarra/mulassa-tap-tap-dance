@@ -1,6 +1,6 @@
 // Scheduling only: database/R2/age credentials stay in the GitHub environment.
 export const CRON = '17 3 * * *';
-const DISPATCH = 'https://api.github.com/repos/mguellsegarra/mulassa-tap-tap-dance/actions/workflows/db-backup.yml/dispatches';
+const DISPATCH = 'https://api.github.com/repos/mguellsegarra/mulassa/actions/workflows/db-backup.yml/dispatches';
 
 export async function dispatchBackup(controller, env, send = fetch) {
   if (env.SCHEDULER_ENABLED === 'false' || env.SCHEDULER_ENABLED === undefined) return 'DISABLED';

@@ -63,6 +63,10 @@ Dashboard changes to cron and enablement must be reconciled into the deployment 
 any subsequent redeployment. The committed disabled defaults deliberately pause automation if deployed
 again without that reconciliation. Never deploy this folder blindly over the live Worker.
 
+The live Worker also has Workers Logs enabled from the dashboard (since 2026-12-05, invocation logs
+persisted, no traces or exports), so result codes can be read under Observability. A redeploy from
+this folder drops that setting too.
+
 ## Pausing and recovery
 
 - To stop dispatch, separately approve setting this Worker's `SCHEDULER_ENABLED="false"` and `crons=[]`.

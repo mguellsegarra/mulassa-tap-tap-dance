@@ -117,6 +117,12 @@ assert.equal(p.boot.className, 'cover', 'an error once the home is up is not a b
   assert.equal(q.win.__mulassaBootFailure.reason, 'deadline');
   assert.equal(q.win.__mulassaBootFailure.step, 'fonts', 'the boot step the game had reached (window.__gameBootStep)');
 }
+{ // a page frozen for 5 min (iOS, phone locked, hidden still false) is no boot stuck on screen (Sentry S: visibleMs 300000)
+  let t = 0;
+  const q = page({ clock: { now: () => t } });
+  t += 300000; q.timers.shift()();
+  assert.equal(q.boot.className, 'cover', 'the frozen time does not count');
+}
 
 // the figures' portraits (help.js, the HUD's chip): one file each, no longer drawn on the player's device
 const { KINDS } = await import('../../src/jocs/games/pop/help.js');

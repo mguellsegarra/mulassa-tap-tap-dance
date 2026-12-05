@@ -46,7 +46,8 @@
     early('startup', 'rejection'); });
   (function tick() { /* only time on screen counts: a tab opened in the background is not stuck */
     var now = Date.now();
-    if (!document.hidden) seen += now - last;
+    /* a tick is a second: a longer gap is a page iOS froze (a locked phone, hidden left false), not a boot stuck on screen */
+    if (!document.hidden) seen += Math.min(now - last, 2000);
     last = now;
     if (seen > 30000) return early('deadline');
     if (!shown && !root.classList.contains('ready')) setTimeout(tick, 1000);
